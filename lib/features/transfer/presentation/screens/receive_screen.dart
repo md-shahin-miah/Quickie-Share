@@ -1,0 +1,212 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:quickie_core/quickie_core.dart' show formatCode;
+
+import '../../../../core/router/app_router.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/formatters.dart';
+import '../../../../core/widgets/common.dart';
+import '../../../../core/widgets/pill_button.dart';
+import '../../../../core/widgets/q_avatar.dart';
+import '../../../../core/widgets/qr_view.dart';
+import '../../../../core/widgets/radar.dart';
+import '../../../profile/presentation/providers/profile_provider.dart';
+import '../../domain/entities/pairing.dart';
+import '../providers/transfer_providers.dart';
+
+/// 3.1 Receive: waiting radar, visibility timer, QR code and short code.
+class ReceiveScreen extends ConsumerStatefulWidget {
+  const ReceiveScreen({super.key});
+
+  @override
+  ConsumerState<ReceiveScreen> createState() => _ReceiveScreenState();
+}
+
+class _ReceiveScreenState extends ConsumerState<ReceiveScreen> {
+  Timer? _tick;
+
+  @override
+  void initState() {
+    super.initState();
+    _tick = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    _tick?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final q = context.q;
+    final profile = ref.watch(profileProvider);
+    final info = ref.watch(receiveModeProvider);
+    final data = info.value;
+    final left = data == null
+        ? const Duration(minutes: 10)
+        : data.visibleUntil.difference(DateTime.now());
+
+    return Scaffold(
+      body: Container(
+        decoration: const BoxDecoration(gradient: AppColors.headerGradient),
+        child: SafeArea(
+          bottom: false,
+          child: Column(
+            children: [
+              QTopBar(
+                title: 'Receive',
+                onDark: true,
+                onBack: () => context.pop(),
+                trailing: CircleIconButton(
+                  icon: Icons.help_outline_rounded,
+                  onDark: true,
+                  onTap: () => context.push(Routes.help),
+                ),
+              ),
+              Expanded(
+                flex: 5,
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Radar(
+                      size: 210,
+                      child: QAvatar(
+                        name: profile.displayName,
+                        colorIndex: profile.colorIndex,
+                        size: 82,
+                        ring: true,
+                        badge: Container(
+                          width: 26,
+                          height: 26,
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            shape: BoxShape.circle,
+                            boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.15), blurRadius: 6)],
+                          ),
+                          child: const Icon(Icons.arrow_downward_rounded, color: AppColors.orange, size: 16),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    const Text(
+                      'Waiting for sender…',
+                      style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 18),
+                    ),
+                    const SizedBox(height: 4),
+                    Text.rich(
+                      TextSpan(
+                        text: 'Ask your friend to tap Send and pick ',
+                        children: [
+                          TextSpan(text: profile.displayName, style: const TextStyle(fontWeight: FontWeight.w800)),
+                        ],
+                      ),
+                      style: TextStyle(color: Colors.white.withValues(alpha: 0.85), fontSize: 13),
+                    ),
+                    const SizedBox(height: 10),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: Colors.black.withValues(alpha: 0.2),
+                        borderRadius: BorderRadius.circular(99),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(Icons.schedule_rounded, color: Colors.white, size: 14),
+                          const SizedBox(width: 6),
+                          Text(
+                            left.isNegative
+                                ? 'Not visible. Go back and tap Receive again.'
+                                : 'Visible to nearby phones for ${Fmt.countdown(left)}',
+                            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 12),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Container(
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  color: q.surface,
+                  borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+                ),
+                child: SafeArea(
+                  top: false,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 18, 20, 14),
+                    child: info.when(
+                      loading: () => const SizedBox(height: 300, child: Center(child: CircularProgressIndicator())),
+                      error: (e, _) => SizedBox(
+                        height: 200,
+                        child: Center(child: Text('Could not start receiving: $e', textAlign: TextAlign.center)),
+                      ),
+                      data: (d) => _CodePanel(info: d),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _CodePanel extends StatelessWidget {
+  const _CodePanel({required this.info});
+  final ReceiveInfo info;
+
+  @override
+  Widget build(BuildContext context) {
+    final q = context.q;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const Text('Or let them scan your code', style: AppText.title),
+        const SizedBox(height: 12),
+        Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: q.border),
+          ),
+          child: QrView(data: info.qrData, size: 168),
+        ),
+        const SizedBox(height: 12),
+        Text(
+          formatCode(info.code),
+          style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800, letterSpacing: 4, color: q.ink),
+        ),
+        const SizedBox(height: 4),
+        // Off a shared network the QR carries this phone's direct link, and
+        // a phone that scans it can also ask over Bluetooth to open one.
+        Text(
+          'Works even without the same Wi-Fi',
+          style: AppText.small.copyWith(color: q.muted),
+        ),
+        TextButton(
+          onPressed: () => context.push(Routes.scan),
+          child: const Text('Joining a group? Scan its code'),
+        ),
+        PillButton(
+          label: 'Receive from iPhone or PC',
+          icon: Icons.phone_iphone_rounded,
+          style: PillStyle.grey,
+          height: 48,
+          onPressed: () => context.push(Routes.sharePc),
+        ),
+      ],
+    );
+  }
+}

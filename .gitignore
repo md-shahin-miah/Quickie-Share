@@ -44,5 +44,10 @@ app.*.map.json
 /android/app/profile
 /android/app/release
 
+# Release signing: the GitHub repo is public, so the upload key and its
+# passwords stay out of git. Back them up elsewhere.
+/release/keys/
+/android/key.properties
+
 # Widget Preview related
 .widget_preview/

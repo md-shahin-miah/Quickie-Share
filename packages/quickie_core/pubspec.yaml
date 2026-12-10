@@ -1,0 +1,17 @@
+name: quickie_core
+description: >-
+  The Quickie transfer core: wire protocol, end-to-end encryption, resumable
+  chunked transfer, discovery and browser transfer. Pure Dart, no Flutter.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  crypto: ^3.0.8
+  cryptography: ^2.9.0
+
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.26.0

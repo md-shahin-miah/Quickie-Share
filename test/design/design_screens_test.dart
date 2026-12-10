@@ -1,0 +1,470 @@
+// Renders every designed screen with the real router, theme and fonts, and
+// sample data taken from the design PDF, so the result can be compared with
+// docs/Quickie UI Design.pdf.
+//
+// Run: flutter test test/design --update-goldens
+// Images land in build/design/.
+@Tags(['design'])
+library;
+
+import 'dart:io';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:quickie_share/core/di/injection.dart';
+import 'package:quickie_share/core/entities/picked_file.dart';
+import 'package:quickie_share/core/router/app_router.dart';
+import 'package:quickie_share/core/theme/app_theme.dart';
+import 'package:quickie_share/features/connectivity/domain/entities/connection_status.dart';
+import 'package:quickie_share/features/connectivity/presentation/providers/connectivity_provider.dart';
+import 'package:quickie_share/features/files/domain/entities/media_item.dart';
+import 'package:quickie_share/features/files/presentation/providers/media_providers.dart';
+import 'package:quickie_share/features/friends/domain/entities/friend.dart';
+import 'package:quickie_share/features/friends/presentation/providers/friends_provider.dart';
+import 'package:quickie_share/features/group_share/domain/entities/group_state.dart';
+import 'package:quickie_share/features/group_share/presentation/providers/group_providers.dart';
+import 'package:quickie_share/features/history/domain/entities/transfer_record.dart';
+import 'package:quickie_share/features/onboarding/presentation/screens/permissions_screen.dart';
+import 'package:quickie_share/features/onboarding/presentation/screens/welcome_screen.dart';
+import 'package:quickie_share/features/history/presentation/providers/history_provider.dart';
+import 'package:quickie_share/features/phone_clone/domain/entities/clone.dart';
+import 'package:quickie_share/features/phone_clone/presentation/providers/phone_clone_provider.dart';
+import 'package:quickie_share/features/profile/domain/entities/user_profile.dart';
+import 'package:quickie_share/features/profile/presentation/providers/profile_provider.dart';
+import 'package:quickie_share/features/transfer/domain/entities/nearby_device.dart';
+import 'package:quickie_share/features/transfer/domain/entities/pairing.dart';
+import 'package:quickie_share/features/transfer/domain/entities/transfer_view.dart';
+import 'package:quickie_share/features/transfer/presentation/providers/transfer_providers.dart';
+import 'package:quickie_share/features/transfer/presentation/widgets/incoming_offer_sheet.dart';
+import 'package:quickie_share/features/web_share/domain/entities/web_share_state.dart';
+import 'package:quickie_share/features/web_share/presentation/providers/web_share_provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+const _mb = 1024 * 1024;
+
+class _Profile extends ProfileNotifier {
+  @override
+  UserProfile build() => const UserProfile(
+    name: 'Rafi',
+    colorIndex: 0,
+    deviceModel: 'Galaxy A15',
+    onboarded: true,
+  );
+}
+
+final _now = DateTime.now();
+
+class _Friends extends FriendsNotifier {
+  @override
+  List<Friend> build() => [
+    Friend(id: 'nadia', name: 'Nadia', model: 'Redmi Note 13', colorIndex: 1, addedAt: _now),
+    Friend(id: 'arif', name: 'Arif', model: 'Pixel 7a', colorIndex: 5, addedAt: _now),
+    Friend(id: 'sumi', name: 'Sumi', model: 'Galaxy A35', colorIndex: 3, addedAt: _now),
+  ];
+}
+
+TransferRecord _rec(String id, RecordDirection d, String name, int color, String summary, int bytes,
+        DateTime at, {RecordOutcome o = RecordOutcome.completed, int failed = 0, bool pc = false}) =>
+    TransferRecord(
+      id: id,
+      direction: d,
+      peerId: name.toLowerCase(),
+      peerName: name,
+      peerColor: color,
+      summary: summary,
+      fileCount: 6,
+      totalBytes: bytes,
+      outcome: o,
+      failedCount: failed,
+      at: at,
+      isComputer: pc,
+    );
+
+class _History extends HistoryNotifier {
+  @override
+  List<TransferRecord> build() {
+    final today = DateTime(_now.year, _now.month, _now.day, 14, 13);
+    final y = _now.subtract(const Duration(days: 1));
+    return [
+      _rec('1', RecordDirection.sent, 'Nadia', 1, '6 photos', (24.9 * _mb).round(), today),
+      _rec('2', RecordDirection.received, 'Arif', 5, '12 photos, 2 videos', (1.4 * 1024 * _mb).round(),
+          today.subtract(const Duration(minutes: 21))),
+      _rec('3', RecordDirection.sent, 'Nadia', 1, '42 photos', 318 * _mb, y),
+      _rec('4', RecordDirection.received, 'Arif', 5, '1 video', (1.2 * 1024 * _mb).round(), y),
+      _rec('5', RecordDirection.sent, 'Office PC', 3, '12 files', 86 * _mb,
+          _now.subtract(const Duration(days: 3)), o: RecordOutcome.partial, failed: 1, pc: true),
+    ];
+  }
+}
+
+NearbyDevice _dev(String id, String name, String model, int color, {bool sameWifi = true, bool friend = false}) =>
+    NearbyDevice(
+      id: id,
+      name: name,
+      model: model,
+      colorIndex: color,
+      port: 47820,
+      mode: DeviceMode.receiving,
+      isFriend: friend,
+      lastSeen: _now,
+      host: sameWifi ? '192.168.1.9' : null,
+      bleAddress: sameWifi ? null : 'AA:BB',
+    );
+
+class _Nearby extends NearbyNotifier {
+  @override
+  List<NearbyDevice> build() => [
+    _dev('nadia', 'Nadia', 'Redmi Note 13', 1, friend: true),
+    _dev('arif', 'Arif', 'Pixel 7a', 5, sameWifi: false),
+  ];
+}
+
+TransferFileView _f(String name, double mb, TFileState s, [double frac = 1]) => TransferFileView(
+  name: name,
+  relativePath: name,
+  size: (mb * _mb).round(),
+  transferred: s == TFileState.done ? (mb * _mb).round() : (mb * _mb * frac).round(),
+  state: s,
+  category: categoryForName(name),
+);
+
+final _sending = TransferView(
+  id: 'send1',
+  direction: TDirection.send,
+  status: TStatus.transferring,
+  peerId: 'nadia',
+  peerName: 'Nadia',
+  peerModel: 'Redmi Note 13',
+  peerColor: 1,
+  files: [
+    _f('IMG_2041.jpg', 4.2, TFileState.done),
+    _f('IMG_2042.jpg', 3.9, TFileState.done),
+    _f('IMG_2044.jpg', 4.1, TFileState.done),
+    _f('IMG_2046.jpg', 4.3, TFileState.transferring, 0.29),
+    _f('IMG_2047.jpg', 4.4, TFileState.waiting, 0),
+    _f('IMG_2048.jpg', 4.0, TFileState.waiting, 0),
+  ],
+  totalBytes: (24.9 * _mb).round(),
+  transferredBytes: (13.3 * _mb).round(),
+  speed: 31.4 * _mb,
+  remaining: const Duration(seconds: 1),
+  startedAt: _now.subtract(const Duration(seconds: 1)),
+);
+
+final _done = TransferView(
+  id: 'done1',
+  direction: TDirection.send,
+  status: TStatus.completed,
+  peerId: 'nadia',
+  peerName: 'Nadia',
+  peerModel: 'Redmi Note 13',
+  peerColor: 1,
+  files: [for (final n in ['IMG_2041.jpg', 'IMG_2042.jpg', 'IMG_2044.jpg', 'IMG_2046.jpg', 'IMG_2047.jpg', 'IMG_2048.jpg']) _f(n, 4.15, TFileState.done)],
+  totalBytes: (24.9 * _mb).round(),
+  transferredBytes: (24.9 * _mb).round(),
+  speed: 0,
+  startedAt: _now.subtract(const Duration(milliseconds: 800)),
+  finishedAt: _now,
+);
+
+final _reconnecting = TransferView(
+  id: 'recv1',
+  direction: TDirection.receive,
+  status: TStatus.reconnecting,
+  peerId: 'arif',
+  peerName: 'Arif',
+  peerModel: 'Pixel 7a',
+  peerColor: 5,
+  files: [
+    _f('IMG_8830.jpg', 5.1, TFileState.done),
+    _f('VID_0193.mp4', 980, TFileState.waiting, 0.61),
+    _f('IMG_8834.jpg', 4.8, TFileState.waiting, 0),
+  ],
+  totalBytes: (1.4 * 1024 * _mb).round(),
+  transferredBytes: 668 * _mb,
+  speed: 0,
+  startedAt: _now,
+  lostAt: _now,
+);
+
+class _Transfers extends TransfersNotifier {
+  @override
+  List<TransferView> build() => [_sending, _done, _reconnecting];
+}
+
+class _Receive extends ReceiveModeNotifier {
+  @override
+  Future<ReceiveInfo> build() async => ReceiveInfo(
+    code: 'K7P4XN',
+    qrData: 'quickie://receive?v=1&k=AAAA&n=Rafi&c=0&a=192.168.1.5&p=47820&code=K7P4XN',
+    addresses: const ['192.168.1.5'],
+    port: 47820,
+    visibleUntil: _now.add(const Duration(minutes: 9, seconds: 42)),
+  );
+}
+
+class _Selection extends SelectionNotifier {
+  @override
+  SelectionState build() => SelectionState(
+    files: {
+      for (var i = 0; i < 6; i++)
+        'k$i': PickedFile(
+          key: 'k$i',
+          name: 'IMG_20${41 + i}.jpg',
+          path: '/x',
+          size: (4.15 * _mb).round(),
+          category: FileCategory.photo,
+        ),
+    },
+  );
+}
+
+class _MediaList extends MediaListNotifier {
+  _MediaList(super.category);
+  @override
+  MediaListState build() {
+    final today = _now;
+    final yesterday = _now.subtract(const Duration(days: 1));
+    return MediaListState(
+      done: true,
+      items: [
+        for (var i = 0; i < 6; i++)
+          MediaItem(id: 't$i', category: i == 4 ? MediaCategory.videos : MediaCategory.photos, createdAt: today, durationSec: 42),
+        for (var i = 0; i < 3; i++)
+          MediaItem(id: 'y$i', category: i == 2 ? MediaCategory.videos : MediaCategory.photos, createdAt: yesterday, durationSec: 18),
+      ],
+    );
+  }
+}
+
+class _Clone extends PhoneCloneNotifier {
+  @override
+  CloneState build() => CloneState(
+    loading: false,
+    inventory: const CloneInventory(
+      photos: MediaTotals(3812, 12100 * _mb),
+      videos: MediaTotals(214, 2100 * _mb),
+      music: MediaTotals(306, 1900 * _mb),
+      contacts: 418,
+      apps: 47,
+    ),
+    documents: [
+      for (var i = 0; i < 88; i++)
+        PickedFile(key: 'd$i', name: 'doc$i.pdf', path: '/x', size: (320 / 88 * _mb).round(), category: FileCategory.document),
+    ],
+    target: NearbyTarget(_dev('a35', 'Galaxy A35', '', 3)),
+  );
+}
+
+class _Group extends GroupHostNotifier {
+  @override
+  Future<GroupHostState> build() async => const GroupHostState(
+    code: 'GRP48K',
+    qrData: 'quickie://group?v=1&k=AAAA&n=Rafi&c=0&a=192.168.1.5&p=47830&code=GRP48K',
+    joining: 1,
+    members: [
+      GroupMemberView(id: '1', name: 'Nadia', colorIndex: 1),
+      GroupMemberView(id: '2', name: 'Arif', colorIndex: 5),
+      GroupMemberView(id: '3', name: 'Sumi', colorIndex: 3),
+      GroupMemberView(id: '4', name: 'Tanvir', colorIndex: 2),
+      GroupMemberView(id: '5', name: 'Mitu', colorIndex: 0),
+    ],
+  );
+}
+
+class _Web extends WebShareNotifier {
+  @override
+  Future<WebShareState> build() async => const WebShareState(
+    urls: ['192.168.49.1:8080/k7p2'],
+    clients: 0,
+    uploads: [],
+    offeredCount: 0,
+    offeredBytes: 0,
+    downloads: 0,
+    hotspotSsid: 'AndroidShare_4821',
+    hotspotPassphrase: 'mango42x',
+  );
+}
+
+class _Connection extends ConnectionCheckNotifier {
+  @override
+  Future<ConnectionStatus> build() async => const ConnectionStatus(
+    wifiEnabled: true,
+    onWifi: true,
+    nearby: PermissionStatusX.granted,
+    media: PermissionStatusX.granted,
+    bluetoothSupported: true,
+    bluetoothEnabled: false,
+  );
+}
+
+Future<void> _loadFonts() async {
+  final jakarta = FontLoader('PlusJakartaSans');
+  for (final w in ['Regular', 'Medium', 'SemiBold', 'Bold', 'ExtraBold']) {
+    jakarta.addFont(rootBundle.load('assets/fonts/PlusJakartaSans-$w.ttf'));
+  }
+  await jakarta.load();
+  final root = Platform.environment['FLUTTER_ROOT'] ??
+      '${Platform.environment['USERPROFILE']}/flutter';
+  final icons = File('$root/bin/cache/artifacts/material_fonts/materialicons-regular.otf');
+  final loader = FontLoader('MaterialIcons')
+    ..addFont(Future.value(ByteData.sublistView(icons.readAsBytesSync())));
+  await loader.load();
+}
+
+void main() {
+  late ProviderContainer container;
+
+  setUpAll(() async {
+    SharedPreferences.setMockInitialValues({
+      'profile.name': 'Rafi',
+      'profile.onboarded': true,
+    });
+    await configureDependencies();
+    await _loadFonts();
+  });
+
+  Future<void> shoot(WidgetTester tester, String name, String location, {Widget? overlay}) async {
+    tester.view.physicalSize = const Size(1170, 2532);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    container = ProviderContainer(
+      overrides: [
+        profileProvider.overrideWith(_Profile.new),
+        friendsProvider.overrideWith(_Friends.new),
+        historyProvider.overrideWith(_History.new),
+        nearbyProvider.overrideWith(_Nearby.new),
+        transfersProvider.overrideWith(_Transfers.new),
+        receiveModeProvider.overrideWith(_Receive.new),
+        selectionProvider.overrideWith(_Selection.new),
+        for (final c in MediaCategory.values)
+          mediaListProvider(c).overrideWith(() => _MediaList(c)),
+        mediaCountsProvider.overrideWith(
+          (ref) async => const MediaCounts({
+            MediaCategory.photos: 1204,
+            MediaCategory.videos: 86,
+            MediaCategory.music: 312,
+          }, hasAccess: true),
+        ),
+        phoneCloneProvider.overrideWith(_Clone.new),
+        groupHostProvider.overrideWith(_Group.new),
+        webShareProvider.overrideWith(_Web.new),
+        connectionCheckProvider.overrideWith(_Connection.new),
+      ],
+    );
+    addTearDown(container.dispose);
+    final router = container.read(routerProvider);
+    router.go(location);
+    // Draw real, blurred shadows like the phone does (tests draw them solid by
+    // default, which hides how cards actually look).
+    debugDisableShadows = false;
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp.router(
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.light(),
+          routerConfig: router,
+          builder: (c, child) => Stack(children: [child!, ?overlay]),
+        ),
+      ),
+    );
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+    try {
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('../../build/design/$name.png'),
+      );
+    } finally {
+      debugDisableShadows = true;
+    }
+  }
+
+  final screens = <(String, String)>[
+    ('1.2_profile', Routes.editProfile),
+    ('2.1_home', Routes.home),
+    ('2.2_select_files', Routes.select),
+    ('2.3_send_to', Routes.sendTo),
+    ('2.4_sending', Routes.transfer('send1')),
+    ('2.5_complete', Routes.transferDone('done1')),
+    ('3.1_receive', Routes.receive),
+    ('3.3_reconnecting', Routes.transfer('recv1')),
+    ('3.4_connection_help', Routes.help),
+    ('4.1_phone_clone', Routes.phoneClone),
+    ('4.2_share_to_pc', Routes.sharePc),
+    ('4.3_group_share', Routes.group),
+    ('4.4_history', Routes.history),
+    ('4.5_settings', Routes.settings),
+  ];
+  for (final (name, loc) in screens) {
+    testWidgets(name, (t) => shoot(t, name, loc));
+  }
+
+  testWidgets('3.2_incoming', (t) async {
+    await shoot(
+      t,
+      '3.2_incoming',
+      Routes.receive,
+      overlay: Positioned.fill(
+        child: Container(
+          color: const Color(0xCC0B2A7A),
+          alignment: Alignment.bottomCenter,
+          child: Material(
+            color: Colors.white,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+            child: Padding(
+              padding: const EdgeInsets.only(top: 24),
+              child: IncomingOfferSheet(
+                withdrawn: ValueNotifier(false),
+                offer: IncomingOffer(
+                  id: 'o',
+                  transferId: 't',
+                  peerId: 'arif',
+                  peerName: 'Arif',
+                  peerModel: 'Pixel 7a',
+                  peerColor: 5,
+                  fileCount: 14,
+                  totalBytes: (1.4 * 1024 * _mb).round(),
+                  photoCount: 12,
+                  videoCount: 2,
+                  otherCount: 0,
+                  fileNames: [for (var i = 0; i < 14; i++) i < 12 ? 'IMG_$i.jpg' : 'VID_$i.mp4'],
+                  verificationCode: '4827',
+                  isFriend: false,
+                  freeBytes: 31 * 1024 * _mb,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  });
+
+  for (final (name, screen) in [
+    ('1.1_welcome', const WelcomeScreen()),
+    ('1.3_permissions', const PermissionsScreen()),
+  ]) {
+    testWidgets(name, (t) async {
+      t.view.physicalSize = const Size(1170, 2532);
+      t.view.devicePixelRatio = 3;
+      addTearDown(t.view.reset);
+      await t.pumpWidget(
+        ProviderScope(
+          overrides: [profileProvider.overrideWith(_Profile.new)],
+          child: MaterialApp(
+            debugShowCheckedModeBanner: false,
+            theme: AppTheme.light(),
+            home: screen,
+          ),
+        ),
+      );
+      await t.pump(const Duration(milliseconds: 300));
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('../../build/design/$name.png'));
+    });
+  }
+}

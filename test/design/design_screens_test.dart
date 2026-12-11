@@ -263,7 +263,9 @@ class _Receive extends ReceiveModeNotifier {
     qrData: 'quickie://receive?v=1&k=AAAA&n=Rafi&c=0&a=192.168.1.5&p=47820&code=K7P4XN',
     addresses: const ['192.168.1.5'],
     port: 47820,
-    visibleUntil: _now.add(const Duration(minutes: 9, seconds: 42)),
+    // From when the screen is built (not the test start), so the countdown
+    // reads 9:42 however long the run takes.
+    visibleUntil: DateTime.now().add(const Duration(minutes: 9, seconds: 42, milliseconds: 600)),
     phoneHotspotOn: _phoneHotspotOn,
   );
 }

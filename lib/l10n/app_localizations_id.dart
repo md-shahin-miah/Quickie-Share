@@ -1639,4 +1639,108 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get quickTools => 'Alat cepat';
+
+  @override
+  String notNearbyAskReceive(String name) {
+    return '$name tidak ada di sekitar. Minta mereka membuka Quickie dan mengetuk ‘Terima’.';
+  }
+
+  @override
+  String joinTheirHotspot(String name) {
+    return 'Hotspot $name sedang aktif. Sambungkan ke hotspot itu di setelan Wi-Fi Anda, lalu kirim lagi.';
+  }
+
+  @override
+  String get phoneHotspotOnReceive =>
+      'Hotspot Anda aktif. Teman Anda bisa menyambung ke hotspot ini di setelan Wi-Fi-nya, lalu Anda akan muncul di layar ‘Kirim’ mereka.';
+
+  @override
+  String get phoneHotspotOnGroup =>
+      'Hotspot Anda sudah aktif. Minta semua orang menyambung ke hotspot ini di setelan Wi-Fi; lalu mereka bisa memindai atau mengetik kodenya.';
+
+  @override
+  String get phoneHotspotOnWeb =>
+      'Hotspot Anda sudah aktif. Sambungkan komputer ke hotspot itu, lalu buka alamat di bawah.';
+
+  @override
+  String get errClosed => 'Ponsel lain menutup koneksi';
+
+  @override
+  String get errWrongPhone => 'Ini bukan ponsel yang Anda pilih';
+
+  @override
+  String get errNoCode =>
+      'Kode itu sudah tidak aktif. Minta kode yang terbaru.';
+
+  @override
+  String get errNotQuickie => 'Itu bukan ponsel Quickie';
+
+  @override
+  String get errOldVersion => 'Ponsel lain perlu memperbarui Quickie';
+
+  @override
+  String get errGroupUnreachable => 'Tidak bisa menjangkau grup';
+
+  @override
+  String get errSenderCancelled => 'Pengirim membatalkan';
+
+  @override
+  String get errConnectionLost => 'Koneksi terputus';
+
+  @override
+  String get errYouCancelled => 'Anda membatalkan';
+
+  @override
+  String get errNoAddress => 'Ponsel lain tidak ditemukan di jaringan ini';
+
+  @override
+  String get errOtherCancelled => 'Ponsel lain membatalkan';
+
+  @override
+  String get errNotVisible =>
+      'Ponsel lain tidak terlihat. Minta mereka mengetuk ‘Terima’.';
+
+  @override
+  String get errNoSpace => 'Ruang di ponsel lain tidak cukup';
+
+  @override
+  String get errDeclined => 'Ponsel lain menolak';
+
+  @override
+  String get errNotReceiving => 'Ponsel lain sedang tidak menerima';
+
+  @override
+  String get errUnreachable => 'Tidak bisa menjangkau ponsel lain';
+
+  @override
+  String get errTimeout => 'Ponsel lain tidak menjawab tepat waktu';
+
+  @override
+  String errNotVerified(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString file tidak bisa diverifikasi',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String errConnectionProblem(String detail) {
+    return 'Masalah koneksi: $detail';
+  }
+
+  @override
+  String errCouldNotRead(String what) {
+    return 'Tidak bisa membaca $what';
+  }
+
+  @override
+  String errSomethingWrong(String detail) {
+    return 'Terjadi kesalahan: $detail';
+  }
 }

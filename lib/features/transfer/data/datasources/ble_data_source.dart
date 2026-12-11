@@ -32,18 +32,28 @@ class LinkOffer {
     required this.passphrase,
     required this.security,
     required this.port,
+    this.phoneHotspot = false,
   });
+
+  /// The other phone's own hotspot is on: join it in Wi-Fi settings.
+  const LinkOffer.phoneHotspot(this.port) : ssid = '', passphrase = '', security = null, phoneHotspot = true;
+
+  final bool phoneHotspot;
   final String ssid;
   final String passphrase;
   final String? security;
   final int port;
 
-  Uint8List encode() =>
-      Uint8List.fromList(utf8.encode('1\n$ssid\n$passphrase\n${security ?? ''}\n$port'));
+  Uint8List encode() => Uint8List.fromList(
+    utf8.encode(phoneHotspot ? '2\n$port' : '1\n$ssid\n$passphrase\n${security ?? ''}\n$port'),
+  );
 
   static LinkOffer? decode(Uint8List? bytes) {
     if (bytes == null) return null;
     final parts = utf8.decode(bytes, allowMalformed: true).split('\n');
+    if (parts.length >= 2 && parts[0] == '2') {
+      return LinkOffer.phoneHotspot(int.tryParse(parts[1]) ?? 0);
+    }
     if (parts.length < 5 || parts[0] != '1') return null;
     return LinkOffer(
       ssid: parts[1],

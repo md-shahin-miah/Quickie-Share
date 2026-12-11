@@ -50,7 +50,8 @@ class _GroupShareScreenState extends ConsumerState<GroupShareScreen> {
   Future<void> _directLink() async {
     final perm = await ref.read(requestPermissionProvider)(AppPermission.hotspot);
     if (!perm.ok) return;
-    await ref.read(groupHostProvider.notifier).startDirectLink();
+    final problem = await ref.read(groupHostProvider.notifier).startDirectLink();
+    if (problem != null && mounted) showSnack(context, problem);
   }
 
   void _invite(GroupHostState s) {

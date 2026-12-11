@@ -1652,4 +1652,109 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get quickTools => 'Quick tools';
+
+  @override
+  String notNearbyAskReceive(String name) {
+    return '$name is not nearby. Ask them to open Quickie and tap Receive.';
+  }
+
+  @override
+  String joinTheirHotspot(String name) {
+    return '$name\'s hotspot is on. Join it in your Wi-Fi settings, then send again.';
+  }
+
+  @override
+  String get phoneHotspotOnReceive =>
+      'Your hotspot is on. Your friend can join it in their Wi-Fi settings, then you\'ll appear on their Send screen.';
+
+  @override
+  String get phoneHotspotOnGroup =>
+      'Your hotspot is already on. Ask everyone to join it in their Wi-Fi settings; then they can scan the code or type it.';
+
+  @override
+  String get phoneHotspotOnWeb =>
+      'Your hotspot is already on. Connect the computer to it, then open the address below.';
+
+  @override
+  String get errClosed => 'The other phone closed the connection';
+
+  @override
+  String get errWrongPhone => 'This is not the phone you picked';
+
+  @override
+  String get errNoCode =>
+      'That code is no longer active. Ask for the current one.';
+
+  @override
+  String get errNotQuickie => 'That is not a Quickie phone';
+
+  @override
+  String get errOldVersion => 'The other phone needs to update Quickie';
+
+  @override
+  String get errGroupUnreachable => 'Could not reach the group';
+
+  @override
+  String get errSenderCancelled => 'The sender cancelled';
+
+  @override
+  String get errConnectionLost => 'Connection lost';
+
+  @override
+  String get errYouCancelled => 'You cancelled';
+
+  @override
+  String get errNoAddress => 'Could not find the other phone on this network';
+
+  @override
+  String get errOtherCancelled => 'The other phone cancelled';
+
+  @override
+  String get errNotVisible =>
+      'The other phone is not visible. Ask them to tap Receive.';
+
+  @override
+  String get errNoSpace => 'The other phone does not have enough space';
+
+  @override
+  String get errDeclined => 'The other phone declined';
+
+  @override
+  String get errNotReceiving => 'The other phone is not receiving right now';
+
+  @override
+  String get errUnreachable => 'Could not reach the other phone';
+
+  @override
+  String get errTimeout => 'The other phone did not answer in time';
+
+  @override
+  String errNotVerified(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString files could not be verified',
+      one: '1 file could not be verified',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String errConnectionProblem(String detail) {
+    return 'Connection problem: $detail';
+  }
+
+  @override
+  String errCouldNotRead(String what) {
+    return 'Could not read $what';
+  }
+
+  @override
+  String errSomethingWrong(String detail) {
+    return 'Something went wrong: $detail';
+  }
 }

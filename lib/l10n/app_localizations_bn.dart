@@ -1649,4 +1649,108 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get quickTools => 'দ্রুত টুলস';
+
+  @override
+  String notNearbyAskReceive(String name) {
+    return '$name কাছে নেই। তাকে Quickie খুলে ‘গ্রহণ’ চাপতে বলুন।';
+  }
+
+  @override
+  String joinTheirHotspot(String name) {
+    return '$name-এর হটস্পট চালু আছে। আপনার Wi-Fi সেটিংসে সেটিতে যোগ দিন, তারপর আবার পাঠান।';
+  }
+
+  @override
+  String get phoneHotspotOnReceive =>
+      'আপনার হটস্পট চালু আছে। আপনার বন্ধু তার Wi-Fi সেটিংসে এতে যোগ দিলে তার ‘পাঠান’ স্ক্রিনে আপনাকে দেখতে পাবে।';
+
+  @override
+  String get phoneHotspotOnGroup =>
+      'আপনার হটস্পট আগে থেকেই চালু। সবাইকে তাদের Wi-Fi সেটিংসে এতে যোগ দিতে বলুন; তারপর তারা কোড স্ক্যান বা টাইপ করতে পারবে।';
+
+  @override
+  String get phoneHotspotOnWeb =>
+      'আপনার হটস্পট আগে থেকেই চালু। কম্পিউটারটি এতে সংযোগ করুন, তারপর নিচের ঠিকানাটি খুলুন।';
+
+  @override
+  String get errClosed => 'অন্য ফোনটি সংযোগ বন্ধ করেছে';
+
+  @override
+  String get errWrongPhone => 'এটি আপনার বেছে নেওয়া ফোন নয়';
+
+  @override
+  String get errNoCode => 'এই কোডটি আর চালু নেই। বর্তমান কোডটি চেয়ে নিন।';
+
+  @override
+  String get errNotQuickie => 'এটি Quickie ফোন নয়';
+
+  @override
+  String get errOldVersion => 'অন্য ফোনে Quickie আপডেট করতে হবে';
+
+  @override
+  String get errGroupUnreachable => 'গ্রুপে পৌঁছানো গেল না';
+
+  @override
+  String get errSenderCancelled => 'প্রেরক বাতিল করেছেন';
+
+  @override
+  String get errConnectionLost => 'সংযোগ বিচ্ছিন্ন';
+
+  @override
+  String get errYouCancelled => 'আপনি বাতিল করেছেন';
+
+  @override
+  String get errNoAddress => 'এই নেটওয়ার্কে অন্য ফোনটি পাওয়া গেল না';
+
+  @override
+  String get errOtherCancelled => 'অন্য ফোনটি বাতিল করেছে';
+
+  @override
+  String get errNotVisible =>
+      'অন্য ফোনটি দেখা যাচ্ছে না। তাকে ‘গ্রহণ’ চাপতে বলুন।';
+
+  @override
+  String get errNoSpace => 'অন্য ফোনে যথেষ্ট জায়গা নেই';
+
+  @override
+  String get errDeclined => 'অন্য ফোনটি প্রত্যাখ্যান করেছে';
+
+  @override
+  String get errNotReceiving => 'অন্য ফোনটি এখন গ্রহণ করছে না';
+
+  @override
+  String get errUnreachable => 'অন্য ফোনে পৌঁছানো গেল না';
+
+  @override
+  String get errTimeout => 'অন্য ফোনটি সময়মতো সাড়া দেয়নি';
+
+  @override
+  String errNotVerified(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countStringটি ফাইল যাচাই করা যায়নি',
+      one: '১টি ফাইল যাচাই করা যায়নি',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String errConnectionProblem(String detail) {
+    return 'সংযোগে সমস্যা: $detail';
+  }
+
+  @override
+  String errCouldNotRead(String what) {
+    return '$what পড়া গেল না';
+  }
+
+  @override
+  String errSomethingWrong(String detail) {
+    return 'কিছু একটা ভুল হয়েছে: $detail';
+  }
 }

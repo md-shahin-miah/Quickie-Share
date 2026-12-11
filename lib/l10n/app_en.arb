@@ -1035,5 +1035,74 @@
       }
     }
   },
-  "quickTools": "Quick tools"
+  "quickTools": "Quick tools",
+  "notNearbyAskReceive": "{name} is not nearby. Ask them to open Quickie and tap Receive.",
+  "@notNearbyAskReceive": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "joinTheirHotspot": "{name}'s hotspot is on. Join it in your Wi-Fi settings, then send again.",
+  "@joinTheirHotspot": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "phoneHotspotOnReceive": "Your hotspot is on. Your friend can join it in their Wi-Fi settings, then you'll appear on their Send screen.",
+  "phoneHotspotOnGroup": "Your hotspot is already on. Ask everyone to join it in their Wi-Fi settings; then they can scan the code or type it.",
+  "phoneHotspotOnWeb": "Your hotspot is already on. Connect the computer to it, then open the address below.",
+  "errClosed": "The other phone closed the connection",
+  "errWrongPhone": "This is not the phone you picked",
+  "errNoCode": "That code is no longer active. Ask for the current one.",
+  "errNotQuickie": "That is not a Quickie phone",
+  "errOldVersion": "The other phone needs to update Quickie",
+  "errGroupUnreachable": "Could not reach the group",
+  "errSenderCancelled": "The sender cancelled",
+  "errConnectionLost": "Connection lost",
+  "errYouCancelled": "You cancelled",
+  "errNoAddress": "Could not find the other phone on this network",
+  "errOtherCancelled": "The other phone cancelled",
+  "errNotVisible": "The other phone is not visible. Ask them to tap Receive.",
+  "errNoSpace": "The other phone does not have enough space",
+  "errDeclined": "The other phone declined",
+  "errNotReceiving": "The other phone is not receiving right now",
+  "errUnreachable": "Could not reach the other phone",
+  "errTimeout": "The other phone did not answer in time",
+  "errNotVerified": "{count, plural, =1{1 file could not be verified} other{{count} files could not be verified}}",
+  "@errNotVerified": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "errConnectionProblem": "Connection problem: {detail}",
+  "@errConnectionProblem": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "errCouldNotRead": "Could not read {what}",
+  "@errCouldNotRead": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "errSomethingWrong": "Something went wrong: {detail}",
+  "@errSomethingWrong": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  }
 }

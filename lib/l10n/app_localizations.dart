@@ -2451,6 +2451,162 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Quick tools'**
   String get quickTools;
+
+  /// No description provided for @notNearbyAskReceive.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is not nearby. Ask them to open Quickie and tap Receive.'**
+  String notNearbyAskReceive(String name);
+
+  /// No description provided for @joinTheirHotspot.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}\'s hotspot is on. Join it in your Wi-Fi settings, then send again.'**
+  String joinTheirHotspot(String name);
+
+  /// No description provided for @phoneHotspotOnReceive.
+  ///
+  /// In en, this message translates to:
+  /// **'Your hotspot is on. Your friend can join it in their Wi-Fi settings, then you\'ll appear on their Send screen.'**
+  String get phoneHotspotOnReceive;
+
+  /// No description provided for @phoneHotspotOnGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Your hotspot is already on. Ask everyone to join it in their Wi-Fi settings; then they can scan the code or type it.'**
+  String get phoneHotspotOnGroup;
+
+  /// No description provided for @phoneHotspotOnWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'Your hotspot is already on. Connect the computer to it, then open the address below.'**
+  String get phoneHotspotOnWeb;
+
+  /// No description provided for @errClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'The other phone closed the connection'**
+  String get errClosed;
+
+  /// No description provided for @errWrongPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'This is not the phone you picked'**
+  String get errWrongPhone;
+
+  /// No description provided for @errNoCode.
+  ///
+  /// In en, this message translates to:
+  /// **'That code is no longer active. Ask for the current one.'**
+  String get errNoCode;
+
+  /// No description provided for @errNotQuickie.
+  ///
+  /// In en, this message translates to:
+  /// **'That is not a Quickie phone'**
+  String get errNotQuickie;
+
+  /// No description provided for @errOldVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'The other phone needs to update Quickie'**
+  String get errOldVersion;
+
+  /// No description provided for @errGroupUnreachable.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not reach the group'**
+  String get errGroupUnreachable;
+
+  /// No description provided for @errSenderCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'The sender cancelled'**
+  String get errSenderCancelled;
+
+  /// No description provided for @errConnectionLost.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection lost'**
+  String get errConnectionLost;
+
+  /// No description provided for @errYouCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'You cancelled'**
+  String get errYouCancelled;
+
+  /// No description provided for @errNoAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not find the other phone on this network'**
+  String get errNoAddress;
+
+  /// No description provided for @errOtherCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'The other phone cancelled'**
+  String get errOtherCancelled;
+
+  /// No description provided for @errNotVisible.
+  ///
+  /// In en, this message translates to:
+  /// **'The other phone is not visible. Ask them to tap Receive.'**
+  String get errNotVisible;
+
+  /// No description provided for @errNoSpace.
+  ///
+  /// In en, this message translates to:
+  /// **'The other phone does not have enough space'**
+  String get errNoSpace;
+
+  /// No description provided for @errDeclined.
+  ///
+  /// In en, this message translates to:
+  /// **'The other phone declined'**
+  String get errDeclined;
+
+  /// No description provided for @errNotReceiving.
+  ///
+  /// In en, this message translates to:
+  /// **'The other phone is not receiving right now'**
+  String get errNotReceiving;
+
+  /// No description provided for @errUnreachable.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not reach the other phone'**
+  String get errUnreachable;
+
+  /// No description provided for @errTimeout.
+  ///
+  /// In en, this message translates to:
+  /// **'The other phone did not answer in time'**
+  String get errTimeout;
+
+  /// No description provided for @errNotVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 file could not be verified} other{{count} files could not be verified}}'**
+  String errNotVerified(int count);
+
+  /// No description provided for @errConnectionProblem.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection problem: {detail}'**
+  String errConnectionProblem(String detail);
+
+  /// No description provided for @errCouldNotRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read {what}'**
+  String errCouldNotRead(String what);
+
+  /// No description provided for @errSomethingWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong: {detail}'**
+  String errSomethingWrong(String detail);
 }
 
 class _AppLocalizationsDelegate

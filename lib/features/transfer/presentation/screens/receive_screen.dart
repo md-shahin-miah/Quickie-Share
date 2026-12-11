@@ -183,7 +183,7 @@ class _CodePanel extends StatelessWidget {
             borderRadius: BorderRadius.circular(20),
             border: Border.all(color: q.border),
           ),
-          child: QrView(data: info.qrData, size: 168),
+          child: QrView(data: info.qrData, size: info.phoneHotspotOn ? 136 : 168),
         ),
         const SizedBox(height: 12),
         Text(
@@ -193,10 +193,28 @@ class _CodePanel extends StatelessWidget {
         const SizedBox(height: 4),
         // Off a shared network the QR carries this phone's direct link, and
         // a phone that scans it can also ask over Bluetooth to open one.
-        Text(
-          tr.worksWithoutSameWifi,
-          style: AppText.small.copyWith(color: q.muted),
-        ),
+        if (!info.phoneHotspotOn)
+          Text(
+            tr.worksWithoutSameWifi,
+            style: AppText.small.copyWith(color: q.muted),
+          )
+        // The phone's own hotspot is on: phones that join it find this one
+        // like on any shared Wi-Fi (Android allows no direct link beside it).
+        else
+          Container(
+            margin: const EdgeInsets.only(top: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            decoration: BoxDecoration(color: AppColors.blueTint, borderRadius: BorderRadius.circular(14)),
+            child: Row(
+              children: [
+                const Icon(Icons.wifi_tethering_rounded, color: AppColors.primary, size: 20),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(tr.phoneHotspotOnReceive, style: AppText.small.copyWith(color: AppColors.deep)),
+                ),
+              ],
+            ),
+          ),
         TextButton(
           onPressed: () => context.push(Routes.scan),
           child: Text(tr.joiningGroupScan),

@@ -66,6 +66,25 @@ class NetworkDataSource {
     return out;
   }
 
+  /// This phone's address on its own Wi-Fi hotspot (the one turned on in
+  /// Settings), or null when that hotspot is off. Phones that join it reach
+  /// Quickie here, like on any shared Wi-Fi. While Quickie's own direct link
+  /// runs it shows up the same way, so callers check that first.
+  static Future<String?> phoneHotspotAddress() async {
+    try {
+      for (final i in await NetworkInterface.list(type: InternetAddressType.IPv4)) {
+        final n = i.name.toLowerCase();
+        final hotspot = n.startsWith('ap') || n.startsWith('swlan') || n.startsWith('softap');
+        for (final a in i.addresses) {
+          // Some phones name the hotspot wlan1; the hotspot side is always .1.
+          if (a.isLoopback || a.isLinkLocal) continue;
+          if (hotspot || (n == 'wlan1' && a.address.endsWith('.1'))) return a.address;
+        }
+      }
+    } catch (_) {}
+    return null;
+  }
+
   static int _rank(String name) {
     final n = name.toLowerCase();
     if (n.startsWith('ap') || n.startsWith('swlan') || n.contains('p2p')) return 0;

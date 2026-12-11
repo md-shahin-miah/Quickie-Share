@@ -1651,4 +1651,108 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get quickTools => 'فوری ٹولز';
+
+  @override
+  String notNearbyAskReceive(String name) {
+    return '$name قریب نہیں ہیں۔ ان سے Quickie کھول کر ’وصول کریں‘ دبانے کو کہیں۔';
+  }
+
+  @override
+  String joinTheirHotspot(String name) {
+    return '$name کا ہاٹ اسپاٹ آن ہے۔ اپنی Wi-Fi ترتیبات میں اس سے جڑیں، پھر دوبارہ بھیجیں۔';
+  }
+
+  @override
+  String get phoneHotspotOnReceive =>
+      'آپ کا ہاٹ اسپاٹ آن ہے۔ آپ کا دوست اپنی Wi-Fi ترتیبات میں اس سے جڑ جائے، پھر آپ اس کی ’بھیجیں‘ اسکرین پر نظر آئیں گے۔';
+
+  @override
+  String get phoneHotspotOnGroup =>
+      'آپ کا ہاٹ اسپاٹ پہلے سے آن ہے۔ سب سے کہیں کہ اپنی Wi-Fi ترتیبات میں اس سے جڑیں؛ پھر وہ کوڈ اسکین یا ٹائپ کر سکتے ہیں۔';
+
+  @override
+  String get phoneHotspotOnWeb =>
+      'آپ کا ہاٹ اسپاٹ پہلے سے آن ہے۔ کمپیوٹر کو اس سے جوڑیں، پھر نیچے دیا گیا پتہ کھولیں۔';
+
+  @override
+  String get errClosed => 'دوسرے فون نے کنکشن بند کر دیا';
+
+  @override
+  String get errWrongPhone => 'یہ وہ فون نہیں جو آپ نے چنا';
+
+  @override
+  String get errNoCode => 'یہ کوڈ اب فعال نہیں۔ موجودہ کوڈ مانگیں۔';
+
+  @override
+  String get errNotQuickie => 'یہ Quickie فون نہیں ہے';
+
+  @override
+  String get errOldVersion => 'دوسرے فون کو Quickie اپ ڈیٹ کرنا ہوگا';
+
+  @override
+  String get errGroupUnreachable => 'گروپ تک نہیں پہنچ سکے';
+
+  @override
+  String get errSenderCancelled => 'بھیجنے والے نے منسوخ کر دیا';
+
+  @override
+  String get errConnectionLost => 'کنکشن ٹوٹ گیا';
+
+  @override
+  String get errYouCancelled => 'آپ نے منسوخ کیا';
+
+  @override
+  String get errNoAddress => 'اس نیٹ ورک پر دوسرا فون نہیں ملا';
+
+  @override
+  String get errOtherCancelled => 'دوسرے فون نے منسوخ کر دیا';
+
+  @override
+  String get errNotVisible =>
+      'دوسرا فون نظر نہیں آ رہا۔ ان سے ’وصول کریں‘ دبانے کو کہیں۔';
+
+  @override
+  String get errNoSpace => 'دوسرے فون میں کافی جگہ نہیں';
+
+  @override
+  String get errDeclined => 'دوسرے فون نے مسترد کر دیا';
+
+  @override
+  String get errNotReceiving => 'دوسرا فون ابھی وصول نہیں کر رہا';
+
+  @override
+  String get errUnreachable => 'دوسرے فون تک نہیں پہنچ سکے';
+
+  @override
+  String get errTimeout => 'دوسرے فون نے وقت پر جواب نہیں دیا';
+
+  @override
+  String errNotVerified(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString فائلوں کی تصدیق نہیں ہو سکی',
+      one: '1 فائل کی تصدیق نہیں ہو سکی',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String errConnectionProblem(String detail) {
+    return 'کنکشن میں مسئلہ: $detail';
+  }
+
+  @override
+  String errCouldNotRead(String what) {
+    return '$what نہیں پڑھ سکے';
+  }
+
+  @override
+  String errSomethingWrong(String detail) {
+    return 'کچھ غلط ہو گیا: $detail';
+  }
 }

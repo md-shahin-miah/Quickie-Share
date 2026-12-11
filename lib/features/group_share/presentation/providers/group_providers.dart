@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/di/injection.dart';
@@ -23,8 +25,17 @@ class GroupHostNotifier extends AsyncNotifier<GroupHostState> {
   Future<Result<List<String>>> send(List<PickedFile> files) =>
       sl<SendToGroup>()(files);
 
-  Future<void> startDirectLink() async {
-    state = await AsyncValue.guard(sl<HostGroup>().startDirectLink);
+  /// Starts the direct link; returns a message to show when it cannot, and
+  /// keeps the current state (a failed link must not end the session).
+  Future<String?> startDirectLink() async {
+    try {
+      state = AsyncData(await sl<HostGroup>().startDirectLink());
+      return null;
+    } on SocketException catch (e) {
+      return e.message;
+    } catch (e) {
+      return '$e';
+    }
   }
 }
 

@@ -86,7 +86,12 @@ class ReceiveInfo {
     required this.visibleUntil,
     this.hotspotSsid,
     this.hotspotPassphrase,
+    this.phoneHotspotOn = false,
   });
+
+  /// The phone's own hotspot (from Settings) is on: Android allows no direct
+  /// link next to it, so the other phone joins that hotspot instead.
+  final bool phoneHotspotOn;
 
   /// Six characters, unformatted.
   final String code;

@@ -97,6 +97,10 @@ class WebShareRepositoryImpl implements WebShareRepository {
 
   @override
   Future<WebShareState> startDirectLink() async {
+    if (_hotspot == null && await NetworkDataSource.phoneHotspotAddress() != null) {
+      await _refreshUrls();
+      throw SocketException(tr.phoneHotspotOnWeb);
+    }
     _hotspot ??= await _bridge.startHotspot();
     if (_hotspot == null) {
       throw SocketException(tr.directLinkNotAvailable);

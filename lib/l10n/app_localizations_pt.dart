@@ -1659,4 +1659,108 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get quickTools => 'Ferramentas rápidas';
+
+  @override
+  String notNearbyAskReceive(String name) {
+    return '$name não está por perto. Peça para abrir o Quickie e tocar em ‘Receber’.';
+  }
+
+  @override
+  String joinTheirHotspot(String name) {
+    return 'O roteador de $name está ligado. Conecte-se a ele nas configurações de Wi-Fi e envie de novo.';
+  }
+
+  @override
+  String get phoneHotspotOnReceive =>
+      'Seu roteador está ligado. Seu amigo pode se conectar a ele nas configurações de Wi-Fi e então você aparece na tela ‘Enviar’ dele.';
+
+  @override
+  String get phoneHotspotOnGroup =>
+      'Seu roteador já está ligado. Peça para todos se conectarem a ele nas configurações de Wi-Fi; depois podem escanear ou digitar o código.';
+
+  @override
+  String get phoneHotspotOnWeb =>
+      'Seu roteador já está ligado. Conecte o computador a ele e abra o endereço abaixo.';
+
+  @override
+  String get errClosed => 'O outro celular encerrou a conexão';
+
+  @override
+  String get errWrongPhone => 'Este não é o celular que você escolheu';
+
+  @override
+  String get errNoCode => 'Esse código não está mais ativo. Peça o atual.';
+
+  @override
+  String get errNotQuickie => 'Esse não é um celular com Quickie';
+
+  @override
+  String get errOldVersion => 'O outro celular precisa atualizar o Quickie';
+
+  @override
+  String get errGroupUnreachable => 'Não foi possível alcançar o grupo';
+
+  @override
+  String get errSenderCancelled => 'Quem enviava cancelou';
+
+  @override
+  String get errConnectionLost => 'Conexão perdida';
+
+  @override
+  String get errYouCancelled => 'Você cancelou';
+
+  @override
+  String get errNoAddress => 'O outro celular não foi encontrado nesta rede';
+
+  @override
+  String get errOtherCancelled => 'O outro celular cancelou';
+
+  @override
+  String get errNotVisible =>
+      'O outro celular não está visível. Peça para tocar em ‘Receber’.';
+
+  @override
+  String get errNoSpace => 'O outro celular não tem espaço suficiente';
+
+  @override
+  String get errDeclined => 'O outro celular recusou';
+
+  @override
+  String get errNotReceiving => 'O outro celular não está recebendo agora';
+
+  @override
+  String get errUnreachable => 'Não foi possível alcançar o outro celular';
+
+  @override
+  String get errTimeout => 'O outro celular não respondeu a tempo';
+
+  @override
+  String errNotVerified(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString arquivos não puderam ser verificados',
+      one: '1 arquivo não pôde ser verificado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String errConnectionProblem(String detail) {
+    return 'Problema na conexão: $detail';
+  }
+
+  @override
+  String errCouldNotRead(String what) {
+    return 'Não foi possível ler $what';
+  }
+
+  @override
+  String errSomethingWrong(String detail) {
+    return 'Algo deu errado: $detail';
+  }
 }

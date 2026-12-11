@@ -264,8 +264,12 @@ class _Receive extends ReceiveModeNotifier {
     addresses: const ['192.168.1.5'],
     port: 47820,
     visibleUntil: _now.add(const Duration(minutes: 9, seconds: 42)),
+    phoneHotspotOn: _phoneHotspotOn,
   );
 }
+
+/// Receive with the phone's own hotspot already on (3.5).
+var _phoneHotspotOn = false;
 
 class _Selection extends SelectionNotifier {
   @override
@@ -541,10 +545,13 @@ void main() {
       ('history', Routes.history, null),
       ('settings', Routes.settings, null),
       ('phone_clone', Routes.phoneClone, null),
+      ('receive_hotspot', Routes.receive, null),
     ]) {
       testWidgets('lang $code $name', skip: !langs, (t) async {
         _videoTransfers = p == null ? null : [_videoSend(p)];
+        _phoneHotspotOn = name == 'receive_hotspot';
         addTearDown(() {
+          _phoneHotspotOn = false;
           _videoTransfers = null;
           setStrings(lookupAppLocalizations(const Locale('en')));
         });
@@ -552,6 +559,12 @@ void main() {
       });
     }
   }
+
+  testWidgets('3.5_receive_phone_hotspot', (t) async {
+    _phoneHotspotOn = true;
+    addTearDown(() => _phoneHotspotOn = false);
+    await shoot(t, '3.5_receive_phone_hotspot', Routes.receive);
+  });
 
   testWidgets('3.2_incoming', (t) async {
     await shoot(

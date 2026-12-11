@@ -58,7 +58,8 @@ class _ShareToPcScreenState extends ConsumerState<ShareToPcScreen> {
       if (mounted) showSnack(context, tr.needsNearbyForDirectLink);
       return;
     }
-    await ref.read(webShareProvider.notifier).startDirectLink();
+    final problem = await ref.read(webShareProvider.notifier).startDirectLink();
+    if (problem != null && mounted) showSnack(context, problem);
   }
 
   @override

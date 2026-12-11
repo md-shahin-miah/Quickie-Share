@@ -125,6 +125,12 @@ class TransferRepositoryImpl implements TransferRepository {
       await _ble.respondLink(address, LinkOffer.refusal());
       return;
     }
+    // The phone's own hotspot is on: Android allows no direct link beside
+    // it, so tell the sender to join that hotspot instead.
+    if (_hotspot == null && await NetworkDataSource.phoneHotspotAddress() != null) {
+      await _ble.respondLink(address, LinkOffer.phoneHotspot(_server!.port!).encode());
+      return;
+    }
     try {
       await startDirectLink();
       final h = _hotspot!;
@@ -363,7 +369,8 @@ class TransferRepositoryImpl implements TransferRepository {
     // over Bluetooth, so the Wi-Fi connection is not interrupted for nothing.
     try {
       final wifi = await _bridge.wifiState();
-      if (!wifi.connected) await startDirectLink();
+      final phoneHotspot = await NetworkDataSource.phoneHotspotAddress();
+      if (!wifi.connected && phoneHotspot == null) await startDirectLink();
     } catch (_) {}
     return _receiveInfo();
   }
@@ -440,6 +447,7 @@ class TransferRepositoryImpl implements TransferRepository {
       visibleUntil: _visibleUntil,
       hotspotSsid: hotspot?.ssid,
       hotspotPassphrase: hotspot?.passphrase,
+      phoneHotspotOn: hotspot == null && await NetworkDataSource.phoneHotspotAddress() != null,
     );
   }
 
@@ -549,11 +557,15 @@ class TransferRepositoryImpl implements TransferRepository {
       if (endpoints.isEmpty) {
         session.job.finish(
           core.TransferStatus.failed,
-          error: '$name is not nearby. Ask them to open Quickie and tap Receive.',
+          error: tr.notNearbyAskReceive(name),
         );
         return;
       }
       await session.run();
+      return;
+    }
+    if (link.phoneHotspot) {
+      session.job.finish(core.TransferStatus.failed, error: tr.joinTheirHotspot(name));
       return;
     }
     final joined = await _bridge

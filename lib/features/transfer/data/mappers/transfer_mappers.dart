@@ -4,6 +4,7 @@ import '../../../../core/entities/picked_file.dart';
 import '../../domain/entities/nearby_device.dart';
 import '../../domain/entities/pairing.dart';
 import '../../domain/entities/transfer_view.dart';
+import 'engine_errors.dart';
 
 /// Converts between the transfer core's live objects and the domain's
 /// immutable entities.
@@ -59,7 +60,7 @@ abstract final class TransferMappers {
       remaining: job.remaining,
       startedAt: job.startedAt,
       finishedAt: job.finishedAt,
-      error: job.error,
+      error: localizeEngineError(job.error),
       pausedByPeer: job.pausedByPeer,
       lostAt: job.lostAt,
       groupId: groupId,

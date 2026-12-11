@@ -113,6 +113,9 @@ class GroupRepositoryImpl implements GroupRepository {
   Future<GroupHostState> startDirectLink() async {
     final state = _state;
     if (state == null) throw StateError('Not hosting');
+    if (_hotspot == null && await NetworkDataSource.phoneHotspotAddress() != null) {
+      throw SocketException(tr.phoneHotspotOnGroup);
+    }
     _hotspot ??= await _bridge.startHotspot();
     if (_hotspot == null) {
       throw SocketException(tr.directLinkNotAvailable);

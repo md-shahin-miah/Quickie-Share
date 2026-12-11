@@ -436,5 +436,10 @@
   "savingNowIn": "Saving now in {path}",
   "showWifiNameAndPassword": "Can't scan? Show Wi-Fi name and password",
   "joinByHandTitle": "Join this phone's Wi-Fi",
-  "joinByHandExplain": "On the other phone, open Wi-Fi settings, pick this network and type the password. Then open Quickie and tap Send: this phone appears."
+  "joinByHandExplain": "On the other phone, open Wi-Fi settings, pick this network and type the password. Then open Quickie and tap Send: this phone appears.",
+  "highSpeedMode": "High-speed mode",
+  "highSpeedModeHint": "5 GHz Wi-Fi Direct",
+  "soundWhenDone": "Sound when done",
+  "bluetoothSpeedTip": "Tip: turning Bluetooth off can make the transfer faster.",
+  "turnOff": "Turn off"
 }

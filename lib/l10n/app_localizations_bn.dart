@@ -1826,4 +1826,20 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get joinByHandExplain =>
       'On the other phone, open Wi-Fi settings, pick this network and type the password. Then open Quickie and tap Send: this phone appears.';
+
+  @override
+  String get highSpeedMode => 'High-speed mode';
+
+  @override
+  String get highSpeedModeHint => '5 GHz Wi-Fi Direct';
+
+  @override
+  String get soundWhenDone => 'Sound when done';
+
+  @override
+  String get bluetoothSpeedTip =>
+      'Tip: turning Bluetooth off can make the transfer faster.';
+
+  @override
+  String get turnOff => 'Turn off';
 }

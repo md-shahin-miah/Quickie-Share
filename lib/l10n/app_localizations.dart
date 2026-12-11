@@ -2727,6 +2727,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'On the other phone, open Wi-Fi settings, pick this network and type the password. Then open Quickie and tap Send: this phone appears.'**
   String get joinByHandExplain;
+
+  /// No description provided for @highSpeedMode.
+  ///
+  /// In en, this message translates to:
+  /// **'High-speed mode'**
+  String get highSpeedMode;
+
+  /// No description provided for @highSpeedModeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'5 GHz Wi-Fi Direct'**
+  String get highSpeedModeHint;
+
+  /// No description provided for @soundWhenDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound when done'**
+  String get soundWhenDone;
+
+  /// No description provided for @bluetoothSpeedTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Tip: turning Bluetooth off can make the transfer faster.'**
+  String get bluetoothSpeedTip;
+
+  /// No description provided for @turnOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off'**
+  String get turnOff;
 }
 
 class _AppLocalizationsDelegate

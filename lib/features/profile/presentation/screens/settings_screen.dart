@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -19,6 +20,35 @@ import '../../../transfer/data/datasources/save_location_data_source.dart';
 import '../../../transfer/domain/usecases/transfer_usecases.dart';
 import '../providers/profile_provider.dart';
 import '../../../../core/l10n/l10n.dart';
+
+final _fastLinkSupportedProvider = FutureProvider<bool>((ref) => sl<PlatformBridge>().fastLinkSupported());
+
+/// High-speed mode switch state (kept in the bridge and preferences).
+class _HighSpeedNotifier extends Notifier<bool> {
+  @override
+  bool build() => sl<PlatformBridge>().highSpeed;
+
+  Future<void> set(bool on) async {
+    sl<PlatformBridge>().highSpeed = on;
+    await sl<SharedPreferences>().setBool(highSpeedPrefKey, on);
+    state = on;
+  }
+}
+
+final _highSpeedProvider = NotifierProvider<_HighSpeedNotifier, bool>(_HighSpeedNotifier.new);
+
+class _DoneSoundNotifier extends Notifier<bool> {
+  @override
+  bool build() => sl<PlatformBridge>().doneSound;
+
+  Future<void> set(bool on) async {
+    sl<PlatformBridge>().doneSound = on;
+    await sl<SharedPreferences>().setBool(doneSoundPrefKey, on);
+    state = on;
+  }
+}
+
+final _doneSoundProvider = NotifierProvider<_DoneSoundNotifier, bool>(_DoneSoundNotifier.new);
 
 final _saveRootProvider = FutureProvider<String>(
   (ref) => sl<GetSaveLocation>()(const NoParams()),
@@ -178,6 +208,29 @@ class SettingsScreen extends ConsumerWidget {
                       ref.invalidate(_saveRootProvider);
                     },
                   ),
+                  const Divider(),
+                  _SettingRow(
+                    icon: Icons.notifications_active_outlined,
+                    color: AppColors.green,
+                    title: tr.soundWhenDone,
+                    trailing: Switch(
+                      value: ref.watch(_doneSoundProvider),
+                      onChanged: (v) => ref.read(_doneSoundProvider.notifier).set(v),
+                    ),
+                  ),
+                  if (ref.watch(_fastLinkSupportedProvider).value ?? false) ...[
+                    const Divider(),
+                    _SettingRow(
+                      icon: Icons.bolt_rounded,
+                      color: AppColors.orange,
+                      title: tr.highSpeedMode,
+                      value: tr.highSpeedModeHint,
+                      trailing: Switch(
+                        value: ref.watch(_highSpeedProvider),
+                        onChanged: (v) => ref.read(_highSpeedProvider.notifier).set(v),
+                      ),
+                    ),
+                  ],
                   const Divider(),
                   _SettingRow(
                     icon: Icons.group_add_rounded,

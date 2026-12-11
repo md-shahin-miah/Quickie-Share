@@ -42,11 +42,19 @@ import '../platform/platform_bridge.dart';
 /// construct data-layer objects themselves.
 final GetIt sl = GetIt.instance;
 
+/// Settings → High-speed mode (Wi-Fi Direct, 5 GHz). Off by default.
+const highSpeedPrefKey = 'settings.highSpeed';
+
+/// Settings → Sound when done. On by default.
+const doneSoundPrefKey = 'settings.doneSound';
+
 Future<void> configureDependencies() async {
   // External
   final prefs = await SharedPreferences.getInstance();
   sl.registerSingleton<SharedPreferences>(prefs);
-  final bridge = PlatformBridge();
+  final bridge = PlatformBridge()
+    ..highSpeed = prefs.getBool(highSpeedPrefKey) ?? false
+    ..doneSound = prefs.getBool(doneSoundPrefKey) ?? true;
   sl.registerSingleton<PlatformBridge>(bridge);
   final sdkInt = await bridge.sdkInt();
   final model = await bridge.deviceModel();

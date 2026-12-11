@@ -50,6 +50,7 @@ class PlatformChannel(private val activity: Activity, messenger: BinaryMessenger
     )
     private val pendingShared = ArrayList<Map<String, Any?>>()
     private var pendingSharedText: String? = null
+    private val fastLink = FastLink(activity.applicationContext)
     private var pickResult: MethodChannel.Result? = null
 
     companion object {
@@ -85,7 +86,28 @@ class PlatformChannel(private val activity: Activity, messenger: BinaryMessenger
                     setMulticast(call.argument<Boolean>("on") == true)
                     result.success(null)
                 }
-                "startHotspot" -> startHotspot(result)
+                "startHotspot" -> {
+                    // High-speed mode: Wi-Fi Direct on 5 GHz first, the
+                    // ordinary local-only hotspot if that is not possible.
+                    if (call.argument<Boolean>("fast") == true && fastLink.supported()) {
+                        fastLink.start { info ->
+                            if (info != null) result.success(info) else startHotspot(result)
+                        }
+                    } else {
+                        startHotspot(result)
+                    }
+                }
+                "fastLinkSupported" -> result.success(fastLink.supported())
+                // Settings → Sound when done: the phone's own notification
+                // sound, so it follows the user's volume and Do Not Disturb.
+                "playDone" -> {
+                    try {
+                        val uri = android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_NOTIFICATION)
+                        android.media.RingtoneManager.getRingtone(ctx, uri)?.play()
+                    } catch (_: Exception) {
+                    }
+                    result.success(null)
+                }
                 "stopHotspot" -> {
                     stopHotspot()
                     result.success(null)
@@ -470,6 +492,7 @@ class PlatformChannel(private val activity: Activity, messenger: BinaryMessenger
     }
 
     private fun stopHotspot() {
+        fastLink.stop()
         hotspot?.close()
         hotspot = null
     }

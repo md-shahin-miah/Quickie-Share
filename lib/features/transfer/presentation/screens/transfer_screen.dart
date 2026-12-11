@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/di/injection.dart';
+import '../../../../core/platform/platform_bridge.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -97,6 +99,7 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
                   ),
                   const SizedBox(height: 14),
                   _Banner(t: t),
+                  _BluetoothTip(t: t),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(4, 6, 4, 10),
                     child: SectionHeader(
@@ -675,6 +678,48 @@ class _FileRow extends StatelessWidget {
               ),
             ),
           },
+        ],
+      ),
+    );
+  }
+}
+
+/// Is Bluetooth on? (Read once per transfer screen.)
+final _bluetoothOnProvider = FutureProvider.autoDispose<bool>(
+  (ref) async => (await sl<PlatformBridge>().bleState()).enabled,
+);
+
+/// A slow transfer with Bluetooth on: Bluetooth shares the 2.4 GHz radio
+/// with Wi-Fi and can slow it down (Xender asks to turn it off before
+/// every send). Shown only when it may help.
+class _BluetoothTip extends ConsumerWidget {
+  const _BluetoothTip({required this.t});
+  final TransferView t;
+
+  static const _slow = 8 * 1024 * 1024; // bytes per second
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final on = ref.watch(_bluetoothOnProvider).value ?? false;
+    final show = on &&
+        t.status == TStatus.transferring &&
+        t.elapsed > const Duration(seconds: 5) &&
+        t.speed > 0 &&
+        t.speed < _slow;
+    if (!show) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Row(
+        children: [
+          Icon(Icons.bluetooth_disabled_rounded, size: 18, color: context.q.muted),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(tr.bluetoothSpeedTip, style: AppText.small.copyWith(color: context.q.muted)),
+          ),
+          TextButton(
+            onPressed: () => sl<PlatformBridge>().openBluetoothSettings(),
+            child: Text(tr.turnOff),
+          ),
         ],
       ),
     );

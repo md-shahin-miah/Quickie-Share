@@ -219,6 +219,10 @@ class TransferRepositoryImpl implements TransferRepository {
   void _onFinished(_Tracked t) {
     final view = TransferMappers.view(t.job, groupId: t.groupId);
     _finishedController.add(view);
+    // Settings → Sound when done (a group send would ring once per member).
+    if (view.status == TStatus.completed && view.groupId == null && _bridge.doneSound) {
+      unawaited(_bridge.playDone().catchError((_) {}));
+    }
     if (t.joinedWifi) unawaited(_bridge.leaveWifi().catchError((_) {}));
     final peer = t.job.peer;
     if (peer != null && view.status == TStatus.completed) {

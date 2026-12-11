@@ -147,8 +147,20 @@ class PlatformBridge {
 
   // Hotspot -------------------------------------------------------------------
 
+  /// High-speed mode (Settings): the direct link uses Wi-Fi Direct on 5 GHz
+  /// where the phone can, falling back to the ordinary hotspot.
+  bool highSpeed = false;
+
+  /// Settings → Sound when done: the notification sound when a transfer ends.
+  bool doneSound = true;
+
+  Future<void> playDone() => _call<void>('playDone');
+
+  /// Whether this phone can run high-speed mode (Android 10+, 5 GHz).
+  Future<bool> fastLinkSupported() async => await _call<bool>('fastLinkSupported') ?? false;
+
   Future<HotspotInfo?> startHotspot() async {
-    final m = await _call<Map<Object?, Object?>>('startHotspot');
+    final m = await _call<Map<Object?, Object?>>('startHotspot', {'fast': highSpeed});
     if (m == null) return null;
     return HotspotInfo(
       ssid: m['ssid'] as String,

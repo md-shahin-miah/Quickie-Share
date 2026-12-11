@@ -267,6 +267,9 @@ class _Receive extends ReceiveModeNotifier {
     // reads 9:42 however long the run takes.
     visibleUntil: DateTime.now().add(const Duration(minutes: 9, seconds: 42, milliseconds: 600)),
     phoneHotspotOn: _phoneHotspotOn,
+    // Receive always runs the direct link now.
+    hotspotSsid: 'AndroidShare_4821',
+    hotspotPassphrase: 'mango42x',
   );
 }
 

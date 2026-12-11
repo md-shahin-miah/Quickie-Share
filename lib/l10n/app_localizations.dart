@@ -2709,6 +2709,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Saving now in {path}'**
   String savingNowIn(String path);
+
+  /// No description provided for @showWifiNameAndPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t scan? Show Wi-Fi name and password'**
+  String get showWifiNameAndPassword;
+
+  /// No description provided for @joinByHandTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Join this phone\'s Wi-Fi'**
+  String get joinByHandTitle;
+
+  /// No description provided for @joinByHandExplain.
+  ///
+  /// In en, this message translates to:
+  /// **'On the other phone, open Wi-Fi settings, pick this network and type the password. Then open Quickie and tap Send: this phone appears.'**
+  String get joinByHandExplain;
 }
 
 class _AppLocalizationsDelegate

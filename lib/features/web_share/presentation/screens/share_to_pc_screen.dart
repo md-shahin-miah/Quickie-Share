@@ -9,9 +9,9 @@ import '../../../../core/platform/platform_bridge.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
-import '../../../transfer/presentation/widgets/message_card.dart' show messageFontFeatures;
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/common.dart';
+import '../../../../core/widgets/credential_tile.dart';
 import '../../../../core/widgets/pill_button.dart';
 import '../../../../core/widgets/qr_view.dart';
 import '../../../connectivity/domain/entities/connection_status.dart';
@@ -299,9 +299,9 @@ class _Steps extends StatelessWidget {
                   const SizedBox(height: 10),
                   // If the camera does not offer to join: type these in
                   // Settings → Wi-Fi. Big, selectable, every character as is.
-                  _Credential(label: tr.wifiNameLabel, value: state.hotspotSsid!),
+                  CredentialTile(label: tr.wifiNameLabel, value: state.hotspotSsid!),
                   const SizedBox(height: 6),
-                  _Credential(label: tr.wifiPasswordLabel, value: state.hotspotPassphrase!),
+                  CredentialTile(label: tr.wifiPasswordLabel, value: state.hotspotPassphrase!),
                 ],
                 if (state.hotspotSsid == null)
                   GestureDetector(
@@ -392,56 +392,6 @@ String _wifiQr(String ssid, String passphrase, [String? security]) {
   return 'WIFI:T:$type;S:${esc(ssid)};P:${esc(passphrase)};;';
 }
 
-/// A Wi-Fi name or password in large type, selectable and copyable, for
-/// joining by hand.
-class _Credential extends StatelessWidget {
-  const _Credential({required this.label, required this.value});
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    final q = context.q;
-    return Container(
-      padding: const EdgeInsets.fromLTRB(12, 8, 4, 8),
-      decoration: BoxDecoration(
-        color: q.surface,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: q.border),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(label, style: AppText.tiny.copyWith(color: q.muted)),
-                SelectableText(
-                  value,
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w800,
-                    color: q.ink,
-                    letterSpacing: 0.5,
-                    fontFeatures: messageFontFeatures,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          IconButton(
-            tooltip: tr.copy,
-            icon: const Icon(Icons.copy_rounded, size: 20),
-            onPressed: () async {
-              await Clipboard.setData(ClipboardData(text: value));
-              if (context.mounted) showSnack(context, tr.copiedValue(label));
-            },
-          ),
-        ],
-      ),
-    );
-  }
-}
 
 /// A QR code on a white tile (so it scans in dark mode too) with a caption.
 class _QrCard extends StatelessWidget {

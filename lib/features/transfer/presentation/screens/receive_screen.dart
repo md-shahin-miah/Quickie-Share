@@ -10,6 +10,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/common.dart';
+import '../../../../core/widgets/credential_tile.dart';
 import '../../../../core/widgets/pill_button.dart';
 import '../../../../core/widgets/q_avatar.dart';
 import '../../../../core/widgets/qr_view.dart';
@@ -164,6 +165,31 @@ class _ReceiveScreenState extends ConsumerState<ReceiveScreen> {
   }
 }
 
+/// The direct link's Wi-Fi name and password, for joining by hand.
+void _showWifiDetails(BuildContext context, String ssid, String passphrase) {
+  showModalBottomSheet<void>(
+    context: context,
+    builder: (c) => SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(tr.joinByHandTitle, style: AppText.h3),
+            const SizedBox(height: 6),
+            Text(tr.joinByHandExplain, style: AppText.small.copyWith(color: c.q.muted)),
+            const SizedBox(height: 12),
+            CredentialTile(label: tr.wifiNameLabel, value: ssid),
+            const SizedBox(height: 8),
+            CredentialTile(label: tr.wifiPasswordLabel, value: passphrase),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
 class _CodePanel extends StatelessWidget {
   const _CodePanel({required this.info});
   final ReceiveInfo info;
@@ -193,7 +219,16 @@ class _CodePanel extends StatelessWidget {
         const SizedBox(height: 4),
         // Off a shared network the QR carries this phone's direct link, and
         // a phone that scans it can also ask over Bluetooth to open one.
-        if (!info.phoneHotspotOn)
+        if (!info.phoneHotspotOn && info.hotspotSsid != null && info.hotspotPassphrase != null)
+          // For a phone that cannot scan: join the direct link by hand.
+          GestureDetector(
+            onTap: () => _showWifiDetails(context, info.hotspotSsid!, info.hotspotPassphrase!),
+            child: Text(
+              tr.showWifiNameAndPassword,
+              style: AppText.small.copyWith(color: AppColors.primary, fontWeight: FontWeight.w700),
+            ),
+          )
+        else if (!info.phoneHotspotOn)
           Text(
             tr.worksWithoutSameWifi,
             style: AppText.small.copyWith(color: q.muted),

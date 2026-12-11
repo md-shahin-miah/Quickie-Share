@@ -1819,4 +1819,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String savingNowIn(String path) {
     return 'Saving now in $path';
   }
+
+  @override
+  String get showWifiNameAndPassword =>
+      'Can\'t scan? Show Wi-Fi name and password';
+
+  @override
+  String get joinByHandTitle => 'Join this phone\'s Wi-Fi';
+
+  @override
+  String get joinByHandExplain =>
+      'On the other phone, open Wi-Fi settings, pick this network and type the password. Then open Quickie and tap Send: this phone appears.';
 }

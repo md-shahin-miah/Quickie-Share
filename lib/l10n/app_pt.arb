@@ -433,5 +433,8 @@
   "saveSdCard": "SD card",
   "sdCardNote": "Kept in Quickie's folder on the card; removed if Quickie is uninstalled.",
   "saveLocationSubfolders": "Photos, videos, music and other files each get their own folder inside, and folders you receive keep their structure.",
-  "savingNowIn": "Saving now in {path}"
+  "savingNowIn": "Saving now in {path}",
+  "showWifiNameAndPassword": "Can't scan? Show Wi-Fi name and password",
+  "joinByHandTitle": "Join this phone's Wi-Fi",
+  "joinByHandExplain": "On the other phone, open Wi-Fi settings, pick this network and type the password. Then open Quickie and tap Send: this phone appears."
 }

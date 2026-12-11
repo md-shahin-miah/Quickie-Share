@@ -202,6 +202,17 @@ class PlatformBridge {
   Future<List<DocumentMeta>> pickFolder() => _docs('pickFolder');
   Future<List<DocumentMeta>> takeSharedFiles() => _docs('takeSharedFiles');
 
+  /// Quickie's own installed APK: (path, size, number of split parts).
+  Future<({String path, int size, int splits})?> ownApk() async {
+    final m = await _call<Map<Object?, Object?>>('ownApk');
+    if (m == null) return null;
+    return (
+      path: m['path'] as String,
+      size: (m['size'] as num).toInt(),
+      splits: (m['splits'] as num).toInt(),
+    );
+  }
+
   /// Text (a link, a note) shared to Quickie from another app, once.
   Future<String?> takeSharedText() => _call<String>('takeSharedText');
 

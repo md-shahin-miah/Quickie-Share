@@ -149,7 +149,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       _route(Routes.phoneClone, (_) => const PhoneCloneScreen()),
       _route(
         Routes.sharePc,
-        (s) => ShareToPcScreen(iphone: s.uri.queryParameters['to'] == 'iphone'),
+        (s) => ShareToPcScreen(
+          iphone: s.uri.queryParameters['to'] == 'iphone',
+          invite: s.uri.queryParameters['to'] == 'quickie',
+        ),
       ),
       _route(Routes.group, (_) => const GroupShareScreen()),
       _route(

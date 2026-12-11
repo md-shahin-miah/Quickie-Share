@@ -176,6 +176,15 @@ class SettingsScreen extends ConsumerWidget {
                     },
                   ),
                   const Divider(),
+                  // Quickie spreads phone to phone: send the app itself to a
+                  // friend who does not have it, with no internet.
+                  _SettingRow(
+                    icon: Icons.ios_share_rounded,
+                    color: AppColors.primary,
+                    title: tr.shareQuickie,
+                    onTap: () => context.push('${Routes.sharePc}?to=quickie'),
+                  ),
+                  const Divider(),
                   _SettingRow(
                     icon: Icons.info_outline_rounded,
                     color: q.muted,

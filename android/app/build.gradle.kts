@@ -36,6 +36,18 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        // Phones only (64- and 32-bit ARM). x86 is Chromebooks and emulators.
+        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
+    }
+
+    // Play delivers one APK, not a base plus split parts, so Quickie can send
+    // its own APK to a phone that does not have it ("Share Quickie") and that
+    // phone installs it from the download, as with Xender and ShareMe. A split
+    // install cannot be passed on: its parts are signed and must stay apart.
+    bundle {
+        abi { enableSplit = false }
+        density { enableSplit = false }
+        language { enableSplit = false }
     }
 
     signingConfigs {

@@ -146,6 +146,19 @@ class PlatformChannel(private val activity: Activity, messenger: BinaryMessenger
                     Documents.closeFd(call.argument<Int>("fd") ?: -1)
                     result.success(null)
                 }
+                // Quickie's own APK, to send to a phone that does not have it.
+                // A split install (base plus parts) cannot be passed on.
+                "ownApk" -> {
+                    val ai = ctx.applicationInfo
+                    val splits = ai.splitSourceDirs?.size ?: 0
+                    result.success(
+                        mapOf(
+                            "path" to ai.sourceDir,
+                            "size" to java.io.File(ai.sourceDir).length(),
+                            "splits" to splits,
+                        ),
+                    )
+                }
                 "takeSharedText" -> {
                     result.success(pendingSharedText)
                     pendingSharedText = null

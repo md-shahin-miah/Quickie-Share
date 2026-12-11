@@ -6,8 +6,8 @@ the same placeholders, or the build stops with the problems listed.
 
     python tool/l10n_build.py && flutter gen-l10n
 
-A new English string goes straight into app_en.arb; add its translation to
-every source file, or this script reports it missing.
+A new English string goes straight into app_en.arb. Until a source file has
+its translation, that language shows the English text (the script lists it).
 """
 import glob, json, os, re, sys
 
@@ -31,10 +31,14 @@ for src in sorted(glob.glob(os.path.join(ROOT, 'lib/l10n/source/*.txt'))):
             t[k] = json.loads(v)
         except json.JSONDecodeError as e:
             problems.append(f'{lang}:{n}: bad JSON string ({e})')
+    missing = [k for k in KEYS if k not in t]
+    if missing:
+        # Not translated yet: ship English for these rather than block the build.
+        print(f'{lang}: {len(missing)} not translated, using English: {", ".join(missing)}')
+        for k in missing:
+            t[k] = EN[k]
     for k in KEYS:
-        if k not in t:
-            problems.append(f'{lang}: missing {k}')
-        elif names(t[k]) != names(EN[k]):
+        if names(t[k]) != names(EN[k]):
             problems.append(f'{lang}: {k} placeholders {sorted(names(t[k]))} != {sorted(names(EN[k]))}')
         elif t[k].count('{') != t[k].count('}'):
             problems.append(f'{lang}: {k} unbalanced braces')

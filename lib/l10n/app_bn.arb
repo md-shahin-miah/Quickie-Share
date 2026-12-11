@@ -420,5 +420,12 @@
   "joinHotspotExplain": "{device}-এ এই ফোনের Wi-Fi-তে যোগ দিন: ক্যামেরা দিয়ে কোডটি স্ক্যান করুন, অথবা Wi-Fi সেটিংসে নিচের নাম ও পাসওয়ার্ড লিখুন।",
   "wifiNameLabel": "Wi-Fi নাম",
   "wifiPasswordLabel": "পাসওয়ার্ড",
-  "copiedValue": "{label} কপি হয়েছে"
+  "copiedValue": "{label} কপি হয়েছে",
+  "shareQuickie": "Share Quickie",
+  "otherPhoneWord": "other phone",
+  "inviteHeading": "Send Quickie to a phone that doesn't have it",
+  "inviteSubtitle": "No internet or Play Store needed: the other phone downloads Quickie from this phone and installs it.",
+  "inviteInstallStep": "Tap Save, then open the downloaded file to install. Android may ask to allow installs from the browser.",
+  "inviteSplitInstall": "This copy of Quickie can't be passed on (it was installed in parts). Ask them to get Quickie from the Play Store.",
+  "shareQuickieHint": "Friend doesn't have Quickie? Share it"
 }

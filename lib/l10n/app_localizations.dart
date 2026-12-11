@@ -2631,6 +2631,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{label} copied'**
   String copiedValue(String label);
+
+  /// No description provided for @shareQuickie.
+  ///
+  /// In en, this message translates to:
+  /// **'Share Quickie'**
+  String get shareQuickie;
+
+  /// No description provided for @otherPhoneWord.
+  ///
+  /// In en, this message translates to:
+  /// **'other phone'**
+  String get otherPhoneWord;
+
+  /// No description provided for @inviteHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Send Quickie to a phone that doesn\'t have it'**
+  String get inviteHeading;
+
+  /// No description provided for @inviteSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet or Play Store needed: the other phone downloads Quickie from this phone and installs it.'**
+  String get inviteSubtitle;
+
+  /// No description provided for @inviteInstallStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap Save, then open the downloaded file to install. Android may ask to allow installs from the browser.'**
+  String get inviteInstallStep;
+
+  /// No description provided for @inviteSplitInstall.
+  ///
+  /// In en, this message translates to:
+  /// **'This copy of Quickie can\'t be passed on (it was installed in parts). Ask them to get Quickie from the Play Store.'**
+  String get inviteSplitInstall;
+
+  /// No description provided for @shareQuickieHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Friend doesn\'t have Quickie? Share it'**
+  String get shareQuickieHint;
 }
 
 class _AppLocalizationsDelegate

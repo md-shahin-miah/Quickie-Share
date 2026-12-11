@@ -1759,4 +1759,28 @@ class AppLocalizationsId extends AppLocalizations {
   String copiedValue(String label) {
     return '$label disalin';
   }
+
+  @override
+  String get shareQuickie => 'Share Quickie';
+
+  @override
+  String get otherPhoneWord => 'other phone';
+
+  @override
+  String get inviteHeading => 'Send Quickie to a phone that doesn\'t have it';
+
+  @override
+  String get inviteSubtitle =>
+      'No internet or Play Store needed: the other phone downloads Quickie from this phone and installs it.';
+
+  @override
+  String get inviteInstallStep =>
+      'Tap Save, then open the downloaded file to install. Android may ask to allow installs from the browser.';
+
+  @override
+  String get inviteSplitInstall =>
+      'This copy of Quickie can\'t be passed on (it was installed in parts). Ask them to get Quickie from the Play Store.';
+
+  @override
+  String get shareQuickieHint => 'Friend doesn\'t have Quickie? Share it';
 }

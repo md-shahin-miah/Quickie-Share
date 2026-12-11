@@ -3,6 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/di/injection.dart';
+import '../../../../core/entities/picked_file.dart';
+import '../../../../core/platform/platform_bridge.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -23,14 +26,33 @@ import '../../../../core/l10n/l10n.dart';
 /// 4.2 Share to PC (and To iPhone): three steps in any browser, nothing to
 /// install on the other side.
 class ShareToPcScreen extends ConsumerStatefulWidget {
-  const ShareToPcScreen({super.key, this.iphone = false});
+  const ShareToPcScreen({super.key, this.iphone = false, this.invite = false});
   final bool iphone;
+
+  /// Share Quickie itself: offer this phone's Quickie APK to a phone that
+  /// does not have it, over the direct link and a browser download.
+  final bool invite;
 
   @override
   ConsumerState<ShareToPcScreen> createState() => _ShareToPcScreenState();
 }
 
 class _ShareToPcScreenState extends ConsumerState<ShareToPcScreen> {
+  /// This install is split into parts (an older Play build): cannot be sent.
+  bool _cannotInvite = false;
+
+  Future<void> _offerQuickie() async {
+    final apk = await sl<PlatformBridge>().ownApk().catchError((_) => null);
+    if (!mounted) return;
+    if (apk == null || apk.splits > 0) {
+      setState(() => _cannotInvite = true);
+      return;
+    }
+    ref.read(webShareProvider.notifier).offer([
+      PickedFile(key: 'self-apk', name: 'Quickie.apk', path: apk.path, size: apk.size, category: FileCategory.other),
+    ]);
+  }
+
   @override
   void initState() {
     super.initState();
@@ -38,13 +60,16 @@ class _ShareToPcScreenState extends ConsumerState<ShareToPcScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       await ref.read(webShareProvider.future);
       final files = ref.read(selectionProvider).list;
-      if (files.isNotEmpty && mounted) {
+      if (widget.invite) {
+        await _offerQuickie();
+      } else if (files.isNotEmpty && mounted) {
         ref.read(webShareProvider.notifier).offer(files);
       }
       // An iPhone is rarely on the same Wi-Fi as the phone, and has no
       // Quickie to ask for a link: open the direct link straight away and
       // show how to join it, like other sharing apps do.
-      if (widget.iphone && mounted) await _directLink();
+      // Sharing Quickie: the other phone has no Quickie to ask for a link.
+      if ((widget.iphone || (widget.invite && !_cannotInvite)) && mounted) await _directLink();
     });
   }
 
@@ -71,7 +96,7 @@ class _ShareToPcScreenState extends ConsumerState<ShareToPcScreen> {
     final q = context.q;
     final state = ref.watch(webShareProvider);
     final s = state.value;
-    final device = widget.iphone ? 'iPhone' : tr.computerWord;
+    final device = widget.iphone ? 'iPhone' : widget.invite ? tr.otherPhoneWord : tr.computerWord;
 
     return PopScope(
       onPopInvokedWithResult: (didPop, _) {
@@ -81,7 +106,10 @@ class _ShareToPcScreenState extends ConsumerState<ShareToPcScreen> {
         body: SafeArea(
           child: Column(
             children: [
-              QTopBar(title: widget.iphone ? tr.sendToIphone : tr.shareToPc, onBack: () => context.pop()),
+              QTopBar(
+                title: widget.invite ? tr.shareQuickie : widget.iphone ? tr.sendToIphone : tr.shareToPc,
+                onBack: () => context.pop(),
+              ),
               Expanded(
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
@@ -89,25 +117,33 @@ class _ShareToPcScreenState extends ConsumerState<ShareToPcScreen> {
                     Center(child: _Illustration(iphone: widget.iphone)),
                     const SizedBox(height: 14),
                     Text(
-                      widget.iphone ? tr.sendFilesToAnyIphone : tr.sendFilesToAnyComputer,
+                      widget.invite
+                          ? tr.inviteHeading
+                          : widget.iphone
+                          ? tr.sendFilesToAnyIphone
+                          : tr.sendFilesToAnyComputer,
                       textAlign: TextAlign.center,
                       style: AppText.h3.copyWith(fontSize: 20),
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      widget.iphone
+                      widget.invite
+                          ? tr.inviteSubtitle
+                          : widget.iphone
                           ? tr.noAppToInstallIphone
                           : tr.noAppToInstallPc,
                       textAlign: TextAlign.center,
                       style: AppText.small.copyWith(color: q.muted),
                     ),
                     const SizedBox(height: 16),
-                    if (state.isLoading && s == null)
+                    if (_cannotInvite)
+                      Text(tr.inviteSplitInstall, textAlign: TextAlign.center, style: AppText.body)
+                    else if (state.isLoading && s == null)
                       const Padding(padding: EdgeInsets.all(32), child: Center(child: CircularProgressIndicator()))
                     else if (s == null)
                       Text(tr.couldNotStart('${state.error}'), textAlign: TextAlign.center)
                     else
-                      _Steps(state: s, device: device, onDirectLink: _directLink),
+                      _Steps(state: s, device: device, onDirectLink: _directLink, invite: widget.invite),
                     const SizedBox(height: 14),
                     if (s != null)
                       Center(
@@ -199,7 +235,7 @@ class _ShareToPcScreenState extends ConsumerState<ShareToPcScreen> {
                   ],
                 ),
               ),
-              Padding(
+              if (!widget.invite) Padding(
                 padding: const EdgeInsets.fromLTRB(20, 0, 20, 14),
                 child: PillButton(
                   label: s != null && s.offeredCount > 0 ? tr.changeFilesToShare : tr.chooseFilesToShare,
@@ -215,10 +251,11 @@ class _ShareToPcScreenState extends ConsumerState<ShareToPcScreen> {
 }
 
 class _Steps extends StatelessWidget {
-  const _Steps({required this.state, required this.device, required this.onDirectLink});
+  const _Steps({required this.state, required this.device, required this.onDirectLink, this.invite = false});
   final WebShareState state;
   final String device;
   final VoidCallback onDirectLink;
+  final bool invite;
 
   @override
   Widget build(BuildContext context) {
@@ -333,7 +370,13 @@ class _Steps extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 14),
-          step(3, Text(tr.dragAndDropFiles, style: AppText.title.copyWith(fontSize: 14))),
+          step(
+            3,
+            Text(
+              invite ? tr.inviteInstallStep : tr.dragAndDropFiles,
+              style: AppText.title.copyWith(fontSize: 14),
+            ),
+          ),
         ],
       ),
     );

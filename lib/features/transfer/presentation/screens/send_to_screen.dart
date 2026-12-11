@@ -189,6 +189,16 @@ class _SendToScreenState extends ConsumerState<SendToScreen> {
                             ),
                           ),
                         ),
+                        const SizedBox(height: 6),
+                        Center(
+                          child: GestureDetector(
+                            onTap: () => context.push('${Routes.sharePc}?to=quickie'),
+                            child: Text(
+                              tr.shareQuickieHint,
+                              style: AppText.small.copyWith(color: AppColors.primary, fontWeight: FontWeight.w800),
+                            ),
+                          ),
+                        ),
                         const SizedBox(height: 14),
                         Row(
                           children: [

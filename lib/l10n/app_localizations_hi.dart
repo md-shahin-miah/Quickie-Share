@@ -1756,4 +1756,20 @@ class AppLocalizationsHi extends AppLocalizations {
   String errSomethingWrong(String detail) {
     return 'कुछ गड़बड़ हो गई: $detail';
   }
+
+  @override
+  String joinHotspotExplain(String device) {
+    return '$device पर इस फ़ोन के Wi-Fi से जुड़ें: कैमरे से कोड स्कैन करें, या Wi-Fi सेटिंग में नीचे दिया नाम और पासवर्ड डालें।';
+  }
+
+  @override
+  String get wifiNameLabel => 'Wi-Fi नाम';
+
+  @override
+  String get wifiPasswordLabel => 'पासवर्ड';
+
+  @override
+  String copiedValue(String label) {
+    return '$label कॉपी हुआ';
+  }
 }

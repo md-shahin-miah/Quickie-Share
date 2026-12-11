@@ -364,13 +364,16 @@ class TransferRepositoryImpl implements TransferRepository {
     _announce();
     _network.discovery.query();
     unawaited(_advertiseBle());
-    // Not on Wi-Fi: nobody can reach us on a shared network, so open the
-    // direct link straight away. On Wi-Fi it starts only when a phone asks
-    // over Bluetooth, so the Wi-Fi connection is not interrupted for nothing.
+    // Open the direct link straight away, like other sharing apps do, so the
+    // QR code always carries it: a sender on another Wi-Fi (or none) joins
+    // it with one tap, without waiting for a Bluetooth request that may never
+    // come. Phones on the same Wi-Fi still connect over it first. On phones
+    // that cannot run a hotspot and Wi-Fi at once, Wi-Fi drops while Receive
+    // is open. With the phone's own hotspot on, Android allows no second one;
+    // other phones join that hotspot instead.
     try {
-      final wifi = await _bridge.wifiState();
       final phoneHotspot = await NetworkDataSource.phoneHotspotAddress();
-      if (!wifi.connected && phoneHotspot == null) await startDirectLink();
+      if (phoneHotspot == null) await startDirectLink();
     } catch (_) {}
     return _receiveInfo();
   }

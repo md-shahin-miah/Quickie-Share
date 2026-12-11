@@ -415,3 +415,7 @@ errNotVerified = "{count, plural, =1{1 फ़ाइल जांची नही
 errConnectionProblem = "कनेक्शन में समस्या: {detail}"
 errCouldNotRead = "{what} नहीं पढ़ सके"
 errSomethingWrong = "कुछ गड़बड़ हो गई: {detail}"
+joinHotspotExplain = "{device} पर इस फ़ोन के Wi-Fi से जुड़ें: कैमरे से कोड स्कैन करें, या Wi-Fi सेटिंग में नीचे दिया नाम और पासवर्ड डालें।"
+wifiNameLabel = "Wi-Fi नाम"
+wifiPasswordLabel = "पासवर्ड"
+copiedValue = "{label} कॉपी हुआ"

@@ -1104,5 +1104,23 @@
         "type": "String"
       }
     }
+  },
+  "joinHotspotExplain": "On the {device}, join this phone's Wi-Fi: scan the code with the camera, or type the name and password below in Wi-Fi settings.",
+  "@joinHotspotExplain": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "wifiNameLabel": "Wi-Fi name",
+  "wifiPasswordLabel": "Password",
+  "copiedValue": "{label} copied",
+  "@copiedValue": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
   }
 }

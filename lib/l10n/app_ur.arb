@@ -416,5 +416,9 @@
   "errNotVerified": "{count, plural, =1{1 فائل کی تصدیق نہیں ہو سکی} other{{count} فائلوں کی تصدیق نہیں ہو سکی}}",
   "errConnectionProblem": "کنکشن میں مسئلہ: {detail}",
   "errCouldNotRead": "{what} نہیں پڑھ سکے",
-  "errSomethingWrong": "کچھ غلط ہو گیا: {detail}"
+  "errSomethingWrong": "کچھ غلط ہو گیا: {detail}",
+  "joinHotspotExplain": "{device} پر اس فون کے Wi-Fi سے جڑیں: کیمرے سے کوڈ اسکین کریں، یا Wi-Fi ترتیبات میں نیچے دیا گیا نام اور پاس ورڈ درج کریں۔",
+  "wifiNameLabel": "Wi-Fi کا نام",
+  "wifiPasswordLabel": "پاس ورڈ",
+  "copiedValue": "{label} کاپی ہو گیا"
 }

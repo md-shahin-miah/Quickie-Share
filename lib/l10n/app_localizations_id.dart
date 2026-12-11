@@ -1743,4 +1743,20 @@ class AppLocalizationsId extends AppLocalizations {
   String errSomethingWrong(String detail) {
     return 'Terjadi kesalahan: $detail';
   }
+
+  @override
+  String joinHotspotExplain(String device) {
+    return 'Di $device, sambungkan ke Wi-Fi ponsel ini: pindai kode dengan kamera, atau ketik nama dan sandi di bawah di setelan Wi-Fi.';
+  }
+
+  @override
+  String get wifiNameLabel => 'Nama Wi-Fi';
+
+  @override
+  String get wifiPasswordLabel => 'Sandi';
+
+  @override
+  String copiedValue(String label) {
+    return '$label disalin';
+  }
 }

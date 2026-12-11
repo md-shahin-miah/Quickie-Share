@@ -55,13 +55,21 @@ class NetworkDataSource {
     final out = <String>[];
     try {
       final ifaces = await NetworkInterface.list(type: InternetAddressType.IPv4);
-      // Hotspot and Wi-Fi interfaces first; mobile data last.
-      ifaces.sort((a, b) => _rank(a.name).compareTo(_rank(b.name)));
+
+      // Hotspot and Wi-Fi interfaces first; mobile data last. A phone's
+      // address on its own hotspot ends in .1; many phones name that
+      // interface wlan1, which ranks like ordinary Wi-Fi, so .1 goes first
+      // within a rank: a device on the hotspot can only reach that one.
+      final found = <(int, String)>[];
       for (final i in ifaces) {
         for (final a in i.addresses) {
-          if (!a.isLoopback && !a.isLinkLocal) out.add(a.address);
+          if (!a.isLoopback && !a.isLinkLocal) {
+            found.add((_rank(i.name) * 2 + (a.address.endsWith('.1') ? 0 : 1), a.address));
+          }
         }
       }
+      found.sort((a, b) => a.$1.compareTo(b.$1));
+      out.addAll(found.map((f) => f.$2));
     } catch (_) {}
     return out;
   }

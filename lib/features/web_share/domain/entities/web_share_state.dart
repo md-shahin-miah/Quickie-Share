@@ -23,6 +23,7 @@ class WebShareState {
     required this.downloads,
     this.hotspotSsid,
     this.hotspotPassphrase,
+    this.hotspotSecurity,
   });
 
   /// Addresses to type into a browser, best first.
@@ -34,6 +35,9 @@ class WebShareState {
   final int downloads;
   final String? hotspotSsid;
   final String? hotspotPassphrase;
+
+  /// 'wpa2', 'wpa3' or 'wpa3-transition' (decides the Wi-Fi QR's T: field).
+  final String? hotspotSecurity;
 
   String? get primaryUrl => urls.isEmpty ? null : urls.first;
   bool get connected => clients > 0;

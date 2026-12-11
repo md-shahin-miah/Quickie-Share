@@ -416,5 +416,9 @@
   "errNotVerified": "{count, plural, =1{1 arquivo não pôde ser verificado} other{{count} arquivos não puderam ser verificados}}",
   "errConnectionProblem": "Problema na conexão: {detail}",
   "errCouldNotRead": "Não foi possível ler {what}",
-  "errSomethingWrong": "Algo deu errado: {detail}"
+  "errSomethingWrong": "Algo deu errado: {detail}",
+  "joinHotspotExplain": "No {device}, conecte-se ao Wi-Fi deste celular: escaneie o código com a câmera ou digite o nome e a senha abaixo nas configurações de Wi-Fi.",
+  "wifiNameLabel": "Nome do Wi-Fi",
+  "wifiPasswordLabel": "Senha",
+  "copiedValue": "{label} copiado"
 }

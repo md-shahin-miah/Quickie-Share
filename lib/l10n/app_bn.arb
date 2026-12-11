@@ -416,5 +416,9 @@
   "errNotVerified": "{count, plural, =1{১টি ফাইল যাচাই করা যায়নি} other{{count}টি ফাইল যাচাই করা যায়নি}}",
   "errConnectionProblem": "সংযোগে সমস্যা: {detail}",
   "errCouldNotRead": "{what} পড়া গেল না",
-  "errSomethingWrong": "কিছু একটা ভুল হয়েছে: {detail}"
+  "errSomethingWrong": "কিছু একটা ভুল হয়েছে: {detail}",
+  "joinHotspotExplain": "{device}-এ এই ফোনের Wi-Fi-তে যোগ দিন: ক্যামেরা দিয়ে কোডটি স্ক্যান করুন, অথবা Wi-Fi সেটিংসে নিচের নাম ও পাসওয়ার্ড লিখুন।",
+  "wifiNameLabel": "Wi-Fi নাম",
+  "wifiPasswordLabel": "পাসওয়ার্ড",
+  "copiedValue": "{label} কপি হয়েছে"
 }

@@ -41,6 +41,10 @@ class _ShareToPcScreenState extends ConsumerState<ShareToPcScreen> {
       if (files.isNotEmpty && mounted) {
         ref.read(webShareProvider.notifier).offer(files);
       }
+      // An iPhone is rarely on the same Wi-Fi as the phone, and has no
+      // Quickie to ask for a link: open the direct link straight away and
+      // show how to join it, like other sharing apps do.
+      if (widget.iphone && mounted) await _directLink();
     });
   }
 
@@ -246,32 +250,21 @@ class _Steps extends StatelessWidget {
               children: [
                 Text(tr.connectDeviceToWifi(device), style: AppText.title.copyWith(fontSize: 14)),
                 const SizedBox(height: 2),
-                if (state.hotspotSsid != null)
-                  Text.rich(
-                    TextSpan(
-                      text: tr.noSharedWifiJoin,
-                      children: [
-                        // Typed by hand: no font alternates ("2x" must not become "2×").
-                        TextSpan(
-                          text: state.hotspotSsid,
-                          style: const TextStyle(fontWeight: FontWeight.w800, fontFeatures: messageFontFeatures),
-                        ),
-                        TextSpan(text: tr.passwordInline),
-                        TextSpan(
-                          text: state.hotspotPassphrase,
-                          style: const TextStyle(fontWeight: FontWeight.w800, fontFeatures: messageFontFeatures),
-                        ),
-                      ],
-                    ),
-                    style: AppText.small.copyWith(color: q.muted),
-                  ),
                 if (state.hotspotSsid != null && state.hotspotPassphrase != null) ...[
+                  const SizedBox(height: 4),
+                  Text(tr.joinHotspotExplain(device), style: AppText.small.copyWith(color: q.muted)),
                   const SizedBox(height: 10),
                   _QrCard(
-                    data: _wifiQr(state.hotspotSsid!, state.hotspotPassphrase!),
+                    data: _wifiQr(state.hotspotSsid!, state.hotspotPassphrase!, state.hotspotSecurity),
                     caption: tr.scanWithCameraToJoin(device),
-                    size: 130,
+                    size: 150,
                   ),
+                  const SizedBox(height: 10),
+                  // If the camera does not offer to join: type these in
+                  // Settings → Wi-Fi. Big, selectable, every character as is.
+                  _Credential(label: tr.wifiNameLabel, value: state.hotspotSsid!),
+                  const SizedBox(height: 6),
+                  _Credential(label: tr.wifiPasswordLabel, value: state.hotspotPassphrase!),
                 ],
                 if (state.hotspotSsid == null)
                   GestureDetector(
@@ -348,9 +341,63 @@ class _Steps extends StatelessWidget {
 }
 
 /// The standard Wi-Fi QR format that the iPhone and Android cameras join.
-String _wifiQr(String ssid, String passphrase) {
+/// A Wi-Fi QR code the iPhone and Android cameras join with one tap. A
+/// WPA3-only hotspot must say SAE, or iOS tries WPA2 and fails to join.
+String _wifiQr(String ssid, String passphrase, [String? security]) {
   String esc(String s) => s.replaceAllMapped(RegExp(r'[\\;,:"]'), (m) => '\\${m[0]}');
-  return 'WIFI:T:WPA;S:${esc(ssid)};P:${esc(passphrase)};;';
+  final type = security == 'wpa3' ? 'SAE' : 'WPA';
+  return 'WIFI:T:$type;S:${esc(ssid)};P:${esc(passphrase)};;';
+}
+
+/// A Wi-Fi name or password in large type, selectable and copyable, for
+/// joining by hand.
+class _Credential extends StatelessWidget {
+  const _Credential({required this.label, required this.value});
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final q = context.q;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(12, 8, 4, 8),
+      decoration: BoxDecoration(
+        color: q.surface,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: q.border),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(label, style: AppText.tiny.copyWith(color: q.muted)),
+                SelectableText(
+                  value,
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
+                    color: q.ink,
+                    letterSpacing: 0.5,
+                    fontFeatures: messageFontFeatures,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          IconButton(
+            tooltip: tr.copy,
+            icon: const Icon(Icons.copy_rounded, size: 20),
+            onPressed: () async {
+              await Clipboard.setData(ClipboardData(text: value));
+              if (context.mounted) showSnack(context, tr.copiedValue(label));
+            },
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 /// A QR code on a white tile (so it scans in dark mode too) with a caption.

@@ -1763,4 +1763,20 @@ class AppLocalizationsPt extends AppLocalizations {
   String errSomethingWrong(String detail) {
     return 'Algo deu errado: $detail';
   }
+
+  @override
+  String joinHotspotExplain(String device) {
+    return 'No $device, conecte-se ao Wi-Fi deste celular: escaneie o código com a câmera ou digite o nome e a senha abaixo nas configurações de Wi-Fi.';
+  }
+
+  @override
+  String get wifiNameLabel => 'Nome do Wi-Fi';
+
+  @override
+  String get wifiPasswordLabel => 'Senha';
+
+  @override
+  String copiedValue(String label) {
+    return '$label copiado';
+  }
 }

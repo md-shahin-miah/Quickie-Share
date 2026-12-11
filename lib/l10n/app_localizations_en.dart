@@ -1757,4 +1757,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String errSomethingWrong(String detail) {
     return 'Something went wrong: $detail';
   }
+
+  @override
+  String joinHotspotExplain(String device) {
+    return 'On the $device, join this phone\'s Wi-Fi: scan the code with the camera, or type the name and password below in Wi-Fi settings.';
+  }
+
+  @override
+  String get wifiNameLabel => 'Wi-Fi name';
+
+  @override
+  String get wifiPasswordLabel => 'Password';
+
+  @override
+  String copiedValue(String label) {
+    return '$label copied';
+  }
 }

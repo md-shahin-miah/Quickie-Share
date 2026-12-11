@@ -2607,6 +2607,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Something went wrong: {detail}'**
   String errSomethingWrong(String detail);
+
+  /// No description provided for @joinHotspotExplain.
+  ///
+  /// In en, this message translates to:
+  /// **'On the {device}, join this phone\'s Wi-Fi: scan the code with the camera, or type the name and password below in Wi-Fi settings.'**
+  String joinHotspotExplain(String device);
+
+  /// No description provided for @wifiNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Wi-Fi name'**
+  String get wifiNameLabel;
+
+  /// No description provided for @wifiPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get wifiPasswordLabel;
+
+  /// No description provided for @copiedValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{label} copied'**
+  String copiedValue(String label);
 }
 
 class _AppLocalizationsDelegate

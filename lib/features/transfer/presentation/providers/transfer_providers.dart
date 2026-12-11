@@ -9,6 +9,7 @@ import '../../../../core/usecase/usecase.dart';
 import '../../domain/entities/nearby_device.dart';
 import '../../domain/entities/pairing.dart';
 import '../../domain/entities/transfer_view.dart';
+import '../../../connectivity/domain/usecases/connectivity_usecases.dart';
 import '../../domain/usecases/transfer_usecases.dart';
 
 /// Every transfer in this session, newest first.
@@ -65,13 +66,16 @@ final nearbyProvider =
 /// Receive mode lasts as long as the Receive screen watches this provider.
 class ReceiveModeNotifier extends AsyncNotifier<ReceiveInfo> {
   @override
-  Future<ReceiveInfo> build() {
+  Future<ReceiveInfo> build() async {
     final mode = sl<ReceiveMode>();
     final sub = mode.watch().listen((info) => state = AsyncData(info));
     ref.onDispose(() {
       sub.cancel();
       mode.leave();
     });
+    // Receive opens the direct link straight away, so Android asks for the
+    // permission it needs first. Declined, Receive still works on shared Wi-Fi.
+    await sl<RequestPermission>()(AppPermission.hotspot);
     return mode.enter();
   }
 

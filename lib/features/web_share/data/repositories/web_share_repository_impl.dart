@@ -83,6 +83,7 @@ class WebShareRepositoryImpl implements WebShareRepository {
     downloads: _last.downloads,
     hotspotSsid: _hotspot?.ssid,
     hotspotPassphrase: _hotspot?.passphrase,
+    hotspotSecurity: _hotspot?.security,
   );
 
   @override

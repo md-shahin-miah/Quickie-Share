@@ -1753,4 +1753,20 @@ class AppLocalizationsBn extends AppLocalizations {
   String errSomethingWrong(String detail) {
     return 'কিছু একটা ভুল হয়েছে: $detail';
   }
+
+  @override
+  String joinHotspotExplain(String device) {
+    return '$device-এ এই ফোনের Wi-Fi-তে যোগ দিন: ক্যামেরা দিয়ে কোডটি স্ক্যান করুন, অথবা Wi-Fi সেটিংসে নিচের নাম ও পাসওয়ার্ড লিখুন।';
+  }
+
+  @override
+  String get wifiNameLabel => 'Wi-Fi নাম';
+
+  @override
+  String get wifiPasswordLabel => 'পাসওয়ার্ড';
+
+  @override
+  String copiedValue(String label) {
+    return '$label কপি হয়েছে';
+  }
 }

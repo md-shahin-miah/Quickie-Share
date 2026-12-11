@@ -1,34 +1,61 @@
 import 'dart:io';
 
 import 'package:path_provider/path_provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../core/entities/picked_file.dart';
 import '../../../../core/platform/platform_bridge.dart';
 
-/// Decides where received files go: Download/Quickie when the phone lets us
-/// write there (visible in the gallery and file manager), otherwise this
-/// app's own external folder.
+/// Where received files can be saved (Settings → Save location).
+enum SaveLocation { download, documents, sdcard }
+
+/// Decides where received files go: the folder chosen in Settings
+/// (Download/Quickie by default) when the phone lets us write there,
+/// otherwise Download/Quickie, then this app's own external folder.
 class SaveLocationDataSource {
-  SaveLocationDataSource(this._bridge);
+  SaveLocationDataSource(this._bridge, this._prefs);
   final PlatformBridge _bridge;
+  final SharedPreferences _prefs;
   String? _cached;
+
+  static const _key = 'settings.saveLocation';
+
+  SaveLocation get choice =>
+      SaveLocation.values.asNameMap()[_prefs.getString(_key)] ?? SaveLocation.download;
+
+  Future<void> setChoice(SaveLocation c) async {
+    await _prefs.setString(_key, c.name);
+    _cached = null;
+  }
+
+  /// The folders this phone offers right now (an SD card only when one is in).
+  Future<Map<SaveLocation, String>> options() async {
+    final dirs = await _bridge.saveDirs().catchError((_) => <String, String?>{});
+    return {
+      for (final c in SaveLocation.values)
+        if (dirs[c.name] != null) c: dirs[c.name]!,
+    };
+  }
 
   Future<String> root() async {
     final cached = _cached;
     if (cached != null && await _writable(cached)) return cached;
-    final candidates = <String>[];
-    final public = await _bridge.publicSaveDir();
-    if (public != null) candidates.add(public);
-    if (Platform.isAndroid) {
-      final ext = await getExternalStorageDirectory();
-      if (ext != null) candidates.add('${ext.path}/Quickie');
+    // Tried in order; the fallbacks are only looked up if needed.
+    final candidates = <Future<String?> Function()>[
+      () async => (await options())[choice],
+      _bridge.publicSaveDir,
+      () async {
+        if (!Platform.isAndroid) return null;
+        final ext = await getExternalStorageDirectory();
+        return ext == null ? null : '${ext.path}/Quickie';
+      },
+    ];
+    for (final next in candidates) {
+      final c = await next().catchError((_) => null);
+      if (c != null && await _writable(c)) return _cached = c;
     }
     final docs = await getApplicationDocumentsDirectory();
-    candidates.add('${docs.path}${Platform.pathSeparator}Quickie');
-    for (final c in candidates) {
-      if (await _writable(c)) return _cached = c;
-    }
-    return _cached = candidates.last;
+    return _cached = '${docs.path}${Platform.pathSeparator}Quickie';
   }
 
   Future<bool> _writable(String dir) async {

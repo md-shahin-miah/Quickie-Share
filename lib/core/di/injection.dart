@@ -56,7 +56,7 @@ Future<void> configureDependencies() async {
   sl.registerSingleton<NetworkDataSource>(
     NetworkDataSource(identity: identity, bridge: bridge),
   );
-  sl.registerLazySingleton(() => SaveLocationDataSource(sl()));
+  sl.registerLazySingleton(() => SaveLocationDataSource(sl(), sl()));
   sl.registerLazySingleton(() => BleDataSource(sl()));
   sl.registerLazySingleton(() => MediaLibraryDataSource());
 

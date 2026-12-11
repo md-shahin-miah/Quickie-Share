@@ -86,8 +86,10 @@ class PlatformException2 implements Exception {
 /// Thin wrapper over the Android side (PlatformChannel.kt). Every call
 /// degrades gracefully on platforms where the channel does not exist.
 class PlatformBridge {
-  PlatformBridge([MethodChannel? channel])
-    : _channel = channel ?? const MethodChannel('quickie/platform') {
+  /// [android] lets tests talk to a mocked channel off Android.
+  PlatformBridge([MethodChannel? channel, bool? android])
+    : _channel = channel ?? const MethodChannel('quickie/platform'),
+      _isAndroid = android ?? Platform.isAndroid {
     if (_android) _channel.setMethodCallHandler(_onNativeCall);
   }
 
@@ -96,7 +98,8 @@ class PlatformBridge {
   final _linkRequests = StreamController<String>.broadcast();
   final _shared = StreamController<void>.broadcast();
 
-  bool get _android => Platform.isAndroid;
+  final bool _isAndroid;
+  bool get _android => _isAndroid;
 
   /// Quickie advertisements heard over Bluetooth.
   Stream<BlePeerEvent> get blePeers => _blePeers.stream;
@@ -187,6 +190,13 @@ class PlatformBridge {
 
   /// Public Download/Quickie folder, or null where it does not apply.
   Future<String?> publicSaveDir() => _call<String>('publicSaveDir');
+
+  /// Folders received files may go to: 'download', 'documents' and, with an
+  /// SD card in, 'sdcard' (Quickie's own folder there).
+  Future<Map<String, String?>> saveDirs() async {
+    final m = await _call<Map<Object?, Object?>>('saveDirs') ?? const {};
+    return {for (final e in m.entries) e.key as String: e.value as String?};
+  }
 
   Future<List<DocumentMeta>> _docs(String method, [Map<String, Object?>? args]) async {
     final list = await _call<List<Object?>>(method, args);

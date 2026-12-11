@@ -427,5 +427,11 @@
   "inviteSubtitle": "No internet or Play Store needed: the other phone downloads Quickie from this phone and installs it.",
   "inviteInstallStep": "Tap Save, then open the downloaded file to install. Android may ask to allow installs from the browser.",
   "inviteSplitInstall": "This copy of Quickie can't be passed on (it was installed in parts). Ask them to get Quickie from the Play Store.",
-  "shareQuickieHint": "Friend doesn't have Quickie? Share it"
+  "shareQuickieHint": "Friend doesn't have Quickie? Share it",
+  "saveDownload": "Download folder",
+  "saveDocuments": "Documents folder",
+  "saveSdCard": "SD card",
+  "sdCardNote": "Kept in Quickie's folder on the card; removed if Quickie is uninstalled.",
+  "saveLocationSubfolders": "Photos, videos, music and other files each get their own folder inside, and folders you receive keep their structure.",
+  "savingNowIn": "Saving now in {path}"
 }

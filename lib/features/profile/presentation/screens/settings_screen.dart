@@ -15,6 +15,7 @@ import '../../../friends/presentation/providers/friends_provider.dart';
 import '../../../history/presentation/providers/history_provider.dart';
 import '../../../onboarding/presentation/widgets/language_pill.dart';
 import '../../../../core/usecase/usecase.dart';
+import '../../../transfer/data/datasources/save_location_data_source.dart';
 import '../../../transfer/domain/usecases/transfer_usecases.dart';
 import '../providers/profile_provider.dart';
 import '../../../../core/l10n/l10n.dart';
@@ -22,6 +23,61 @@ import '../../../../core/l10n/l10n.dart';
 final _saveRootProvider = FutureProvider<String>(
   (ref) => sl<GetSaveLocation>()(const NoParams()),
 );
+
+String _saveLabel(SaveLocation c) => switch (c) {
+  SaveLocation.download => tr.saveDownload,
+  SaveLocation.documents => tr.saveDocuments,
+  SaveLocation.sdcard => tr.saveSdCard,
+};
+
+/// Settings → Save location: the folders this phone offers, with paths.
+Future<void> _pickSaveLocation(BuildContext context, String? root) async {
+  final source = sl<SaveLocationDataSource>();
+  final options = await source.options();
+  if (!context.mounted) return;
+  final picked = await showModalBottomSheet<SaveLocation>(
+    context: context,
+    isScrollControlled: true,
+    builder: (c) => SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(8, 0, 8, 12),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+              child: Text(tr.saveLocation, style: AppText.h3),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              child: Text(tr.saveLocationSubfolders, style: AppText.small.copyWith(color: c.q.muted)),
+            ),
+            for (final e in options.entries)
+              ListTile(
+                leading: Icon(
+                  e.key == source.choice ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded,
+                  color: e.key == source.choice ? AppColors.primary : c.q.muted,
+                ),
+                title: Text(_saveLabel(e.key), style: AppText.title),
+                subtitle: Text(
+                  e.key == SaveLocation.sdcard ? '${e.value}\n${tr.sdCardNote}' : e.value,
+                  style: AppText.small.copyWith(color: c.q.muted),
+                ),
+                onTap: () => Navigator.of(c).pop(e.key),
+              ),
+            if (root != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                child: Text(tr.savingNowIn(root), style: AppText.tiny.copyWith(color: c.q.muted)),
+              ),
+          ],
+        ),
+      ),
+    ),
+  );
+  if (picked != null) await source.setChoice(picked);
+}
 
 /// 4.5 Settings: profile, data saved, friends, dark mode, language and privacy.
 /// This is the entire settings screen.
@@ -116,17 +172,11 @@ class SettingsScreen extends ConsumerWidget {
                     icon: Icons.folder_rounded,
                     color: const Color(0xFFF59E0B),
                     title: tr.saveLocation,
-                    value: tr.quickieFolder,
-                    onTap: () => showDialog<void>(
-                      context: context,
-                      builder: (c) => AlertDialog(
-                        title: Text(tr.saveLocation),
-                        content: Text(
-                          tr.saveLocationExplain(root ?? '…'),
-                        ),
-                        actions: [TextButton(onPressed: () => Navigator.of(c).pop(), child: Text(tr.ok))],
-                      ),
-                    ),
+                    value: _saveLabel(sl<SaveLocationDataSource>().choice),
+                    onTap: () async {
+                      await _pickSaveLocation(context, root);
+                      ref.invalidate(_saveRootProvider);
+                    },
                   ),
                   const Divider(),
                   _SettingRow(

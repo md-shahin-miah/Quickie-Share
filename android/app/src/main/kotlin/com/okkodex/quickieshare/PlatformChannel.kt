@@ -121,6 +121,26 @@ class PlatformChannel(private val activity: Activity, messenger: BinaryMessenger
                     val path = call.argument<String>("path") ?: ctx.filesDir.absolutePath
                     result.success(StatFs(path).availableBytes)
                 }
+                // Where received files may go, without All files access:
+                // public Download or Documents, or Quickie's own folder on an
+                // SD card (removed with the app).
+                "saveDirs" -> {
+                    @Suppress("DEPRECATION")
+                    val downloads = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
+                    @Suppress("DEPRECATION")
+                    val documents = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS)
+                    val sd = ctx.getExternalFilesDirs(null).drop(1).firstOrNull { dir ->
+                        dir != null && Environment.getExternalStorageState(dir) == Environment.MEDIA_MOUNTED &&
+                            Environment.isExternalStorageRemovable(dir)
+                    }
+                    result.success(
+                        mapOf(
+                            "download" to "${downloads.absolutePath}/Quickie",
+                            "documents" to "${documents.absolutePath}/Quickie",
+                            "sdcard" to sd?.let { "${it.absolutePath}/Quickie" },
+                        ),
+                    )
+                }
                 "publicSaveDir" -> {
                     @Suppress("DEPRECATION")
                     val downloads = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)

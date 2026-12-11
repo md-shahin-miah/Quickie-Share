@@ -2673,6 +2673,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Friend doesn\'t have Quickie? Share it'**
   String get shareQuickieHint;
+
+  /// No description provided for @saveDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download folder'**
+  String get saveDownload;
+
+  /// No description provided for @saveDocuments.
+  ///
+  /// In en, this message translates to:
+  /// **'Documents folder'**
+  String get saveDocuments;
+
+  /// No description provided for @saveSdCard.
+  ///
+  /// In en, this message translates to:
+  /// **'SD card'**
+  String get saveSdCard;
+
+  /// No description provided for @sdCardNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Kept in Quickie\'s folder on the card; removed if Quickie is uninstalled.'**
+  String get sdCardNote;
+
+  /// No description provided for @saveLocationSubfolders.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos, videos, music and other files each get their own folder inside, and folders you receive keep their structure.'**
+  String get saveLocationSubfolders;
+
+  /// No description provided for @savingNowIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving now in {path}'**
+  String savingNowIn(String path);
 }
 
 class _AppLocalizationsDelegate

@@ -1793,4 +1793,26 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get shareQuickieHint => 'Friend doesn\'t have Quickie? Share it';
+
+  @override
+  String get saveDownload => 'Download folder';
+
+  @override
+  String get saveDocuments => 'Documents folder';
+
+  @override
+  String get saveSdCard => 'SD card';
+
+  @override
+  String get sdCardNote =>
+      'Kept in Quickie\'s folder on the card; removed if Quickie is uninstalled.';
+
+  @override
+  String get saveLocationSubfolders =>
+      'Photos, videos, music and other files each get their own folder inside, and folders you receive keep their structure.';
+
+  @override
+  String savingNowIn(String path) {
+    return 'Saving now in $path';
+  }
 }

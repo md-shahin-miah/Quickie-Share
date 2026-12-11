@@ -49,7 +49,7 @@ class _Profile extends ProfileNotifier {
   UserProfile build() => const UserProfile(
     name: 'Rafi',
     colorIndex: 0,
-    deviceModel: 'Galaxy A15',
+    deviceModel: "Rafi's phone",
     onboarded: true,
   );
 }
@@ -59,9 +59,9 @@ final _now = DateTime.now();
 class _Friends extends FriendsNotifier {
   @override
   List<Friend> build() => [
-    Friend(id: 'nadia', name: 'Nadia', model: 'Redmi Note 13', colorIndex: 1, addedAt: _now),
-    Friend(id: 'arif', name: 'Arif', model: 'Pixel 7a', colorIndex: 5, addedAt: _now),
-    Friend(id: 'sumi', name: 'Sumi', model: 'Galaxy A35', colorIndex: 3, addedAt: _now),
+    Friend(id: 'nadia', name: 'Nadia', model: 'Android 14', colorIndex: 1, addedAt: _now),
+    Friend(id: 'arif', name: 'Arif', model: 'Android 15', colorIndex: 5, addedAt: _now),
+    Friend(id: 'sumi', name: 'Sumi', model: 'Android 16', colorIndex: 3, addedAt: _now),
   ];
 }
 
@@ -116,8 +116,8 @@ NearbyDevice _dev(String id, String name, String model, int color, {bool sameWif
 class _Nearby extends NearbyNotifier {
   @override
   List<NearbyDevice> build() => [
-    _dev('nadia', 'Nadia', 'Redmi Note 13', 1, friend: true),
-    _dev('arif', 'Arif', 'Pixel 7a', 5, sameWifi: false),
+    _dev('nadia', 'Nadia', 'Android 14', 1, friend: true),
+    _dev('arif', 'Arif', 'Android 15', 5, sameWifi: false),
   ];
 }
 
@@ -136,7 +136,7 @@ final _sending = TransferView(
   status: TStatus.transferring,
   peerId: 'nadia',
   peerName: 'Nadia',
-  peerModel: 'Redmi Note 13',
+  peerModel: 'Android 14',
   peerColor: 1,
   files: [
     _f('IMG_2041.jpg', 4.2, TFileState.done),
@@ -159,7 +159,7 @@ final _done = TransferView(
   status: TStatus.completed,
   peerId: 'nadia',
   peerName: 'Nadia',
-  peerModel: 'Redmi Note 13',
+  peerModel: 'Android 14',
   peerColor: 1,
   files: [for (final n in ['IMG_2041.jpg', 'IMG_2042.jpg', 'IMG_2044.jpg', 'IMG_2046.jpg', 'IMG_2047.jpg', 'IMG_2048.jpg']) _f(n, 4.15, TFileState.done)],
   totalBytes: (24.9 * _mb).round(),
@@ -175,7 +175,7 @@ final _reconnecting = TransferView(
   status: TStatus.reconnecting,
   peerId: 'arif',
   peerName: 'Arif',
-  peerModel: 'Pixel 7a',
+  peerModel: 'Android 15',
   peerColor: 5,
   files: [
     _f('IMG_8830.jpg', 5.1, TFileState.done),
@@ -191,7 +191,49 @@ final _reconnecting = TransferView(
 
 class _Transfers extends TransfersNotifier {
   @override
-  List<TransferView> build() => [_sending, _done, _reconnecting];
+  List<TransferView> build() => _videoTransfers ?? [_sending, _done, _reconnecting];
+}
+
+// Foreground service video (QUICKIE_VIDEO=1): a 2.5 GB video send at a given
+// progress, drawn by the real transfer screens.
+List<TransferView>? _videoTransfers;
+Map<String, PickedFile>? _videoSelection;
+
+const _videoFiles = [('VID_20261204_1832.mp4', 1240.0), ('VID_20261206_0915.mp4', 860.0), ('VID_20261208_2047.mp4', 410.0)];
+
+TransferView _videoSend(double p) {
+  final total = _videoFiles.fold<double>(0, (a, f) => a + f.$2);
+  var left = total * p;
+  final files = <TransferFileView>[];
+  for (final (name, mb) in _videoFiles) {
+    if (left >= mb) {
+      files.add(_f(name, mb, p >= 1 ? TFileState.done : TFileState.done));
+      left -= mb;
+    } else if (left > 0) {
+      files.add(_f(name, mb, TFileState.transferring, left / mb));
+      left = 0;
+    } else {
+      files.add(_f(name, mb, TFileState.waiting, 0));
+    }
+  }
+  const speed = 38.6 * _mb;
+  final done = p >= 1;
+  return TransferView(
+    id: 'vid',
+    direction: TDirection.send,
+    status: done ? TStatus.completed : TStatus.transferring,
+    peerId: 'nadia',
+    peerName: 'Nadia',
+    peerModel: 'Android 14',
+    peerColor: 1,
+    files: files,
+    totalBytes: (total * _mb).round(),
+    transferredBytes: (total * p * _mb).round(),
+    speed: done ? 0 : speed,
+    remaining: done ? null : Duration(seconds: ((total * (1 - p) * _mb) / speed).round()),
+    startedAt: _now.subtract(Duration(seconds: (total * p / 38.6).round())),
+    finishedAt: done ? _now : null,
+  );
 }
 
 class _Receive extends ReceiveModeNotifier {
@@ -208,7 +250,7 @@ class _Receive extends ReceiveModeNotifier {
 class _Selection extends SelectionNotifier {
   @override
   SelectionState build() => SelectionState(
-    files: {
+    files: _videoSelection ?? {
       for (var i = 0; i < 6; i++)
         'k$i': PickedFile(
           key: 'k$i',
@@ -254,7 +296,7 @@ class _Clone extends PhoneCloneNotifier {
       for (var i = 0; i < 88; i++)
         PickedFile(key: 'd$i', name: 'doc$i.pdf', path: '/x', size: (320 / 88 * _mb).round(), category: FileCategory.document),
     ],
-    target: NearbyTarget(_dev('a35', 'Galaxy A35', '', 3)),
+    target: NearbyTarget(_dev('a35', 'My new phone', '', 3)),
   );
 }
 
@@ -326,9 +368,14 @@ void main() {
     await _loadFonts();
   });
 
-  Future<void> shoot(WidgetTester tester, String name, String location, {Widget? overlay}) async {
+  Future<void> shoot(WidgetTester tester, String name, String location,
+      {Widget? overlay, String dir = '../../build/design', double topInset = 0}) async {
     tester.view.physicalSize = const Size(1170, 2532);
     tester.view.devicePixelRatio = 3;
+    if (topInset > 0) {
+      tester.view.padding = FakeViewPadding(top: topInset);
+      tester.view.viewPadding = FakeViewPadding(top: topInset);
+    }
     addTearDown(tester.view.reset);
     container = ProviderContainer(
       overrides: [
@@ -377,7 +424,7 @@ void main() {
     try {
       await expectLater(
         find.byType(MaterialApp),
-        matchesGoldenFile('../../build/design/$name.png'),
+        matchesGoldenFile('$dir/$name.png'),
       );
     } finally {
       debugDisableShadows = true;
@@ -404,6 +451,44 @@ void main() {
     testWidgets(name, (t) => shoot(t, name, loc));
   }
 
+  // Frames for the foreground service video (tool/fgs_video.py):
+  //   QUICKIE_VIDEO=1 flutter test test/design --update-goldens --plain-name video
+  final video = Platform.environment.containsKey('QUICKIE_VIDEO');
+  final videoScreens = <(String, String, double?)>[
+    ('v_home', Routes.home, null),
+    ('v_select', Routes.select, null),
+    ('v_send_to', Routes.sendTo, null),
+    for (final p in [0.02, 0.08, 0.14, 0.20, 0.26, 0.84, 0.90, 0.96]) ('v_send_${(p * 100).round()}', Routes.transfer('vid'), p),
+    ('v_done', Routes.transferDone('vid'), 1.0),
+  ];
+  for (final (name, loc, p) in videoScreens) {
+    testWidgets('video $name', skip: !video, (t) async {
+      _videoSelection = {
+        for (final (n, mb) in _videoFiles)
+          n: PickedFile(key: n, name: n, path: '/x', size: (mb * _mb).round(), category: FileCategory.video),
+      };
+      _videoTransfers = p == null ? null : [_videoSend(p)];
+      addTearDown(() {
+        _videoSelection = null;
+        _videoTransfers = null;
+      });
+      await shoot(t, name, loc, dir: '../../build/video', topInset: 72);
+    });
+  }
+
+  // Store screenshots (tool/store_assets_test.dart) leave room for a status bar:
+  //   QUICKIE_STORE=1 flutter test test/design --update-goldens --plain-name store
+  final store = Platform.environment.containsKey('QUICKIE_STORE');
+  for (final (name, loc) in [
+    ('2.1_home', Routes.home),
+    ('2.3_send_to', Routes.sendTo),
+    ('2.4_sending', Routes.transfer('send1')),
+    ('3.1_receive', Routes.receive),
+    ('4.1_phone_clone', Routes.phoneClone),
+  ]) {
+    testWidgets('store $name', skip: !store, (t) => shoot(t, name, loc, dir: '../../build/store', topInset: 72));
+  }
+
   testWidgets('3.2_incoming', (t) async {
     await shoot(
       t,
@@ -425,7 +510,7 @@ void main() {
                   transferId: 't',
                   peerId: 'arif',
                   peerName: 'Arif',
-                  peerModel: 'Pixel 7a',
+                  peerModel: 'Android 15',
                   peerColor: 5,
                   fileCount: 14,
                   totalBytes: (1.4 * 1024 * _mb).round(),

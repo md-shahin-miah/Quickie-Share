@@ -1,6 +1,7 @@
 package com.okkodex.quickieshare
 
 import android.app.Activity
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -192,6 +193,19 @@ class PlatformChannel(private val activity: Activity, messenger: BinaryMessenger
                 "openPlayStore" -> {
                     Migration.openPlayStore(ctx, call.argument<String>("package") ?: "")
                     result.success(null)
+                }
+                "openUrl" -> {
+                    val url = call.argument<String>("url") ?: ""
+                    if (!url.startsWith("https://")) {
+                        result.success(false)
+                    } else {
+                        try {
+                            activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                            result.success(true)
+                        } catch (_: ActivityNotFoundException) {
+                            result.success(false)
+                        }
+                    }
                 }
                 // Bluetooth discovery
                 "bleState" -> result.success(

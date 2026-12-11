@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/common.dart';
+import '../../../../core/widgets/quickie_logo.dart';
 
 /// About, privacy and the published commitments, in plain language.
 class AboutScreen extends StatelessWidget {
@@ -12,7 +13,7 @@ class AboutScreen extends StatelessWidget {
   static const _commitments = [
     'The transfer screen will never contain an advertisement.',
     'We will never require an account to transfer a file.',
-    'We will never request location permission.',
+    'We will never track your location. Android 12 and older ask for it only to open a direct link, and Quickie never reads it.',
     'We will never upload your files to a server you did not choose.',
     'We will never sell, broker or share your data, and there is none to sell.',
     'If any of these change, the changelog says so before it ships.',
@@ -94,15 +95,7 @@ class AboutScreen extends StatelessWidget {
                   if (!privacyFirst) ...[
                     Row(
                       children: [
-                        Container(
-                          width: 52,
-                          height: 52,
-                          decoration: BoxDecoration(
-                            gradient: AppColors.headerGradient,
-                            borderRadius: BorderRadius.circular(15),
-                          ),
-                          child: const Icon(Icons.bolt_rounded, color: Colors.white, size: 32),
-                        ),
+                        const QuickieLogo(size: 52),
                         const SizedBox(width: 14),
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,

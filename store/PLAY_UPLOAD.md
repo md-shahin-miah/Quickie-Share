@@ -5,18 +5,38 @@ Remote-for-android-tv project's `store/PLAY_POLICY_RULES.md` and `store/PLAY_UPL
 hold the account addresses and the Play Console page list. Read the policy rules before any listing,
 graphic or upload.
 
-## Status (10 Dec 2026)
+## Status (11 Dec 2026)
 
 | Item | State |
 |---|---|
 | Upload key | Done: `release/keys/upload-keystore.jks`, details in `release/keys/KEYS_AND_PASSWORDS.txt`. **Not in git** (the GitHub repo is public). Back it up. |
 | Release signing | Done: `android/app/build.gradle.kts` signs release builds with it via `android/key.properties`. |
 | App icon | Done: the owner's 3D Q design (ring, two spheres, capsule tail, swooshes), drawn in `lib/core/widgets/quickie_logo.dart` and rendered by `tool/app_icon/make_icons_test.dart`. Play icon: `store/graphics/icon_512.png`. |
-| Location promise | **Open.** About says "We will never request location permission" and the permissions screen says "We never use your location, contacts or personal data", but the manifest asks for location on Android 12 and older, and the Contacts tab reads contacts. Reword them before upload. |
-| Privacy policy | **Open.** Draft in `store/privacy_policy.html`; publish it (e.g. a Google Sites page) and paste the link below. |
-| Feature graphic, screenshots | **Open.** 1024 x 500 feature graphic and at least 2 phone screenshots from a real build. |
+| Location promise | Done: About and the permissions screen now say Quickie never *tracks* location (Android 12 and older ask for it only to open a direct link) and never collects data. |
+| Privacy policy | `store/privacy_policy.html` (developer okkodex, okkodex.ai@gmail.com, +8801307044600), published on Google Sites from okkodex.ai at the URL in `lib/core/config/links.dart`. The app links it from Settings → Privacy policy. |
+| Feature graphic, screenshots | Done: `store/graphics/feature_graphic.png` (1024 x 500) and phone screenshots `01`–`05` (1080 x 1920, 9:16 as Play requires, phone frame with status bar), drawn by `tool/store_assets_test.dart`. No landscape screenshot: it made the listing look like a tablet app. |
 | Title check | **Open.** Search Play for the title; no other app may have it. |
-| Foreground service video | **Open.** Record a short video of a large transfer continuing with the screen locked. |
+| Foreground service video | Done: `store/video/quickie_foreground_service.mp4`, unlisted on the okkodex YouTube channel: https://youtube.com/shorts/Kz_wjw5a2WM |
+
+## Play Console progress (okkodex, 11 Dec 2026)
+
+App created: **Quickie: Offline File Share**, `com.okkodex.quickieshare`, app id `4972973280540083054`
+(console address: `developers/6848304742413930485/app/4972973280540083054/<page>`).
+
+| Step | State |
+|---|---|
+| Create app (App, Free, en-US; policy and US export declarations agreed by the owner) | Done |
+| Closed testing - Alpha (`tracks/4699454441443958714`): 178 countries; email lists Test 2 (26) + Tester list (33); feedback okkodex.ai@gmail.com | Done |
+| Release 1 (1.0.0), bundle signed with the okkodex upload key (SHA-1 `7F:F5:81:…:2D:84`), notes "First release." | Saved |
+| App content: privacy policy, sign-in (No), ads (No), target audience 13+, data safety (no data), government (No), financial (none), health (none), advertising ID (No), trader status (Yes, no ToS) | Done |
+| Content rating (IARC terms agreed by the owner) | Done |
+| Store settings: Tools; tags Tools, Productivity; okkodex.ai@gmail.com, +8801307044600 | Done |
+| Default store listing: texts, icon, feature graphic, screenshots `01`–`05` from `store/graphics/screenshots/` (uploaded as `quickie_phone_1..5.png`); AI asset declaration: don't label (drawn by code) | Done |
+| Foreground service declaration: Data sync → Network processing → Other, video link above (the release Preview raised no photo/video declaration) | Done |
+| Send for review (Publishing overview): 16 changes sent 11 Dec 2026 | **In review** |
+
+Graphics are drawn by `tool/store_assets_test.dart` (run `flutter test test/design --update-goldens` first).
+Privacy policy: Google Site "quickie_share" in okkodex.ai, published at the URL in `lib/core/config/links.dart`.
 
 ## 1. Build
 
@@ -33,8 +53,9 @@ Java's local socket. Run first: `$env:JAVA_TOOL_OPTIONS='-Djdk.net.unixdomain.tm
 
 ## 2. Create the app
 
-- Account: Threadpool Kodex (`8338642567536078847`), the organization account for every new app.
-  Organization accounts need no 12-tester closed test before production.
+- Account: **okkodex** (`6848304742413930485`), Chrome profile "okkodex ai". The owner chose okkodex for Quickie on 11 Dec 2026,
+  an exception to that console's no-new-apps rule (universal_ac_remote `store/OKKODEX_UPLOAD.md` K1). Personal account:
+  production needs a closed test with 12 testers opted in for 14 days in a row, then Apply for production.
 - App name: **Quickie: Offline File Share** (27 characters). No "free", "best", "#1", "no ads" in the title.
 - Default language: English (United States). App, not game. Free.
 - Play App Signing: let Google manage the app signing key; our keystore is only the upload key.
@@ -63,7 +84,7 @@ Java's local socket. Run first: `$env:JAVA_TOOL_OPTIONS='-Djdk.net.unixdomain.tm
 >
 > Quickie only asks for a permission when you use the feature that needs it.
 
-Category: **Tools**. Tags: file transfer, file sharing. Contact email: `okkodex.tech@gmail.com`.
+Category: **Tools**. Tags: file transfer, file sharing. Contact email: `okkodex.ai@gmail.com`. Phone: `+8801307044600`. Never okkodex.tech or the 01788 number (those are Threadpool Kodex's).
 
 Graphics: icon `store/graphics/icon_512.png`; feature graphic 1024 x 500 (to make); 2–8 phone
 screenshots from a release build.
@@ -98,10 +119,14 @@ the user picks nearby, with no public sharing, chat or user profiles. Expected: 
 - Type: **Data sync**.
 - Description: "Quickie runs a data sync foreground service only while a file transfer the user
   started is in progress, so a large transfer between two phones finishes when the screen locks or
-  the user switches apps. A notification shows the progress and lets the user cancel. The service
+  the user switches apps. While it runs, an ongoing notification ("Quickie - Transferring files")
+  is shown; tapping it opens the transfer screen, where the user can pause or cancel. The service
   stops as soon as the transfer ends."
-- Video: screen recording of starting a large transfer, locking the screen, the progress
-  notification, and the finished transfer (unlisted YouTube link).
+- Video: `store/video/quickie_foreground_service.mp4` (27 s): sending 3 videos (2.5 GB), locking
+  the screen with the notification shown, unlocking to the transfer still running, then complete.
+  Built from the app's real screens with no device: `QUICKIE_VIDEO=1 flutter test test/design
+  --update-goldens --plain-name video`, then `python tool/fgs_video.py`. Upload it as an unlisted
+  YouTube video on okkodex.ai and paste the link.
 
 **Photo and video permissions** (`READ_MEDIA_IMAGES`, `READ_MEDIA_VIDEO`):
 - Google allows these only when broad access is the app's core purpose. Declare:
@@ -126,12 +151,12 @@ Archives or APKs instead of listing the phone's storage itself.
 
 ## 5. Release
 
-New apps in Threadpool Kodex start in open testing, then production (see the TV project's
-`store/PLAY_UPLOAD.md` for the track pages). Release name `1.0.0 (1)`. Release notes: "First release."
+Closed testing first, with the same tester list as the okkodex AC apps. After 12 testers have been opted in for 14 days,
+Dashboard → Apply for production. Release name `1.0.0 (1)`. Release notes: "First release."
 
 ## Before every upload
 
-1. Header says Threadpool Kodex.
+1. The address bar shows `developers/6848304742413930485` (okkodex).
 2. `flutter analyze` and `flutter test` pass.
 3. Look at the icon, feature graphic and every screenshot: no other company's logo, no price or rank words.
 4. Nothing in this release sends data off the phone that Data safety doesn't declare.

@@ -295,6 +295,10 @@ class PlatformBridge {
   Future<void> openPlayStore(String package) =>
       _call<void>('openPlayStore', {'package': package});
 
+  /// Opens a web page in the browser; false when no browser can open it.
+  Future<bool> openUrl(String url) async =>
+      await _call<bool>('openUrl', {'url': url}) ?? false;
+
   // Bluetooth -----------------------------------------------------------------
 
   Future<BleState> bleState() async {

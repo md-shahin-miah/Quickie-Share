@@ -72,7 +72,7 @@ class _PermissionsScreenState extends ConsumerState<PermissionsScreen> {
                     icon: Icons.image_outlined,
                     color: AppColors.green,
                     title: 'Photos and files',
-                    subtitle: 'Only the ones you pick to send',
+                    subtitle: 'So you can pick what to send',
                   ),
                   const SizedBox(height: 14),
                   Container(
@@ -87,7 +87,7 @@ class _PermissionsScreenState extends ConsumerState<PermissionsScreen> {
                         const SizedBox(width: 10),
                         Expanded(
                           child: Text(
-                            'We never use your location, contacts or personal data.',
+                            'Quickie never tracks your location or collects your data. Files go only to the phone you pick.',
                             style: AppText.small.copyWith(
                               color: const Color(0xFF166534),
                               fontWeight: FontWeight.w700,

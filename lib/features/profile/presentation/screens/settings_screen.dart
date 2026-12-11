@@ -2,7 +2,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/config/links.dart';
 import '../../../../core/di/injection.dart';
+import '../../../../core/platform/platform_bridge.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -157,6 +159,20 @@ class SettingsScreen extends ConsumerWidget {
                     color: AppColors.green,
                     title: 'Privacy and security',
                     onTap: () => context.push('${Routes.about}?section=privacy'),
+                  ),
+                  const Divider(),
+                  _SettingRow(
+                    icon: Icons.policy_outlined,
+                    color: AppColors.primary,
+                    title: 'Privacy policy',
+                    onTap: () async {
+                      final opened = await sl<PlatformBridge>().openUrl(Links.privacyPolicy);
+                      if (!opened && context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text('Open ${Links.privacyPolicy} in a browser')),
+                        );
+                      }
+                    },
                   ),
                   const Divider(),
                   _SettingRow(

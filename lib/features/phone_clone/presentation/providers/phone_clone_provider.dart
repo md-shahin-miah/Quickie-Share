@@ -9,6 +9,7 @@ import '../../../transfer/domain/entities/pairing.dart';
 import '../../../transfer/domain/usecases/transfer_usecases.dart';
 import '../../domain/entities/clone.dart';
 import '../../domain/usecases/clone_usecases.dart';
+import '../../../../core/l10n/l10n.dart';
 
 class CloneState {
   const CloneState({
@@ -97,13 +98,13 @@ class PhoneCloneNotifier extends Notifier<CloneState> {
   /// Gathers everything and starts the transfer to the new phone.
   Future<Result<String>> start() async {
     final target = state.target;
-    if (target == null) return const Err(Failure('Choose the new phone first'));
+    if (target == null) return Err(Failure(tr.chooseNewPhoneFirst));
     state = state.copyWith(preparing: true);
     try {
       final files = await sl<PrepareClone>()(
         PrepareCloneParams(state.categories, documents: state.documents),
       );
-      if (files.isEmpty) return const Err(Failure('Nothing to copy'));
+      if (files.isEmpty) return Err(Failure(tr.nothingToCopy));
       return await sl<SendFiles>()(SendFilesParams(target, files));
     } finally {
       if (ref.mounted) state = state.copyWith(preparing: false);

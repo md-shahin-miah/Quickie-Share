@@ -14,6 +14,7 @@ import '../../../connectivity/presentation/providers/connectivity_provider.dart'
 import '../../../files/presentation/providers/media_providers.dart';
 import '../../domain/usecases/transfer_usecases.dart';
 import '../providers/transfer_providers.dart';
+import '../../../../core/l10n/l10n.dart';
 
 /// Scan a Quickie QR code, or type a six-character code.
 class ScanScreen extends ConsumerStatefulWidget {
@@ -62,7 +63,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
       case ScanNotRecognised(:final message):
         showSnack(context, message);
       case ScannedGroup() when widget.pickOnly:
-        showSnack(context, "That is a group code. Scan the new phone's Receive code.");
+        showSnack(context, tr.thatIsGroupCode);
         _lastRaw = null;
       case ScannedGroup():
         context.pushReplacement(Routes.groupJoin, extra: outcome);
@@ -123,7 +124,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
                 child: Padding(
                   padding: const EdgeInsets.all(32),
                   child: Text(
-                    _cameraAllowed ? '' : 'Camera access is off. You can still type the code below.',
+                    _cameraAllowed ? '' : tr.cameraOffTypeCode,
                     textAlign: TextAlign.center,
                     style: const TextStyle(color: Colors.white70),
                   ),
@@ -143,7 +144,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
             ),
           SafeArea(
             child: QTopBar(
-              title: 'Scan a Quickie code',
+              title: tr.scanAQuickieCode,
               onDark: true,
               onBack: () => context.pop(),
             ),
@@ -163,10 +164,10 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('Or type their code', style: AppText.title),
+                      Text(tr.orTypeTheirCode, style: AppText.title),
                       const SizedBox(height: 4),
                       Text(
-                        'The 6 letters and numbers under their QR code. Works when you are on the same Wi-Fi.',
+                        tr.typeCodeExplain,
                         style: AppText.small.copyWith(color: q.muted),
                       ),
                       const SizedBox(height: 12),
@@ -184,7 +185,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
                           ),
                           const SizedBox(width: 10),
                           PillButton(
-                            label: 'Connect',
+                            label: tr.connect,
                             expand: false,
                             loading: _busy,
                             onPressed: _submitCode,

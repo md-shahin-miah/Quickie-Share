@@ -17,6 +17,7 @@ import '../../../onboarding/presentation/widgets/language_pill.dart';
 import '../../../../core/usecase/usecase.dart';
 import '../../../transfer/domain/usecases/transfer_usecases.dart';
 import '../providers/profile_provider.dart';
+import '../../../../core/l10n/l10n.dart';
 
 final _saveRootProvider = FutureProvider<String>(
   (ref) => sl<GetSaveLocation>()(const NoParams()),
@@ -40,7 +41,7 @@ class SettingsScreen extends ConsumerWidget {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
           children: [
-            const Text('Settings', style: AppText.h2),
+            Text(tr.settings, style: AppText.h2),
             const SizedBox(height: 14),
             Container(
               padding: const EdgeInsets.all(16),
@@ -75,9 +76,9 @@ class SettingsScreen extends ConsumerWidget {
                     child: InkWell(
                       customBorder: const StadiumBorder(),
                       onTap: () => context.push(Routes.editProfile),
-                      child: const Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                        child: Text('Edit', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                        child: Text(tr.edit, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
                       ),
                     ),
                   ),
@@ -92,7 +93,7 @@ class SettingsScreen extends ConsumerWidget {
                     icon: Icons.check_circle_outline_rounded,
                     color: AppColors.green,
                     value: Fmt.bytes(totals.sentBytes + totals.receivedBytes),
-                    label: 'Mobile data saved',
+                    label: tr.mobileDataSaved,
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -101,7 +102,7 @@ class SettingsScreen extends ConsumerWidget {
                     icon: Icons.description_outlined,
                     color: AppColors.primary,
                     value: '${totals.files}',
-                    label: 'Files shared',
+                    label: tr.filesShared,
                   ),
                 ),
               ],
@@ -114,16 +115,16 @@ class SettingsScreen extends ConsumerWidget {
                   _SettingRow(
                     icon: Icons.folder_rounded,
                     color: const Color(0xFFF59E0B),
-                    title: 'Save location',
-                    value: 'Quickie folder',
+                    title: tr.saveLocation,
+                    value: tr.quickieFolder,
                     onTap: () => showDialog<void>(
                       context: context,
                       builder: (c) => AlertDialog(
-                        title: const Text('Save location'),
+                        title: Text(tr.saveLocation),
                         content: Text(
-                          'Received files are saved in:\n\n${root ?? '…'}\n\nPhotos, videos, music and other files each get their own folder, and folders you receive keep their structure.',
+                          tr.saveLocationExplain(root ?? '…'),
                         ),
-                        actions: [TextButton(onPressed: () => Navigator.of(c).pop(), child: const Text('OK'))],
+                        actions: [TextButton(onPressed: () => Navigator.of(c).pop(), child: Text(tr.ok))],
                       ),
                     ),
                   ),
@@ -131,7 +132,7 @@ class SettingsScreen extends ConsumerWidget {
                   _SettingRow(
                     icon: Icons.group_add_rounded,
                     color: AppColors.purple,
-                    title: 'Friends',
+                    title: tr.friends,
                     value: '${friends.length}',
                     onTap: () => context.push(Routes.friends),
                   ),
@@ -139,7 +140,7 @@ class SettingsScreen extends ConsumerWidget {
                   _SettingRow(
                     icon: Icons.dark_mode_rounded,
                     color: const Color(0xFF334155),
-                    title: 'Dark mode',
+                    title: tr.darkMode,
                     trailing: Switch(
                       value: profile.darkMode,
                       onChanged: (v) => ref.read(profileProvider.notifier).update((p) => p.copyWith(darkMode: v)),
@@ -149,7 +150,7 @@ class SettingsScreen extends ConsumerWidget {
                   _SettingRow(
                     icon: Icons.language_rounded,
                     color: AppColors.primary,
-                    title: 'Language',
+                    title: tr.language,
                     value: languageName(profile.language),
                     onTap: () => showLanguagePicker(context, ref),
                   ),
@@ -157,19 +158,19 @@ class SettingsScreen extends ConsumerWidget {
                   _SettingRow(
                     icon: Icons.shield_outlined,
                     color: AppColors.green,
-                    title: 'Privacy and security',
+                    title: tr.privacyAndSecurity,
                     onTap: () => context.push('${Routes.about}?section=privacy'),
                   ),
                   const Divider(),
                   _SettingRow(
                     icon: Icons.policy_outlined,
                     color: AppColors.primary,
-                    title: 'Privacy policy',
+                    title: tr.privacyPolicy,
                     onTap: () async {
                       final opened = await sl<PlatformBridge>().openUrl(Links.privacyPolicy);
                       if (!opened && context.mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Open ${Links.privacyPolicy} in a browser')),
+                          SnackBar(content: Text(tr.openInBrowser(Links.privacyPolicy))),
                         );
                       }
                     },
@@ -178,7 +179,7 @@ class SettingsScreen extends ConsumerWidget {
                   _SettingRow(
                     icon: Icons.info_outline_rounded,
                     color: q.muted,
-                    title: 'About Quickie',
+                    title: tr.aboutQuickie,
                     value: 'v1.0',
                     onTap: () => context.push(Routes.about),
                   ),

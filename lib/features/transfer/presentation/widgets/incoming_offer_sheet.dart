@@ -10,6 +10,7 @@ import '../../../../core/widgets/q_avatar.dart';
 import '../../../files/presentation/widgets/file_thumb.dart';
 import '../../domain/entities/pairing.dart';
 import 'message_card.dart';
+import '../../../../core/l10n/l10n.dart';
 
 class OfferAnswer {
   const OfferAnswer({required this.accept, this.trust = false});
@@ -77,21 +78,19 @@ class _IncomingOfferSheetState extends State<IncomingOfferSheet> {
             const SizedBox(height: 12),
             Text.rich(
               TextSpan(
-                children: [
-                  TextSpan(
-                    text: o.peerName,
-                    style: const TextStyle(fontWeight: FontWeight.w800),
-                  ),
-                  const TextSpan(text: ' wants to send you'),
-                ],
+                children: spansWithName(
+                  tr.wantsToSendYou(o.peerName),
+                  o.peerName,
+                  const TextStyle(fontWeight: FontWeight.w800),
+                ),
               ),
               style: AppText.body.copyWith(color: q.muted),
             ),
             const SizedBox(height: 4),
             Text(
               textOnly
-                  ? 'A message'
-                  : '${Fmt.plural(o.fileCount, 'file')} · ${Fmt.bytes(o.totalBytes)}',
+                  ? tr.aMessage
+                  : '${tr.nFiles(o.fileCount)} · ${Fmt.bytes(o.totalBytes)}',
               style: AppText.h2,
             ),
             if (o.hasText) ...[
@@ -106,19 +105,19 @@ class _IncomingOfferSheetState extends State<IncomingOfferSheet> {
                 children: [
                   if (o.photoCount > 0)
                     StatusPill(
-                      text: Fmt.plural(o.photoCount, 'photo'),
+                      text: tr.nPhotos(o.photoCount),
                       color: AppColors.green,
                       dot: true,
                     ),
                   if (o.videoCount > 0)
                     StatusPill(
-                      text: Fmt.plural(o.videoCount, 'video'),
+                      text: tr.nVideos(o.videoCount),
                       color: const Color(0xFFEF4565),
                       dot: true,
                     ),
                   if (o.otherCount > 0)
                     StatusPill(
-                      text: Fmt.plural(o.otherCount, 'other file'),
+                      text: tr.nOtherFiles(o.otherCount),
                       color: AppColors.primary,
                       dot: true,
                     ),
@@ -185,7 +184,7 @@ class _IncomingOfferSheetState extends State<IncomingOfferSheet> {
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      'Check ${o.peerName}\'s phone shows the same code',
+                      tr.checkPhoneShowsSameCode(o.peerName),
                       style: AppText.small.copyWith(color: AppColors.deep),
                     ),
                   ),
@@ -219,7 +218,7 @@ class _IncomingOfferSheetState extends State<IncomingOfferSheet> {
                     // Long device names wrap instead of running off the sheet.
                     Expanded(
                       child: Text(
-                        'Always accept files from ${o.peerName}',
+                        tr.alwaysAcceptFrom(o.peerName),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: AppText.body.copyWith(
@@ -235,7 +234,7 @@ class _IncomingOfferSheetState extends State<IncomingOfferSheet> {
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
                 child: Text(
-                  'Not enough space: ${Fmt.bytes(o.freeBytes ?? 0)} free.',
+                  tr.notEnoughSpace(Fmt.bytes(o.freeBytes ?? 0)),
                   style: AppText.small.copyWith(color: AppColors.red),
                 ),
               ),
@@ -243,7 +242,7 @@ class _IncomingOfferSheetState extends State<IncomingOfferSheet> {
               children: [
                 Expanded(
                   child: PillButton(
-                    label: 'Decline',
+                    label: tr.decline,
                     style: PillStyle.grey,
                     onPressed: () =>
                         Navigator.of(context)
@@ -253,7 +252,7 @@ class _IncomingOfferSheetState extends State<IncomingOfferSheet> {
                 const SizedBox(width: 12),
                 Expanded(
                   child: PillButton(
-                    label: 'Accept',
+                    label: tr.accept,
                     onPressed: o.enoughSpace
                         ? () => Navigator.of(context)
                               .pop(OfferAnswer(accept: true, trust: _always))
@@ -265,7 +264,7 @@ class _IncomingOfferSheetState extends State<IncomingOfferSheet> {
             const SizedBox(height: 10),
             if (!textOnly)
               Text(
-                'Saves to the Quickie folder${o.freeBytes != null ? ' · ${Fmt.bytes(o.freeBytes!)} free' : ''}',
+                o.freeBytes != null ? tr.savesToQuickieFolderFree(Fmt.bytes(o.freeBytes!)) : tr.savesToQuickieFolder,
                 style: AppText.small.copyWith(color: q.muted),
               ),
           ],

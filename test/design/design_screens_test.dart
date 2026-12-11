@@ -14,6 +14,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:quickie_share/core/di/injection.dart';
+import 'package:quickie_share/core/l10n/l10n.dart';
 import 'package:quickie_share/core/entities/picked_file.dart';
 import 'package:quickie_share/core/router/app_router.dart';
 import 'package:quickie_share/core/theme/app_theme.dart';
@@ -361,7 +362,18 @@ class _Connection extends ConnectionCheckNotifier {
   );
 }
 
+/// The app theme plus test-only fallbacks for scripts the app font lacks.
+ThemeData _withScriptFonts(ThemeData t) => t.copyWith(
+  textTheme: t.textTheme.apply(fontFamilyFallback: const ['ScriptIndic', 'ScriptArabic']),
+);
+
 Future<void> _loadFonts() async {
+  for (final (family, file) in [('ScriptIndic', 'C:/Windows/Fonts/Nirmala.ttc'), ('ScriptArabic', 'C:/Windows/Fonts/arial.ttf')]) {
+    final f = File(file);
+    if (f.existsSync()) {
+      await (FontLoader(family)..addFont(Future.value(ByteData.sublistView(f.readAsBytesSync())))).load();
+    }
+  }
   final jakarta = FontLoader('PlusJakartaSans');
   for (final w in ['Regular', 'Medium', 'SemiBold', 'Bold', 'ExtraBold']) {
     jakarta.addFont(rootBundle.load('assets/fonts/PlusJakartaSans-$w.ttf'));
@@ -388,7 +400,7 @@ void main() {
   });
 
   Future<void> shoot(WidgetTester tester, String name, String location,
-      {Widget? overlay, String dir = '../../build/design', double topInset = 0}) async {
+      {Widget? overlay, String dir = '../../build/design', double topInset = 0, String? lang}) async {
     tester.view.physicalSize = const Size(1170, 2532);
     tester.view.devicePixelRatio = 3;
     if (topInset > 0) {
@@ -431,9 +443,15 @@ void main() {
         container: container,
         child: MaterialApp.router(
           debugShowCheckedModeBanner: false,
-          theme: AppTheme.light(),
+          theme: lang == null ? AppTheme.light() : _withScriptFonts(AppTheme.light()),
+          locale: lang == null ? null : Locale(lang),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: appLocalizationsDelegates,
           routerConfig: router,
-          builder: (c, child) => Stack(children: [child!, ?overlay]),
+          builder: (c, child) {
+            if (lang != null) setStrings(AppLocalizations.of(c));
+            return Stack(children: [child!, ?overlay]);
+          },
         ),
       ),
     );
@@ -507,6 +525,32 @@ void main() {
     ('4.1_phone_clone', Routes.phoneClone),
   ]) {
     testWidgets('store $name', skip: !store, (t) => shoot(t, name, loc, dir: '../../build/store', topInset: 72));
+  }
+
+  // Key screens in every language (Bengali, Hindi and Urdu use the Windows
+  // fonts Nirmala UI and Arial, standing in for the phone's own fonts):
+  //   QUICKIE_LANG=1 flutter test test/design --update-goldens --plain-name lang
+  final langs = Platform.environment.containsKey('QUICKIE_LANG');
+  for (final (code, _) in kLanguages) {
+    for (final (name, loc, p) in <(String, String, double?)>[
+      ('home', Routes.home, null),
+      ('select', Routes.select, null),
+      ('send_to', Routes.sendTo, null),
+      ('sending', Routes.transfer('vid'), 0.42),
+      ('complete', Routes.transferDone('vid'), 1.0),
+      ('history', Routes.history, null),
+      ('settings', Routes.settings, null),
+      ('phone_clone', Routes.phoneClone, null),
+    ]) {
+      testWidgets('lang $code $name', skip: !langs, (t) async {
+        _videoTransfers = p == null ? null : [_videoSend(p)];
+        addTearDown(() {
+          _videoTransfers = null;
+          setStrings(lookupAppLocalizations(const Locale('en')));
+        });
+        await shoot(t, name, loc, dir: '../../build/lang/$code', lang: code);
+      });
+    }
   }
 
   testWidgets('3.2_incoming', (t) async {

@@ -12,6 +12,7 @@ import '../../../transfer/domain/entities/nearby_device.dart';
 import '../../../transfer/domain/entities/pairing.dart';
 import '../../domain/entities/group_state.dart';
 import '../../domain/repositories/group_repository.dart';
+import '../../../../core/l10n/l10n.dart';
 
 class GroupRepositoryImpl implements GroupRepository {
   GroupRepositoryImpl({
@@ -114,7 +115,7 @@ class GroupRepositoryImpl implements GroupRepository {
     if (state == null) throw StateError('Not hosting');
     _hotspot ??= await _bridge.startHotspot();
     if (_hotspot == null) {
-      throw const SocketException('Direct link is not available on this phone');
+      throw SocketException(tr.directLinkNotAvailable);
     }
     await Future<void>.delayed(const Duration(seconds: 1));
     _emit(

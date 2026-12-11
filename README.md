@@ -67,11 +67,33 @@ flutter test test/design --update-goldens     # renders all 17 designed screens 
 Received files go to `Download/Quickie/{Photos,Videos,Music,Files}`; folders and Phone Clone
 media keep their original paths (for example `DCIM/Camera/`).
 
+## Languages
+
+English, Bengali, Hindi, Indonesian, Urdu (right to left) and Portuguese. The app starts in the
+phone's language when it is one of these; Settings → Language changes it.
+
+- `lib/l10n/app_en.arb` is the English source. A new string goes there (with `@key` placeholder
+  metadata when it has `{placeholders}`), and code reads it as `tr.key` (`lib/core/l10n/l10n.dart`),
+  in widgets and anywhere else.
+- Translations live in `lib/l10n/source/<lang>.txt`, one `key = "text"` per line. Then:
+
+  ```
+  python tool/l10n_build.py    # writes app_<lang>.arb; stops on missing keys or placeholders
+  flutter gen-l10n
+  ```
+
+- Plurals use ICU (`{count, plural, =1{…} other{…}}`); counts are formatted per language.
+- Received-file folder names stay English on every language, so files always land in the same place.
+- Check a language visually: `QUICKIE_LANG=1 flutter test test/design --update-goldens --plain-name lang`
+  renders key screens for every language into `build/lang/`.
+- The translations were written without a native-speaker review; have one before a wide launch.
+
 ## Not built yet
 
 - Parallel TCP streams and small-file batching (single stream today).
 - Moving the engine to a background isolate for very large transfers.
 - Wi-Fi Aware and Wi-Fi Direct rungs of the transport ladder.
 - Phone Clone for messages (needs the default-SMS-app role to restore).
-- Tablet two-pane layout, translations other than English.
+- Tablet two-pane layout.
+- The browser page for Share to PC is English only.
 - Bluetooth uses the testing company id `0xFFFF`; replace with an assigned id before launch.

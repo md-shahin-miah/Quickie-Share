@@ -18,6 +18,7 @@ import '../../../files/presentation/providers/media_providers.dart';
 import '../../../transfer/presentation/providers/transfer_providers.dart';
 import '../../domain/entities/web_share_state.dart';
 import '../providers/web_share_provider.dart';
+import '../../../../core/l10n/l10n.dart';
 
 /// 4.2 Share to PC (and To iPhone): three steps in any browser, nothing to
 /// install on the other side.
@@ -54,7 +55,7 @@ class _ShareToPcScreenState extends ConsumerState<ShareToPcScreen> {
   Future<void> _directLink() async {
     final perm = await ref.read(requestPermissionProvider)(AppPermission.hotspot);
     if (!perm.ok) {
-      if (mounted) showSnack(context, 'Quickie needs the Nearby devices permission to start a direct link.');
+      if (mounted) showSnack(context, tr.needsNearbyForDirectLink);
       return;
     }
     await ref.read(webShareProvider.notifier).startDirectLink();
@@ -65,7 +66,7 @@ class _ShareToPcScreenState extends ConsumerState<ShareToPcScreen> {
     final q = context.q;
     final state = ref.watch(webShareProvider);
     final s = state.value;
-    final device = widget.iphone ? 'iPhone' : 'computer';
+    final device = widget.iphone ? 'iPhone' : tr.computerWord;
 
     return PopScope(
       onPopInvokedWithResult: (didPop, _) {
@@ -75,7 +76,7 @@ class _ShareToPcScreenState extends ConsumerState<ShareToPcScreen> {
         body: SafeArea(
           child: Column(
             children: [
-              QTopBar(title: widget.iphone ? 'Send to iPhone' : 'Share to PC', onBack: () => context.pop()),
+              QTopBar(title: widget.iphone ? tr.sendToIphone : tr.shareToPc, onBack: () => context.pop()),
               Expanded(
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
@@ -83,15 +84,15 @@ class _ShareToPcScreenState extends ConsumerState<ShareToPcScreen> {
                     Center(child: _Illustration(iphone: widget.iphone)),
                     const SizedBox(height: 14),
                     Text(
-                      widget.iphone ? 'Send files to any iPhone' : 'Send files to any computer',
+                      widget.iphone ? tr.sendFilesToAnyIphone : tr.sendFilesToAnyComputer,
                       textAlign: TextAlign.center,
                       style: AppText.h3.copyWith(fontSize: 20),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       widget.iphone
-                          ? 'No app to install. Works in Safari on any iPhone or iPad.'
-                          : 'No app to install. Works in any browser on Windows, Mac or iPhone.',
+                          ? tr.noAppToInstallIphone
+                          : tr.noAppToInstallPc,
                       textAlign: TextAlign.center,
                       style: AppText.small.copyWith(color: q.muted),
                     ),
@@ -99,15 +100,15 @@ class _ShareToPcScreenState extends ConsumerState<ShareToPcScreen> {
                     if (state.isLoading && s == null)
                       const Padding(padding: EdgeInsets.all(32), child: Center(child: CircularProgressIndicator()))
                     else if (s == null)
-                      Text('Could not start: ${state.error}', textAlign: TextAlign.center)
+                      Text(tr.couldNotStart('${state.error}'), textAlign: TextAlign.center)
                     else
                       _Steps(state: s, device: device, onDirectLink: _directLink),
                     const SizedBox(height: 14),
                     if (s != null)
                       Center(
                         child: s.connected
-                            ? const StatusPill(
-                                text: 'Connected · the browser can now send and save files',
+                            ? StatusPill(
+                                text: tr.browserConnected,
                                 icon: Icons.check_rounded,
                                 color: Color(0xFF15803D),
                                 background: AppColors.greenTint,
@@ -128,7 +129,7 @@ class _ShareToPcScreenState extends ConsumerState<ShareToPcScreen> {
                                     ),
                                     const SizedBox(width: 8),
                                     Text(
-                                      'Waiting for the $device to connect…',
+                                      tr.waitingForDeviceToConnect(device),
                                       style: AppText.tiny.copyWith(color: AppColors.amberText, fontSize: 12),
                                     ),
                                   ],
@@ -144,7 +145,7 @@ class _ShareToPcScreenState extends ConsumerState<ShareToPcScreen> {
                             const SizedBox(width: 12),
                             Expanded(
                               child: Text(
-                                'Sharing ${Fmt.plural(s.offeredCount, 'file')} · ${Fmt.bytes(s.offeredBytes)}${s.downloads > 0 ? ' · ${s.downloads} saved' : ''}',
+                                '${tr.sharingFiles(s.offeredCount)} · ${Fmt.bytes(s.offeredBytes)}${s.downloads > 0 ? ' · ${tr.nSaved(s.downloads)}' : ''}',
                                 style: AppText.title.copyWith(fontSize: 14),
                               ),
                             ),
@@ -154,7 +155,7 @@ class _ShareToPcScreenState extends ConsumerState<ShareToPcScreen> {
                     ],
                     if (s != null && s.uploads.isNotEmpty) ...[
                       const SizedBox(height: 14),
-                      const Text('Received from the browser', style: AppText.title),
+                      Text(tr.receivedFromBrowser, style: AppText.title),
                       const SizedBox(height: 8),
                       QCard(
                         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
@@ -196,7 +197,7 @@ class _ShareToPcScreenState extends ConsumerState<ShareToPcScreen> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 0, 20, 14),
                 child: PillButton(
-                  label: s != null && s.offeredCount > 0 ? 'Change files to share' : 'Choose files to share',
+                  label: s != null && s.offeredCount > 0 ? tr.changeFilesToShare : tr.chooseFilesToShare,
                   onPressed: s == null ? null : _chooseFiles,
                 ),
               ),
@@ -242,19 +243,19 @@ class _Steps extends StatelessWidget {
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Connect the $device to your Wi-Fi', style: AppText.title.copyWith(fontSize: 14)),
+                Text(tr.connectDeviceToWifi(device), style: AppText.title.copyWith(fontSize: 14)),
                 const SizedBox(height: 2),
                 if (state.hotspotSsid != null)
                   Text.rich(
                     TextSpan(
-                      text: 'No shared Wi-Fi? Join ',
+                      text: tr.noSharedWifiJoin,
                       children: [
                         // Typed by hand: no font alternates ("2x" must not become "2×").
                         TextSpan(
                           text: state.hotspotSsid,
                           style: const TextStyle(fontWeight: FontWeight.w800, fontFeatures: messageFontFeatures),
                         ),
-                        const TextSpan(text: ', password '),
+                        TextSpan(text: tr.passwordInline),
                         TextSpan(
                           text: state.hotspotPassphrase,
                           style: const TextStyle(fontWeight: FontWeight.w800, fontFeatures: messageFontFeatures),
@@ -267,7 +268,7 @@ class _Steps extends StatelessWidget {
                   const SizedBox(height: 10),
                   _QrCard(
                     data: _wifiQr(state.hotspotSsid!, state.hotspotPassphrase!),
-                    caption: 'Scan with the $device camera to join',
+                    caption: tr.scanWithCameraToJoin(device),
                     size: 130,
                   ),
                 ],
@@ -275,7 +276,7 @@ class _Steps extends StatelessWidget {
                   GestureDetector(
                     onTap: onDirectLink,
                     child: Text(
-                      'No shared Wi-Fi? Start a direct link',
+                      tr.noSharedWifiStartDirectLink,
                       style: AppText.small.copyWith(color: AppColors.primary, fontWeight: FontWeight.w700),
                     ),
                   ),
@@ -288,7 +289,7 @@ class _Steps extends StatelessWidget {
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Open this address in the browser', style: AppText.title.copyWith(fontSize: 14)),
+                Text(tr.openThisAddress, style: AppText.title.copyWith(fontSize: 14)),
                 const SizedBox(height: 8),
                 Container(
                   padding: const EdgeInsets.fromLTRB(14, 6, 6, 6),
@@ -301,19 +302,19 @@ class _Steps extends StatelessWidget {
                     children: [
                       Expanded(
                         child: SelectableText(
-                          url ?? 'Connect to Wi-Fi first',
+                          url ?? tr.connectToWifiFirst,
                           style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w800, fontSize: 16),
                         ),
                       ),
                       PillButton(
-                        label: 'Copy',
+                        label: tr.copy,
                         expand: false,
                         height: 36,
                         onPressed: url == null
                             ? null
                             : () {
                                 Clipboard.setData(ClipboardData(text: 'http://$url'));
-                                showSnack(context, 'Address copied');
+                                showSnack(context, tr.addressCopied);
                               },
                       ),
                     ],
@@ -323,7 +324,7 @@ class _Steps extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.only(top: 6),
                     child: Text(
-                      'If that does not open, try ${state.urls.skip(1).join(' or ')}',
+                      tr.ifThatDoesNotOpen(state.urls.skip(1).join(' · ')),
                       style: AppText.small.copyWith(color: q.muted, fontSize: 11.5),
                     ),
                   ),
@@ -331,14 +332,14 @@ class _Steps extends StatelessWidget {
                   const SizedBox(height: 12),
                   _QrCard(
                     data: 'http://$url',
-                    caption: 'Or scan with the $device camera to open it',
+                    caption: tr.orScanWithCameraToOpen(device),
                   ),
                 ],
               ],
             ),
           ),
           const SizedBox(height: 14),
-          step(3, Text('Drag and drop files to share', style: AppText.title.copyWith(fontSize: 14))),
+          step(3, Text(tr.dragAndDropFiles, style: AppText.title.copyWith(fontSize: 14))),
         ],
       ),
     );

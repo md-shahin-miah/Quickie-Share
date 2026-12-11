@@ -7,6 +7,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/common.dart';
 import '../../../../core/widgets/q_avatar.dart';
 import '../../../friends/presentation/providers/friends_provider.dart';
+import '../../../../core/l10n/l10n.dart';
 
 /// Saved friends, with "always accept" and remove.
 class FriendsScreen extends ConsumerWidget {
@@ -21,14 +22,14 @@ class FriendsScreen extends ConsumerWidget {
       body: SafeArea(
         child: Column(
           children: [
-            QTopBar(title: 'Friends', onBack: () => context.pop()),
+            QTopBar(title: tr.friends, onBack: () => context.pop()),
             Expanded(
               child: friends.isEmpty
                   ? Padding(
                       padding: const EdgeInsets.all(32),
                       child: Center(
                         child: Text(
-                          'No friends yet. After a transfer, keep "Save as a friend" on and they will appear here.',
+                          tr.noFriendsYet,
                           textAlign: TextAlign.center,
                           style: AppText.body.copyWith(color: q.muted),
                         ),
@@ -38,7 +39,7 @@ class FriendsScreen extends ConsumerWidget {
                       padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
                       children: [
                         Text(
-                          'Friends can see this phone without you opening Receive. Files from them still ask first, unless you choose Always accept.',
+                          tr.friendsExplain,
                           style: AppText.small.copyWith(color: q.muted),
                         ),
                         const SizedBox(height: 12),
@@ -60,7 +61,7 @@ class FriendsScreen extends ConsumerWidget {
                                           children: [
                                             Text(friends[i].name, style: AppText.title),
                                             Text(
-                                              friends[i].model.isEmpty ? 'Phone' : friends[i].model,
+                                              friends[i].model.isEmpty ? tr.phone : friends[i].model,
                                               style: AppText.small.copyWith(color: q.muted),
                                             ),
                                           ],
@@ -72,11 +73,11 @@ class FriendsScreen extends ConsumerWidget {
                                             value: friends[i].alwaysAccept,
                                             onChanged: (v) => notifier.save(friends[i].copyWith(alwaysAccept: v)),
                                           ),
-                                          Text('Always accept', style: AppText.tiny.copyWith(color: q.muted)),
+                                          Text(tr.alwaysAccept, style: AppText.tiny.copyWith(color: q.muted)),
                                         ],
                                       ),
                                       IconButton(
-                                        tooltip: 'Remove',
+                                        tooltip: tr.remove,
                                         icon: const Icon(Icons.delete_outline_rounded, color: AppColors.red),
                                         onPressed: () => notifier.remove(friends[i].id),
                                       ),

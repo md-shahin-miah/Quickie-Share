@@ -7,6 +7,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/pill_button.dart';
 import '../../../../core/widgets/quickie_logo.dart';
 import '../widgets/language_pill.dart';
+import '../../../../core/l10n/l10n.dart';
 
 /// 1.1 Welcome: value promise, language picker, one button.
 class WelcomeScreen extends StatelessWidget {
@@ -52,9 +53,9 @@ class WelcomeScreen extends StatelessWidget {
                       ],
                     ),
                     const Expanded(child: Center(child: _Illustration())),
-                    const Text(
-                      'Share files in a flash',
-                      style: TextStyle(
+                    Text(
+                      tr.shareFilesInAFlash,
+                      style: const TextStyle(
                         color: Colors.white,
                         fontSize: 30,
                         fontWeight: FontWeight.w800,
@@ -63,25 +64,25 @@ class WelcomeScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 10),
                     Text(
-                      'Send photos, videos and big files to phones nearby. No internet or mobile data needed.',
+                      tr.welcomeTagline,
                       style: AppText.body.copyWith(
                         color: Colors.white.withValues(alpha: 0.85),
                         fontSize: 15,
                       ),
                     ),
                     const SizedBox(height: 20),
-                    const Row(
+                    Row(
                       children: [
-                        _Feature(icon: Icons.bolt_rounded, label: 'Super fast'),
-                        SizedBox(width: 10),
-                        _Feature(icon: Icons.wifi_off_rounded, label: 'No internet'),
-                        SizedBox(width: 10),
-                        _Feature(icon: Icons.block_rounded, label: 'No ads'),
+                        _Feature(icon: Icons.bolt_rounded, label: tr.superFast),
+                        const SizedBox(width: 10),
+                        _Feature(icon: Icons.wifi_off_rounded, label: tr.noInternet),
+                        const SizedBox(width: 10),
+                        _Feature(icon: Icons.block_rounded, label: tr.noAds),
                       ],
                     ),
                     const SizedBox(height: 28),
                     PillButton(
-                      label: 'Get started',
+                      label: tr.getStarted,
                       style: PillStyle.white,
                       trailingIcon: Icons.arrow_forward_rounded,
                       onPressed: () => context.push(Routes.permissions),
@@ -89,7 +90,7 @@ class WelcomeScreen extends StatelessWidget {
                     const SizedBox(height: 12),
                     Center(
                       child: Text(
-                        'Free forever · No sign-up needed',
+                        tr.freeForeverNoSignup,
                         style: AppText.small.copyWith(
                           color: Colors.white.withValues(alpha: 0.8),
                         ),

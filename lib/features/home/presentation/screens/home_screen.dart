@@ -14,6 +14,7 @@ import '../../../history/presentation/widgets/history_row.dart';
 import '../../../profile/presentation/providers/profile_provider.dart';
 import '../../../transfer/domain/entities/pairing.dart';
 import '../../../transfer/presentation/providers/transfer_providers.dart';
+import '../../../../core/l10n/l10n.dart';
 
 /// 2.1 Home: big Send and Receive, quick tools, one-tap friends, recent
 /// transfers. No banner, no card, no promo slot.
@@ -97,7 +98,7 @@ class HomeScreen extends ConsumerWidget {
                                     const SizedBox(width: 6),
                                     Flexible(
                                       child: Text(
-                                        '${profile.deviceModel} · Ready to share',
+                                        tr.deviceReadyToShare(profile.deviceModel),
                                         overflow: TextOverflow.ellipsis,
                                         style: TextStyle(
                                           color: Colors.white.withValues(alpha: 0.85),
@@ -133,13 +134,13 @@ class HomeScreen extends ConsumerWidget {
                           _BigAction(
                             icon: Icons.arrow_upward_rounded,
                             color: AppColors.primary,
-                            label: 'Send',
+                            label: tr.send,
                             onTap: () => _startSend(context, ref),
                           ),
                           _BigAction(
                             icon: Icons.arrow_downward_rounded,
                             color: AppColors.orange,
-                            label: 'Receive',
+                            label: tr.receive,
                             onTap: () => context.push(Routes.receive),
                           ),
                         ],
@@ -160,9 +161,9 @@ class HomeScreen extends ConsumerWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 22, 20, 0),
             child: SectionHeader(
-              title: 'Friends',
+              title: tr.friends,
               trailing: Text(
-                friends.isEmpty ? '' : 'Tap to send in one step',
+                friends.isEmpty ? '' : tr.tapToSendInOneStep,
                 style: AppText.small.copyWith(color: q.muted),
               ),
             ),
@@ -193,8 +194,8 @@ class HomeScreen extends ConsumerWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 14, 20, 10),
             child: SectionHeader(
-              title: 'Recent transfers',
-              action: history.isEmpty ? null : 'See all',
+              title: tr.recentTransfers,
+              action: history.isEmpty ? null : tr.seeAll,
               onAction: () => context.go(Routes.history),
             ),
           ),
@@ -208,7 +209,7 @@ class HomeScreen extends ConsumerWidget {
                         const SizedBox(width: 12),
                         Expanded(
                           child: Text(
-                            'Your transfers will show up here.',
+                            tr.yourTransfersShowHere,
                             style: AppText.body.copyWith(color: q.muted),
                           ),
                         ),
@@ -242,10 +243,10 @@ class HomeScreen extends ConsumerWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('Add a friend', style: AppText.h3),
+              Text(tr.addAFriend, style: AppText.h3),
               const SizedBox(height: 8),
               Text(
-                'Send or receive once, then keep "Save as a friend" on. Next time you can send in one tap, and they can find you without opening Receive.',
+                tr.addFriendExplain,
                 style: AppText.body.copyWith(color: context.q.muted),
               ),
               const SizedBox(height: 18),
@@ -258,7 +259,7 @@ class HomeScreen extends ConsumerWidget {
                         context.push(Routes.scan);
                       },
                       icon: const Icon(Icons.qr_code_scanner_rounded),
-                      label: const Text('Scan their code'),
+                      label: Text(tr.scanTheirCode),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -269,7 +270,7 @@ class HomeScreen extends ConsumerWidget {
                         context.push(Routes.receive);
                       },
                       icon: const Icon(Icons.qr_code_rounded),
-                      label: const Text('Show my code'),
+                      label: Text(tr.showMyCode),
                     ),
                   ),
                 ],
@@ -398,16 +399,16 @@ class _QuickTools extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Padding(
-            padding: EdgeInsets.only(left: 6, bottom: 10),
-            child: Text('Quick tools', style: AppText.title),
+          Padding(
+            padding: const EdgeInsets.only(left: 6, bottom: 10),
+            child: Text(tr.quickTools, style: AppText.title),
           ),
           Row(
             children: [
-              tool(Icons.phonelink_rounded, AppColors.green, 'Phone Clone', onClone),
-              tool(Icons.desktop_windows_outlined, AppColors.primary, 'Share to PC', onPc),
-              tool(Icons.groups_rounded, AppColors.purple, 'Group Share', onGroup),
-              tool(Icons.phone_iphone_rounded, AppColors.ink, 'To iPhone', onIphone),
+              tool(Icons.phonelink_rounded, AppColors.green, tr.phoneClone, onClone),
+              tool(Icons.desktop_windows_outlined, AppColors.primary, tr.shareToPc, onPc),
+              tool(Icons.groups_rounded, AppColors.purple, tr.groupShare, onGroup),
+              tool(Icons.phone_iphone_rounded, AppColors.ink, tr.toIphone, onIphone),
             ],
           ),
         ],
@@ -475,7 +476,7 @@ class _AddChip extends StatelessWidget {
                   child: Icon(Icons.add_rounded, color: q.muted),
                 ),
                 const SizedBox(height: 6),
-                Text('Add', style: AppText.small.copyWith(color: q.muted, fontWeight: FontWeight.w700)),
+                Text(tr.add, style: AppText.small.copyWith(color: q.muted, fontWeight: FontWeight.w700)),
               ],
             ),
             if (hint)
@@ -484,7 +485,7 @@ class _AddChip extends StatelessWidget {
                 child: SizedBox(
                   width: 200,
                   child: Text(
-                    'Friends you save appear here, one tap to send.',
+                    tr.friendsYouSaveAppearHere,
                     style: AppText.small.copyWith(color: q.muted),
                   ),
                 ),

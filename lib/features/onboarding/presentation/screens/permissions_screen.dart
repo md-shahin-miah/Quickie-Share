@@ -10,6 +10,7 @@ import '../../../connectivity/domain/usecases/connectivity_usecases.dart';
 import '../../../connectivity/presentation/providers/connectivity_provider.dart';
 import '../../../profile/presentation/providers/profile_provider.dart';
 import '../widgets/step_header.dart';
+import '../../../../core/l10n/l10n.dart';
 
 /// 1.3 Allow access: two permissions, explained before Android asks.
 /// Never location.
@@ -49,30 +50,30 @@ class _PermissionsScreenState extends ConsumerState<PermissionsScreen> {
                 children: [
                   const Center(child: _Illustration()),
                   const SizedBox(height: 24),
-                  const Text(
-                    'Allow access to share',
+                  Text(
+                    tr.allowAccessToShare,
                     textAlign: TextAlign.center,
                     style: AppText.h2,
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Quickie needs two permissions to find phones nearby and send your files.',
+                    tr.permissionsExplain,
                     textAlign: TextAlign.center,
                     style: AppText.body.copyWith(color: q.muted),
                   ),
                   const SizedBox(height: 22),
-                  const _PermissionCard(
+                  _PermissionCard(
                     icon: Icons.wifi_rounded,
                     color: AppColors.primary,
-                    title: 'Nearby devices',
-                    subtitle: 'Find and connect to phones around you',
+                    title: tr.nearbyDevices,
+                    subtitle: tr.nearbyDevicesExplain,
                   ),
                   const SizedBox(height: 10),
-                  const _PermissionCard(
+                  _PermissionCard(
                     icon: Icons.image_outlined,
                     color: AppColors.green,
-                    title: 'Photos and files',
-                    subtitle: 'So you can pick what to send',
+                    title: tr.photosAndFiles,
+                    subtitle: tr.photosAndFilesExplain,
                   ),
                   const SizedBox(height: 14),
                   Container(
@@ -87,7 +88,7 @@ class _PermissionsScreenState extends ConsumerState<PermissionsScreen> {
                         const SizedBox(width: 10),
                         Expanded(
                           child: Text(
-                            'Quickie never tracks your location or collects your data. Files go only to the phone you pick.',
+                            tr.privacyPromise,
                             style: AppText.small.copyWith(
                               color: const Color(0xFF166534),
                               fontWeight: FontWeight.w700,
@@ -103,7 +104,7 @@ class _PermissionsScreenState extends ConsumerState<PermissionsScreen> {
             Padding(
               padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
               child: PillButton(
-                label: 'Allow and continue',
+                label: tr.allowAndContinue,
                 loading: _busy,
                 onPressed: () => _finish(ask: true),
               ),
@@ -111,7 +112,7 @@ class _PermissionsScreenState extends ConsumerState<PermissionsScreen> {
             TextButton(
               onPressed: _busy ? null : () => _finish(ask: false),
               child: Text(
-                'Maybe later',
+                tr.maybeLater,
                 style: AppText.title.copyWith(color: q.muted),
               ),
             ),

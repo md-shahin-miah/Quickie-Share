@@ -16,6 +16,7 @@ import '../datasources/file_sources.dart';
 import '../datasources/network_data_source.dart';
 import '../datasources/save_location_data_source.dart';
 import '../mappers/transfer_mappers.dart';
+import '../../../../core/l10n/l10n.dart';
 
 class _Tracked {
   _Tracked(this.job, {this.groupId, this.port});
@@ -238,7 +239,7 @@ class TransferRepositoryImpl implements TransferRepository {
       _serviceRunning = true;
       unawaited(
         _bridge
-            .startTransferService('Quickie', 'Transferring files')
+            .startTransferService('Quickie', tr.transferringFiles)
             .catchError((_) {}),
       );
     } else if (active == 0 && _serviceRunning) {
@@ -392,7 +393,7 @@ class TransferRepositoryImpl implements TransferRepository {
   Future<ReceiveInfo> startDirectLink() async {
     _hotspot ??= await _bridge.startHotspot();
     if (_hotspot == null) {
-      throw const SocketException('Direct link is not available on this phone');
+      throw SocketException(tr.directLinkNotAvailable);
     }
     // Give the hotspot interface a moment to get its address.
     for (var i = 0; i < 10; i++) {
@@ -561,7 +562,7 @@ class TransferRepositoryImpl implements TransferRepository {
     if (!joined.ok) {
       session.job.finish(
         core.TransferStatus.failed,
-        error: 'Could not join $name\'s direct link. Try joining ${link.ssid} in Wi-Fi settings.',
+        error: tr.couldNotJoinDirectLink(name, link.ssid),
       );
       return;
     }

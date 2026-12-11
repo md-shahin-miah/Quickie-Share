@@ -17,6 +17,7 @@ import '../../../profile/presentation/providers/profile_provider.dart';
 import '../../domain/entities/nearby_device.dart';
 import '../../domain/entities/pairing.dart';
 import '../providers/transfer_providers.dart';
+import '../../../../core/l10n/l10n.dart';
 
 /// 2.3 Send to: radar search, nearby phones, QR or browser fallback.
 class SendToScreen extends ConsumerStatefulWidget {
@@ -64,7 +65,7 @@ class _SendToScreenState extends ConsumerState<SendToScreen> {
           child: Column(
             children: [
               QTopBar(
-                title: 'Send to',
+                title: tr.sendTo,
                 onDark: true,
                 onBack: () => context.pop(),
                 trailing: Container(
@@ -80,9 +81,9 @@ class _SendToScreenState extends ConsumerState<SendToScreen> {
                       const SizedBox(width: 4),
                       Text(
                         selection.files.isEmpty
-                            ? 'A message'
-                            : '${Fmt.plural(selection.files.length, 'file')} · ${Fmt.bytes(selection.totalBytes)}'
-                                  '${selection.hasText ? ' + message' : ''}',
+                            ? tr.aMessage
+                            : '${tr.nFiles(selection.files.length)} · ${Fmt.bytes(selection.totalBytes)}'
+                                  '${selection.hasText ? ' + ${tr.messageWord}' : ''}',
                         style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 12),
                       ),
                     ],
@@ -121,7 +122,7 @@ class _SendToScreenState extends ConsumerState<SendToScreen> {
                 ),
               ),
               Text(
-                devices.isEmpty ? 'Searching for nearby phones…' : 'Tap a phone to send',
+                devices.isEmpty ? tr.searchingNearbyPhones : tr.tapAPhoneToSend,
                 style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 16),
@@ -146,8 +147,8 @@ class _SendToScreenState extends ConsumerState<SendToScreen> {
                         ),
                         const SizedBox(height: 14),
                         SectionHeader(
-                          title: 'Nearby phones (${devices.length})',
-                          action: 'Group share',
+                          title: tr.nearbyPhonesCount(devices.length),
+                          action: tr.groupShareLower,
                           onAction: () {
                             ref.read(sendFlowProvider.notifier).set(const SendFlow(purpose: SendPurpose.group));
                             context.push(Routes.group);
@@ -158,7 +159,7 @@ class _SendToScreenState extends ConsumerState<SendToScreen> {
                           Padding(
                             padding: const EdgeInsets.symmetric(vertical: 16),
                             child: Text(
-                              'Ask your friend to open Quickie and tap Receive. Phones on the same Wi-Fi appear in a second or two; others appear over Bluetooth.',
+                              tr.askFriendOpenReceive,
                               style: AppText.body.copyWith(color: q.muted),
                             ),
                           ),
@@ -176,10 +177,10 @@ class _SendToScreenState extends ConsumerState<SendToScreen> {
                             onTap: () => context.push(Routes.help),
                             child: Text.rich(
                               TextSpan(
-                                text: 'Can\'t find your friend? ',
+                                text: tr.cantFindFriend,
                                 children: [
                                   TextSpan(
-                                    text: 'Get help',
+                                    text: tr.getHelp,
                                     style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w800),
                                   ),
                                 ],
@@ -193,7 +194,7 @@ class _SendToScreenState extends ConsumerState<SendToScreen> {
                           children: [
                             Expanded(
                               child: PillButton(
-                                label: 'Scan QR',
+                                label: tr.scanQr,
                                 icon: Icons.qr_code_scanner_rounded,
                                 style: PillStyle.soft,
                                 height: 48,
@@ -295,7 +296,7 @@ class _DeviceRow extends StatelessWidget {
                     Flexible(child: Text(device.name, style: AppText.title, overflow: TextOverflow.ellipsis)),
                     if (device.isFriend) ...[
                       const SizedBox(width: 6),
-                      const StatusPill(text: 'FRIEND', color: Color(0xFF15803D), background: AppColors.greenTint),
+                      StatusPill(text: tr.friendBadge, color: Color(0xFF15803D), background: AppColors.greenTint),
                     ],
                   ],
                 ),
@@ -303,7 +304,7 @@ class _DeviceRow extends StatelessWidget {
                 Text(
                   [
                     if (device.model.isNotEmpty) device.model,
-                    device.sameNetwork ? 'Same Wi-Fi, fastest' : 'Direct link',
+                    device.sameNetwork ? tr.sameWifiFastest : tr.directLink,
                   ].join(' · '),
                   style: AppText.small.copyWith(color: q.muted),
                   overflow: TextOverflow.ellipsis,
@@ -311,7 +312,7 @@ class _DeviceRow extends StatelessWidget {
               ],
             ),
           ),
-          PillButton(label: 'Send', expand: false, height: 38, loading: sending, onPressed: onSend),
+          PillButton(label: tr.send, expand: false, height: 38, loading: sending, onPressed: onSend),
         ],
       ),
     );

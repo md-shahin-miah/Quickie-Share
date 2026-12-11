@@ -12,6 +12,7 @@ import '../../domain/entities/transfer_view.dart';
 import '../../domain/usecases/transfer_usecases.dart';
 import '../providers/transfer_providers.dart';
 import 'incoming_offer_sheet.dart';
+import '../../../../core/l10n/l10n.dart';
 
 /// Wraps the app: shows the consent sheet for every incoming offer, wherever
 /// the user is, and opens the transfer screen once a receive starts.
@@ -65,7 +66,7 @@ class _IncomingOfferListenerState extends ConsumerState<IncomingOfferListener> {
       final c = rootNavigatorKey.currentContext;
       if (c != null && c.mounted) {
         ScaffoldMessenger.maybeOf(c)?.showSnackBar(
-          SnackBar(content: Text('${offer.peerName} cancelled the transfer')),
+          SnackBar(content: Text(tr.peerCancelledTransfer(offer.peerName))),
         );
       }
       return;

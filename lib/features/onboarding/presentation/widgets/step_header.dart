@@ -4,6 +4,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/common.dart';
 import '../../../../core/widgets/pill_button.dart';
+import '../../../../core/l10n/l10n.dart';
 
 /// Back button, progress bar and "1 of 2".
 class StepHeader extends StatelessWidget {
@@ -38,7 +39,7 @@ class StepHeader extends StatelessWidget {
               child: QProgressBar(value: step / of, height: 5, background: q.border),
             ),
             const SizedBox(width: 12),
-            Text('$step of $of', style: AppText.small.copyWith(color: q.muted)),
+            Text(tr.stepOf(step, of), style: AppText.small.copyWith(color: q.muted)),
           ] else
             const Spacer(),
         ],

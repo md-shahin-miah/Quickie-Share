@@ -1,0 +1,1039 @@
+{
+  "@@locale": "en",
+  "calculating": "Calculating…",
+  "almostDone": "Almost done",
+  "aboutSecondsLeft": "About {seconds} sec left",
+  "@aboutSecondsLeft": {
+    "placeholders": {
+      "seconds": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "aboutMinutesLeft": "About {minutes} min left",
+  "@aboutMinutesLeft": {
+    "placeholders": {
+      "minutes": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "aboutHoursMinutesLeft": "About {hours} h {minutes} min left",
+  "@aboutHoursMinutesLeft": {
+    "placeholders": {
+      "hours": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "minutes": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "durationSeconds": "{seconds, plural, =1{1 second} other{{seconds} seconds}}",
+  "@durationSeconds": {
+    "placeholders": {
+      "seconds": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "durationMinutesSeconds": "{minutes} min {seconds} s",
+  "@durationMinutesSeconds": {
+    "placeholders": {
+      "minutes": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "seconds": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "durationHoursMinutes": "{hours} h {minutes} min",
+  "@durationHoursMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "minutes": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "justNow": "Just now",
+  "minutesAgo": "{minutes} min ago",
+  "@minutesAgo": {
+    "placeholders": {
+      "minutes": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "yesterday": "Yesterday",
+  "today": "Today",
+  "nPhotos": "{count, plural, =1{1 photo} other{{count} photos}}",
+  "@nPhotos": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "nVideos": "{count, plural, =1{1 video} other{{count} videos}}",
+  "@nVideos": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "nSongs": "{count, plural, =1{1 song} other{{count} songs}}",
+  "@nSongs": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "nFiles": "{count, plural, =1{1 file} other{{count} files}}",
+  "@nFiles": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "nOtherFiles": "{count, plural, =1{1 other file} other{{count} other files}}",
+  "@nOtherFiles": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "nPeople": "{count, plural, =1{1 person} other{{count} people}}",
+  "@nPeople": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "listSeparator": ", ",
+  "language": "Language",
+  "connectionHelp": "Connection help",
+  "letsGetYouConnected": "Let's get you connected",
+  "wifi": "Wi-Fi",
+  "on": "On",
+  "turnOn": "Turn on",
+  "bluetooth": "Bluetooth",
+  "helpsPhonesFindEachOther": "Helps phones find each other",
+  "nearbyDevicesAccess": "Nearby devices access",
+  "notNeeded": "Not needed",
+  "allowed": "Allowed",
+  "allow": "Allow",
+  "location": "Location",
+  "quickTips": "Quick tips",
+  "tipFriendTapsReceive": "Your friend should open Quickie and tap Receive.",
+  "tipKeepClose": "Keep both phones within about 10 metres.",
+  "searchAgain": "Search again",
+  "fix": "Fix",
+  "checkingYourPhone": "Checking your phone…",
+  "checkedAllGood": "We checked your phone. Everything looks right.",
+  "checkedProblems": "{count, plural, =1{We checked your phone. One thing needs fixing.} other{We checked your phone. {count} things need fixing.}}",
+  "@checkedProblems": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "connectWithQrInstead": "Connect with a QR code instead",
+  "tipNotSameWifi": "Not on the same Wi-Fi? Keep Bluetooth on, or scan the code on their Receive screen.",
+  "kindDocuments": "Documents",
+  "kindEbooks": "eBooks",
+  "kindArchives": "Archives",
+  "kindApks": "APK files",
+  "kindApksHint": "Install files you downloaded",
+  "kindAll": "All files",
+  "kindAllHint": "Anything in your phone's storage",
+  "closeSearch": "Close search",
+  "search": "Search",
+  "searchByName": "Search by name",
+  "done": "Done",
+  "send": "Send",
+  "noPhotosOnPhone": "No photos on this phone",
+  "noVideosOnPhone": "No videos on this phone",
+  "deselectAll": "Deselect all",
+  "selectAll": "Select all",
+  "noMusicOnPhone": "No music on this phone",
+  "song": "Song",
+  "wholeFolder": "Whole folder",
+  "keepsStructure": "Keeps its structure, names and dates",
+  "pickedFiles": "Picked files",
+  "noAppsToSend": "No apps to send",
+  "allowAccess": "Allow access",
+  "noContactsOnPhone": "No contacts on this phone",
+  "noName": "No name",
+  "adding": "Adding…",
+  "aMessage": "A message",
+  "nothingToPaste": "Nothing to paste",
+  "messageHint": "Type or paste a message, a link or a Wi-Fi password",
+  "paste": "Paste",
+  "clear": "Clear",
+  "tabPhotos": "Photos",
+  "tabVideos": "Videos",
+  "tabApps": "Apps",
+  "tabMusic": "Music",
+  "tabContacts": "Contacts",
+  "tabFiles": "Files",
+  "tabText": "Text",
+  "sendToName": "Send to {name}",
+  "@sendToName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "selectFiles": "Select files",
+  "nothingMatches": "Nothing matches \"{query}\"",
+  "@nothingMatches": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "addedFiles": "{count, plural, =1{Added 1 file} other{Added {count} files}}",
+  "@addedFiles": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "addedFilesWithFolders": "{count, plural, =1{Added 1 file with its folder} other{Added {count} files with their folders}}",
+  "@addedFilesWithFolders": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "appsAreSentAsApk": "Apps are sent as install files (APK). Some apps from Play come in several parts; Quickie sends all of them in one folder.",
+  "allowAccessToContacts": "Allow access to contacts",
+  "contactsAccessExplain": "Quickie reads your contacts only to show them here. The ones you tick are sent as one contact file, straight to the other phone.",
+  "sentAsOneContactFile": "Sent as one contact file",
+  "nTickedSentAsOneContactFile": "{count} ticked, sent as one contact file",
+  "@nTickedSentAsOneContactFile": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "allowAccessToPhotos": "Allow access to photos",
+  "photosAccessExplain": "Quickie only reads the photos and videos you pick to send.",
+  "nothingSelected": "Nothing selected",
+  "nSelected": "{count} selected",
+  "@nSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "sizeAndAMessage": "{size} and a message",
+  "@sizeAndAMessage": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "sizeInTotal": "{size} in total",
+  "@sizeInTotal": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "messageEncryptedExplain": "Sent end-to-end encrypted, with any files you picked. The other phone can copy it or open a link with one tap.",
+  "directLinkNotAvailable": "Direct link is not available on this phone",
+  "pickAtLeastOneFile": "Pick at least one file",
+  "nobodyJoinedYet": "Nobody has joined yet",
+  "couldNotJoinGroup": "Could not join the group: {error}",
+  "@couldNotJoinGroup": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "groupShare": "Group Share",
+  "leaveGroup": "Leave group",
+  "back": "Back",
+  "joiningTheGroup": "Joining the group…",
+  "connectingSecurely": "Connecting securely.",
+  "youAreInGroup": "You are in {name}'s group",
+  "@youAreInGroup": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "keepQuickieOpenGroup": "Keep Quickie open. Files will arrive when {name} taps Send.",
+  "@keepQuickieOpenGroup": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "receiving": "Receiving…",
+  "couldNotJoin": "Could not join",
+  "somethingWentWrong": "Something went wrong.",
+  "groupWasClosed": "The group was closed",
+  "hostStoppedGroup": "{name} stopped the group before sending.",
+  "@hostStoppedGroup": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "theHost": "The host",
+  "upTo8People": "Up to 8 people",
+  "joining": "Joining…",
+  "invite": "Invite",
+  "failed": "Failed",
+  "declined": "Declined",
+  "cancelled": "Cancelled",
+  "sending": "Sending…",
+  "chooseFiles": "Choose files",
+  "waitingForPeopleToJoin": "Waiting for people to join",
+  "inviteToYourGroup": "Invite to your group",
+  "inviteToGroupExplain": "On their phone: open Quickie, tap Receive, then \"Joining a group? Scan its code\". On the same Wi-Fi they can type the code instead.",
+  "differentWifiStartDirectLink": "Different Wi-Fi? Start a direct link",
+  "friendsTapReceiveAndScan": "Friends tap Receive and scan, or enter the code",
+  "directLinkName": "Direct link: {name}",
+  "@directLinkName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "joinedCount": "Joined ({count})",
+  "@joinedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "everyoneGetsFilesAtOnce": "Everyone gets the files at the same time. Nobody waits in line.",
+  "sendingToEveryone": "Sending to everyone",
+  "sendToNPeople": "{count, plural, =1{Send to 1 person} other{Send to {count} people}}",
+  "@sendToNPeople": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "history": "History",
+  "clearAll": "Clear all",
+  "all": "All",
+  "sent": "Sent",
+  "received": "Received",
+  "nothingHereYet": "Nothing here yet",
+  "clearHistoryQ": "Clear history?",
+  "clearHistoryExplain": "This removes the list on this phone. Your files are not deleted.",
+  "keep": "Keep",
+  "sendAgain": "Send again",
+  "earlier": "Earlier",
+  "sentToName": "Sent to {name}",
+  "@sentToName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "receivedFromName": "Received from {name}",
+  "@receivedFromName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "historyEmptyExplain": "Transfers you send and receive are listed here, on this phone only.",
+  "filesNoLongerOnPhone": "These files are no longer on this phone.",
+  "nFailed": "{count} failed",
+  "@nFailed": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "home": "Home",
+  "settings": "Settings",
+  "receive": "Receive",
+  "friends": "Friends",
+  "tapToSendInOneStep": "Tap to send in one step",
+  "recentTransfers": "Recent transfers",
+  "seeAll": "See all",
+  "scanTheirCode": "Scan their code",
+  "showMyCode": "Show my code",
+  "phoneClone": "Phone Clone",
+  "shareToPc": "Share to PC",
+  "toIphone": "To iPhone",
+  "add": "Add",
+  "deviceReadyToShare": "{device} · Ready to share",
+  "@deviceReadyToShare": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "yourTransfersShowHere": "Your transfers will show up here.",
+  "addAFriend": "Add a friend",
+  "addFriendExplain": "Send or receive once, then keep \"Save as a friend\" on. Next time you can send in one tap, and they can find you without opening Receive.",
+  "friendsYouSaveAppearHere": "Friends you save appear here, one tap to send.",
+  "getStarted": "Get started",
+  "freeForeverNoSignup": "Free forever · No sign-up needed",
+  "shareFilesInAFlash": "Share files in a flash",
+  "welcomeTagline": "Send photos, videos and big files to phones nearby. No internet or mobile data needed.",
+  "superFast": "Super fast",
+  "noInternet": "No internet",
+  "noAds": "No ads",
+  "editYourProfile": "Edit your profile",
+  "setUpYourProfile": "Set up your profile",
+  "friendsSeeThis": "Friends see this when you share with them.",
+  "pickAColour": "Pick a colour",
+  "yourName": "Your name",
+  "save": "Save",
+  "continueLabel": "Continue",
+  "shownAs": "Shown as ",
+  "nearbyDevices": "Nearby devices",
+  "nearbyDevicesExplain": "Find and connect to phones around you",
+  "photosAndFiles": "Photos and files",
+  "photosAndFilesExplain": "So you can pick what to send",
+  "allowAndContinue": "Allow and continue",
+  "maybeLater": "Maybe later",
+  "allowAccessToShare": "Allow access to share",
+  "permissionsExplain": "Quickie needs two permissions to find phones nearby and send your files.",
+  "privacyPromise": "Quickie never tracks your location or collects your data. Files go only to the phone you pick.",
+  "stepOf": "{step} of {total}",
+  "@stepOf": {
+    "placeholders": {
+      "step": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "total": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "oldPhone": "Old phone",
+  "connected": "Connected",
+  "chooseNewPhone": "Choose new phone",
+  "newPhone": "New phone",
+  "tapToPick": "Tap to pick",
+  "chooseWhatToCopy": "Choose what to copy",
+  "tapToAllowAccess": "Tap to allow access",
+  "messages": "Messages",
+  "comingSoon": "Coming soon",
+  "tapToPickFiles": "Tap to pick files",
+  "choosePhone": "Choose phone",
+  "startClone": "Start Clone",
+  "sameWifiFastest": "Same Wi-Fi, fastest",
+  "directLink": "Direct link",
+  "nItems": "{count, plural, =1{1 item} other{{count} items}}",
+  "@nItems": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "nAppsFromPlay": "{count, plural, =1{1 app · from Play Store} other{{count} apps · from Play Store}}",
+  "@nAppsFromPlay": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "appsReinstalledFromPlay": "Apps are reinstalled fresh from the Play Store.",
+  "gettingFilesReady": "Getting files ready…",
+  "sizeToCopy": "{size} to copy",
+  "@sizeToCopy": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutMinutesNothingUploaded": "About {minutes} min · nothing uploaded",
+  "@aboutMinutesNothingUploaded": {
+    "placeholders": {
+      "minutes": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "connectYourNewPhone": "Connect your new phone",
+  "connectNewPhoneExplain": "On the new phone, install Quickie, open it and tap Receive.",
+  "scanNewPhonesCode": "Scan the new phone's code",
+  "reinstallYourApps": "Reinstall your apps",
+  "installed": "Installed",
+  "get": "Get",
+  "couldNotReadAppList": "Could not read the app list: {error}",
+  "@couldNotReadAppList": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "everyAppAlreadyHere": "Every app from your old phone is already here.",
+  "appsMissingExplain": "{count} of {total} apps are not on this phone yet. Each one opens in the Play Store, so you get the latest, safe version.",
+  "@appsMissingExplain": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "total": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "chooseNewPhoneFirst": "Choose the new phone first",
+  "nothingToCopy": "Nothing to copy",
+  "mobileDataSaved": "Mobile data saved",
+  "filesShared": "Files shared",
+  "saveLocation": "Save location",
+  "quickieFolder": "Quickie folder",
+  "ok": "OK",
+  "darkMode": "Dark mode",
+  "privacyAndSecurity": "Privacy and security",
+  "privacyPolicy": "Privacy policy",
+  "aboutQuickie": "About Quickie",
+  "edit": "Edit",
+  "saveLocationExplain": "Received files are saved in:\n\n{path}\n\nPhotos, videos, music and other files each get their own folder, and folders you receive keep their structure.",
+  "@saveLocationExplain": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "openInBrowser": "Open {url} in a browser",
+  "@openInBrowser": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "ourCommitments": "Our commitments",
+  "commitNoAds": "The transfer screen will never contain an advertisement.",
+  "commitNoAccount": "We will never require an account to transfer a file.",
+  "commitNoTracking": "We will never track your location. Android 12 and older ask for it only to open a direct link, and Quickie never reads it.",
+  "commitNoUpload": "We will never upload your files to a server you did not choose.",
+  "commitNoSelling": "We will never sell, broker or share your data, and there is none to sell.",
+  "commitChangelog": "If any of these change, the changelog says so before it ships.",
+  "privacyP2pTitle": "Files go phone to phone",
+  "privacyP2pBody": "There is no upload, no relay and no cache. Files never touch a server.",
+  "privacyE2eTitle": "End-to-end encrypted",
+  "privacyE2eBody": "Every transfer uses fresh X25519 keys and ChaCha20-Poly1305. Both screens show the same 4-digit code so you can check nobody is in between.",
+  "privacyCheckedTitle": "Checked on arrival",
+  "privacyCheckedBody": "Each file is verified with SHA-256. A file that does not match is fetched again, never handed over broken.",
+  "privacyNoAccountTitle": "No account, no tracking",
+  "privacyNoAccountBody": "No email, no phone number, no analytics on your files. Your device identity is a key made on this phone.",
+  "privacyHistoryTitle": "Your history stays here",
+  "privacyHistoryBody": "Transfer history and friends are stored on this phone only. Clear them any time.",
+  "versionLine": "Version 1.0 · No ads. No account. No internet needed.",
+  "transferEngineNote": "The transfer engine (protocol, encryption, resume) is a separate open-source module in this app's source repository.",
+  "noFriendsYet": "No friends yet. After a transfer, keep \"Save as a friend\" on and they will appear here.",
+  "friendsExplain": "Friends can see this phone without you opening Receive. Files from them still ask first, unless you choose Always accept.",
+  "phone": "Phone",
+  "alwaysAccept": "Always accept",
+  "remove": "Remove",
+  "transfer": "Transfer",
+  "sendingTitle": "Sending",
+  "receivingTitle": "Receiving",
+  "pause": "Pause",
+  "resume": "Resume",
+  "tryAgain": "Try again",
+  "retryNow": "Retry now",
+  "addMore": "Add more",
+  "close": "Close",
+  "cancel": "Cancel",
+  "cancelTransferQ": "Cancel transfer?",
+  "keepGoing": "Keep going",
+  "cancelTransfer": "Cancel transfer",
+  "you": "You",
+  "reconnecting": "Reconnecting",
+  "waiting": "Waiting",
+  "connecting": "Connecting",
+  "connectingEllipsis": "Connecting…",
+  "reconnectingEllipsis": "Reconnecting…",
+  "stopped": "Stopped",
+  "connectionLostSafe": "Connection lost. Your files are safe.",
+  "notSent": "Not sent",
+  "transferWasCancelled": "The transfer was cancelled.",
+  "checking": "Checking",
+  "filesCount": "Files ({count})",
+  "@filesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "nDone": "{count} done",
+  "@nDone": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "nReceived": "{count} received",
+  "@nReceived": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "notVisibleSendFromHome": "{name} is not visible right now. Send again from Home.",
+  "@notVisibleSendFromHome": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "cancelSendExplain": "Files {name} already received stay on their phone.",
+  "@cancelSendExplain": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "cancelReceiveExplain": "Files already received stay in your Quickie folder.",
+  "pausedBy": "Paused by {name}",
+  "@pausedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "paused": "Paused",
+  "waitingForAccept": "Waiting for {name} to accept",
+  "@waitingForAccept": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "askThemToTapAccept": "Ask them to tap Accept.",
+  "checkTheirCode": "Check their phone shows the code {code}.",
+  "@checkTheirCode": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "reconnectingExplain": "Quickie is reconnecting and will carry on from {size}. No need to start again.",
+  "@reconnectingExplain": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "filesArrivedOf": "{count} of {total} files arrived",
+  "@filesArrivedOf": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "total": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "transferStopped": "Transfer stopped",
+  "peerDeclined": "{name} declined.",
+  "@peerDeclined": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sizeOf": "{transferred} of {size}",
+  "@sizeOf": {
+    "placeholders": {
+      "transferred": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "pausedPercent": "Paused {percent}%",
+  "@pausedPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "size": "Size",
+  "speed": "Speed",
+  "savedInDownloadQuickie": "Saved in Download/Quickie. Tap a file to open it.",
+  "nextTimeConnectInstantly": "Next time you connect instantly.",
+  "sendMoreFiles": "Send more files",
+  "backToHome": "Back to home",
+  "importContacts": "Import contacts",
+  "reinstallApps": "Reinstall apps",
+  "messageSent": "Message sent!",
+  "messageReceived": "Message received!",
+  "transferComplete": "Transfer complete!",
+  "toName": "To {name}",
+  "@toName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fromName": "From {name}",
+  "@fromName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "filesSentToIn": "{count, plural, =1{1 file sent to {name} in {time}} other{{count} files sent to {name} in {time}}}",
+  "@filesSentToIn": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "filesReceivedFromIn": "{count, plural, =1{1 file received from {name} in {time}} other{{count} files received from {name} in {time}}}",
+  "@filesReceivedFromIn": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "savedAsFriend": "{name} is saved as a friend",
+  "@savedAsFriend": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "saveAsFriend": "Save {name} as a friend",
+  "@saveAsFriend": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sendTo": "Send to",
+  "groupShareLower": "Group share",
+  "scanQr": "Scan QR",
+  "messageWord": "message",
+  "searchingNearbyPhones": "Searching for nearby phones…",
+  "tapAPhoneToSend": "Tap a phone to send",
+  "nearbyPhonesCount": "Nearby phones ({count})",
+  "@nearbyPhonesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "askFriendOpenReceive": "Ask your friend to open Quickie and tap Receive. Phones on the same Wi-Fi appear in a second or two; others appear over Bluetooth.",
+  "cantFindFriend": "Can't find your friend? ",
+  "getHelp": "Get help",
+  "friendBadge": "FRIEND",
+  "orLetThemScan": "Or let them scan your code",
+  "worksWithoutSameWifi": "Works even without the same Wi-Fi",
+  "joiningGroupScan": "Joining a group? Scan its code",
+  "receiveFromIphoneOrPc": "Receive from iPhone or PC",
+  "waitingForSender": "Waiting for sender…",
+  "askFriendTapSendAndPick": "Ask your friend to tap Send and pick {name}",
+  "@askFriendTapSendAndPick": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notVisibleTapReceiveAgain": "Not visible. Go back and tap Receive again.",
+  "visibleFor": "Visible to nearby phones for {time}",
+  "@visibleFor": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "couldNotStartReceiving": "Could not start receiving: {error}",
+  "@couldNotStartReceiving": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "scanAQuickieCode": "Scan a Quickie code",
+  "orTypeTheirCode": "Or type their code",
+  "connect": "Connect",
+  "thatIsGroupCode": "That is a group code. Scan the new phone's Receive code.",
+  "cameraOffTypeCode": "Camera access is off. You can still type the code below.",
+  "typeCodeExplain": "The 6 letters and numbers under their QR code. Works when you are on the same Wi-Fi.",
+  "decline": "Decline",
+  "accept": "Accept",
+  "wantsToSendYou": "{name} wants to send you",
+  "@wantsToSendYou": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "checkPhoneShowsSameCode": "Check {name}'s phone shows the same code",
+  "@checkPhoneShowsSameCode": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "alwaysAcceptFrom": "Always accept files from {name}",
+  "@alwaysAcceptFrom": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notEnoughSpace": "Not enough space: {size} free.",
+  "@notEnoughSpace": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "savesToQuickieFolder": "Saves to the Quickie folder",
+  "savesToQuickieFolderFree": "Saves to the Quickie folder · {size} free",
+  "@savesToQuickieFolderFree": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "peerCancelledTransfer": "{name} cancelled the transfer",
+  "@peerCancelledTransfer": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "messageTitle": "Message",
+  "messageCopied": "Message copied",
+  "copy": "Copy",
+  "noAppForLink": "No app here can open this link",
+  "openLink": "Open link",
+  "computerWord": "computer",
+  "needsNearbyForDirectLink": "Quickie needs the Nearby devices permission to start a direct link.",
+  "sendToIphone": "Send to iPhone",
+  "sendFilesToAnyIphone": "Send files to any iPhone",
+  "sendFilesToAnyComputer": "Send files to any computer",
+  "noAppToInstallIphone": "No app to install. Works in Safari on any iPhone or iPad.",
+  "noAppToInstallPc": "No app to install. Works in any browser on Windows, Mac or iPhone.",
+  "couldNotStart": "Could not start: {error}",
+  "@couldNotStart": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "browserConnected": "Connected · the browser can now send and save files",
+  "waitingForDeviceToConnect": "Waiting for the {device} to connect…",
+  "@waitingForDeviceToConnect": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "sharingFiles": "{count, plural, =1{Sharing 1 file} other{Sharing {count} files}}",
+  "@sharingFiles": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "nSaved": "{count} saved",
+  "@nSaved": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "receivedFromBrowser": "Received from the browser",
+  "changeFilesToShare": "Change files to share",
+  "chooseFilesToShare": "Choose files to share",
+  "connectDeviceToWifi": "Connect the {device} to your Wi-Fi",
+  "@connectDeviceToWifi": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "noSharedWifiJoin": "No shared Wi-Fi? Join ",
+  "passwordInline": ", password ",
+  "scanWithCameraToJoin": "Scan with the {device} camera to join",
+  "@scanWithCameraToJoin": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "noSharedWifiStartDirectLink": "No shared Wi-Fi? Start a direct link",
+  "connectToWifiFirst": "Connect to Wi-Fi first",
+  "addressCopied": "Address copied",
+  "ifThatDoesNotOpen": "If that does not open, try {addresses}",
+  "@ifThatDoesNotOpen": {
+    "placeholders": {
+      "addresses": {
+        "type": "String"
+      }
+    }
+  },
+  "orScanWithCameraToOpen": "Or scan with the {device} camera to open it",
+  "@orScanWithCameraToOpen": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "dragAndDropFiles": "Drag and drop files to share",
+  "openThisAddress": "Open this address in the browser",
+  "computerName": "Computer",
+  "transferringFiles": "Transferring files",
+  "couldNotJoinDirectLink": "Could not join {name}'s direct link. Try joining {ssid} in Wi-Fi settings.",
+  "@couldNotJoinDirectLink": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "ssid": {
+        "type": "String"
+      }
+    }
+  },
+  "noPhoneWithCode": "No phone with that code nearby. Both phones need the same Wi-Fi to use a code; otherwise scan the QR code.",
+  "pickFileOrMessage": "Pick at least one file or write a message",
+  "notAQuickieCode": "This is not a Quickie code",
+  "codesHaveSix": "Codes have 6 letters and numbers",
+  "filesAndAMessage": "{files} and a message",
+  "@filesAndAMessage": {
+    "placeholders": {
+      "files": {
+        "type": "String"
+      }
+    }
+  },
+  "quickTools": "Quick tools"
+}

@@ -1,3 +1,5 @@
+import '../../../../core/l10n/l10n.dart';
+
 /// An installed app that can be sent as its APK files.
 class AppEntry {
   const AppEntry({
@@ -30,7 +32,7 @@ class ContactEntry {
 
 /// A group of file types the Files tab opens the system picker for.
 enum FileKind {
-  documents('Documents', 'PDF, Word, Excel, PowerPoint', [
+  documents([
     'application/pdf',
     'application/msword',
     'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
@@ -44,7 +46,7 @@ enum FileKind {
     'application/rtf',
     'text/csv',
   ]),
-  ebooks('eBooks', 'EPUB, TXT, MOBI, PDF', [
+  ebooks([
     'application/epub+zip',
     'text/plain',
     'application/x-mobipocket-ebook',
@@ -52,7 +54,7 @@ enum FileKind {
     'application/x-fictionbook+xml',
     'application/pdf',
   ]),
-  archives('Archives', 'ZIP, RAR, 7Z', [
+  archives([
     'application/zip',
     'application/x-zip-compressed',
     'application/vnd.rar',
@@ -61,14 +63,28 @@ enum FileKind {
     'application/x-tar',
     'application/gzip',
   ]),
-  apks('APK files', 'Install files you downloaded', [
+  apks([
     'application/vnd.android.package-archive',
   ]),
-  any('All files', 'Anything in your phone\'s storage', []);
+  any([]);
 
-  const FileKind(this.label, this.hint, this.mimes);
-  final String label;
-  final String hint;
+  const FileKind(this.mimes);
+
+  String get label => switch (this) {
+    documents => tr.kindDocuments,
+    ebooks => tr.kindEbooks,
+    archives => tr.kindArchives,
+    apks => tr.kindApks,
+    any => tr.kindAll,
+  };
+
+  String get hint => switch (this) {
+    documents => 'PDF, Word, Excel, PowerPoint',
+    ebooks => 'EPUB, TXT, MOBI, PDF',
+    archives => 'ZIP, RAR, 7Z',
+    apks => tr.kindApksHint,
+    any => tr.kindAllHint,
+  };
 
   /// Empty means any type.
   final List<String> mimes;

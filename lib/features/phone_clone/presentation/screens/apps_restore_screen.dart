@@ -9,6 +9,7 @@ import '../../../../core/widgets/common.dart';
 import '../../../../core/widgets/pill_button.dart';
 import '../../domain/entities/clone.dart';
 import '../../domain/usecases/clone_usecases.dart';
+import '../../../../core/l10n/l10n.dart';
 
 final _appsProvider = FutureProvider.autoDispose.family<List<(AppEntry, bool)>, String>((ref, path) async {
   final uc = sl<AppsRestore>();
@@ -30,11 +31,11 @@ class AppsRestoreScreen extends ConsumerWidget {
       body: SafeArea(
         child: Column(
           children: [
-            QTopBar(title: 'Reinstall your apps', onBack: () => context.pop()),
+            QTopBar(title: tr.reinstallYourApps, onBack: () => context.pop()),
             Expanded(
               child: apps.when(
                 loading: () => const Center(child: CircularProgressIndicator()),
-                error: (e, _) => Center(child: Text('Could not read the app list: $e')),
+                error: (e, _) => Center(child: Text(tr.couldNotReadAppList('$e'))),
                 data: (list) {
                   final missing = list.where((e) => !e.$2).length;
                   return ListView(
@@ -42,8 +43,8 @@ class AppsRestoreScreen extends ConsumerWidget {
                     children: [
                       Text(
                         missing == 0
-                            ? 'Every app from your old phone is already here.'
-                            : '$missing of ${list.length} apps are not on this phone yet. Each one opens in the Play Store, so you get the latest, safe version.',
+                            ? tr.everyAppAlreadyHere
+                            : tr.appsMissingExplain(missing, list.length),
                         style: AppText.body.copyWith(color: q.muted),
                       ),
                       const SizedBox(height: 14),
@@ -79,15 +80,15 @@ class AppsRestoreScreen extends ConsumerWidget {
                                       ),
                                     ),
                                     if (list[i].$2)
-                                      const StatusPill(
-                                        text: 'Installed',
+                                      StatusPill(
+                                        text: tr.installed,
                                         icon: Icons.check_rounded,
                                         color: Color(0xFF15803D),
                                         background: AppColors.greenTint,
                                       )
                                     else
                                       PillButton(
-                                        label: 'Get',
+                                        label: tr.get,
                                         expand: false,
                                         height: 34,
                                         onPressed: () async {

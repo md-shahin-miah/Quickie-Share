@@ -5,6 +5,7 @@ import '../entities/nearby_device.dart';
 import '../entities/pairing.dart';
 import '../entities/transfer_view.dart';
 import '../repositories/transfer_repository.dart';
+import '../../../../core/l10n/l10n.dart';
 
 class StartTransferServices implements UseCase<void, NoParams> {
   const StartTransferServices(this._repo);
@@ -48,7 +49,7 @@ class SendFiles implements UseCase<Result<String>, SendFilesParams> {
   Future<Result<String>> call(SendFilesParams p) async {
     final text = p.text?.trim().isEmpty ?? true ? null : p.text;
     if (p.files.isEmpty && text == null) {
-      return const Err(Failure('Pick at least one file or write a message'));
+      return Err(Failure(tr.pickFileOrMessage));
     }
     try {
       return Ok(await _repo.send(p.target, p.files, text: text));
@@ -133,7 +134,7 @@ class ResolveScan {
   ScanOutcome fromQr(String raw) {
     final qr = _transfers.parseQr(raw);
     if (qr == null) {
-      return const ScanNotRecognised('This is not a Quickie code');
+      return ScanNotRecognised(tr.notAQuickieCode);
     }
     return switch (qr.kind) {
       QrTargetKind.receiver => ScannedReceiver(QrTarget(qr)),
@@ -144,15 +145,15 @@ class ResolveScan {
   Future<ScanOutcome> fromCode(String typed) async {
     final code = typed.toUpperCase().replaceAll(RegExp(r'[^A-Z0-9]'), '');
     if (code.length != 6) {
-      return const ScanNotRecognised('Codes have 6 letters and numbers');
+      return ScanNotRecognised(tr.codesHaveSix);
     }
     final device = await _discovery.findByCode(
       code,
       timeout: const Duration(seconds: 5),
     );
     if (device == null) {
-      return const ScanNotRecognised(
-        'No phone with that code nearby. Both phones need the same Wi-Fi to use a code; otherwise scan the QR code.',
+      return ScanNotRecognised(
+        tr.noPhoneWithCode,
       );
     }
     if (device.mode == DeviceMode.group) {

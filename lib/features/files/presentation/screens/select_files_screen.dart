@@ -18,19 +18,29 @@ import '../../domain/entities/media_item.dart';
 import '../../domain/entities/send_sources.dart';
 import '../providers/media_providers.dart';
 import '../widgets/file_thumb.dart';
+import '../../../../core/l10n/l10n.dart';
 
 /// The Send screen's tabs, in the scrollable row at the top.
 enum _Tab {
-  photos('Photos', Icons.image_rounded, AppColors.green),
-  videos('Videos', Icons.play_arrow_rounded, Color(0xFFEF4565)),
-  apps('Apps', Icons.apps_rounded, Color(0xFF0EA5E9)),
-  music('Music', Icons.music_note_rounded, AppColors.purple),
-  contacts('Contacts', Icons.contacts_rounded, Color(0xFF14B8A6)),
-  files('Files', Icons.folder_rounded, Color(0xFFF59E0B)),
-  text('Text', Icons.notes_rounded, Color(0xFF6366F1));
+  photos(Icons.image_rounded, AppColors.green),
+  videos(Icons.play_arrow_rounded, Color(0xFFEF4565)),
+  apps(Icons.apps_rounded, Color(0xFF0EA5E9)),
+  music(Icons.music_note_rounded, AppColors.purple),
+  contacts(Icons.contacts_rounded, Color(0xFF14B8A6)),
+  files(Icons.folder_rounded, Color(0xFFF59E0B)),
+  text(Icons.notes_rounded, Color(0xFF6366F1));
 
-  const _Tab(this.label, this.icon, this.color);
-  final String label;
+  const _Tab(this.icon, this.color);
+
+  String get label => switch (this) {
+    photos => tr.tabPhotos,
+    videos => tr.tabVideos,
+    apps => tr.tabApps,
+    music => tr.tabMusic,
+    contacts => tr.tabContacts,
+    files => tr.tabFiles,
+    text => tr.tabText,
+  };
   final IconData icon;
   final Color color;
 
@@ -110,11 +120,11 @@ class _SelectFilesScreenState extends ConsumerState<SelectFilesScreen> {
         child: Column(
           children: [
             QTopBar(
-              title: flow.target != null ? 'Send to ${flow.target!.displayName}' : 'Select files',
+              title: flow.target != null ? tr.sendToName(flow.target!.displayName) : tr.selectFiles,
               onBack: () => context.pop(),
               trailing: CircleIconButton(
                 icon: _searching ? Icons.close_rounded : Icons.search_rounded,
-                tooltip: _searching ? 'Close search' : 'Search',
+                tooltip: _searching ? tr.closeSearch : tr.search,
                 onTap: () {
                   setState(() => _searching = !_searching);
                   if (!_searching) ref.read(mediaSearchProvider.notifier).set('');
@@ -128,7 +138,7 @@ class _SelectFilesScreenState extends ConsumerState<SelectFilesScreen> {
                   autofocus: true,
                   onChanged: ref.read(mediaSearchProvider.notifier).set,
                   decoration: InputDecoration(
-                    hintText: 'Search by name',
+                    hintText: tr.searchByName,
                     prefixIcon: Icon(Icons.search_rounded, color: context.q.muted),
                     isDense: true,
                   ),
@@ -174,8 +184,8 @@ class _SelectFilesScreenState extends ConsumerState<SelectFilesScreen> {
               canSend: canSend,
               sending: _sending,
               label: switch (flow.purpose) {
-                SendPurpose.group || SendPurpose.web => 'Done',
-                _ => 'Send',
+                SendPurpose.group || SendPurpose.web => tr.done,
+                _ => tr.send,
               },
               onSend: _send,
             ),
@@ -249,16 +259,7 @@ class _MediaGrid extends ConsumerWidget {
   const _MediaGrid({super.key, required this.category});
   final MediaCategory category;
 
-  static String _dayLabel(DateTime d) {
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    final day = DateTime(d.year, d.month, d.day);
-    final diff = today.difference(day).inDays;
-    if (diff == 0) return 'Today';
-    if (diff == 1) return 'Yesterday';
-    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    return '${d.day} ${months[d.month - 1]}${d.year != now.year ? ' ${d.year}' : ''}';
-  }
+  static String _dayLabel(DateTime d) => Fmt.day(d);
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -273,10 +274,10 @@ class _MediaGrid extends ConsumerWidget {
             ? const CircularProgressIndicator()
             : Text(
                 query.isNotEmpty
-                    ? 'Nothing matches "$query"'
+                    ? tr.nothingMatches(query)
                     : category == MediaCategory.photos
-                    ? 'No photos on this phone'
-                    : 'No videos on this phone',
+                    ? tr.noPhotosOnPhone
+                    : tr.noVideosOnPhone,
                 style: AppText.body.copyWith(color: q.muted),
               ),
       );
@@ -309,7 +310,7 @@ class _MediaGrid extends ConsumerWidget {
                           const Icon(Icons.check_circle_outline_rounded, size: 16, color: AppColors.primary),
                           const SizedBox(width: 4),
                           Text(
-                            entry.value.every((m) => selection.isSelected(m.key)) ? 'Deselect all' : 'Select all',
+                            entry.value.every((m) => selection.isSelected(m.key)) ? tr.deselectAll : tr.selectAll,
                             style: AppText.small.copyWith(color: AppColors.primary, fontWeight: FontWeight.w700),
                           ),
                         ],
@@ -445,7 +446,7 @@ class _MusicList extends ConsumerWidget {
         child: list.loading
             ? const CircularProgressIndicator()
             : Text(
-                query.isEmpty ? 'No music on this phone' : 'Nothing matches "$query"',
+                query.isEmpty ? tr.noMusicOnPhone : tr.nothingMatches(query),
                 style: AppText.body.copyWith(color: q.muted),
               ),
       );
@@ -460,7 +461,7 @@ class _MusicList extends ConsumerWidget {
             child: TextButton.icon(
               onPressed: () => ref.read(selectionProvider.notifier).selectAll(items),
               icon: const Icon(Icons.check_circle_outline_rounded, size: 16),
-              label: const Text('Select all'),
+              label: Text(tr.selectAll),
             ),
           );
         }
@@ -470,7 +471,7 @@ class _MusicList extends ConsumerWidget {
           contentPadding: EdgeInsets.zero,
           onTap: () => ref.read(selectionProvider.notifier).toggle(m),
           leading: FileThumb(category: FileCategory.music, seed: i, size: 44),
-          title: Text(m.title.isEmpty ? 'Song' : m.title, style: AppText.title, maxLines: 1, overflow: TextOverflow.ellipsis),
+          title: Text(m.title.isEmpty ? tr.song : m.title, style: AppText.title, maxLines: 1, overflow: TextOverflow.ellipsis),
           subtitle: Text(Fmt.countdown(Duration(seconds: m.durationSec)), style: AppText.small.copyWith(color: q.muted)),
           trailing: Icon(
             selected ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
@@ -549,24 +550,24 @@ class _FilesTab extends ConsumerWidget {
                 hint: k.hint,
                 onTap: () async {
                   final n = await ref.read(selectionProvider.notifier).pickKind(k);
-                  if (n > 0 && context.mounted) showSnack(context, 'Added ${Fmt.plural(n, 'file')}');
+                  if (n > 0 && context.mounted) showSnack(context, tr.addedFiles(n));
                 },
               ),
             card(
               icon: Icons.drive_folder_upload_rounded,
               color: AppColors.primary,
-              title: 'Whole folder',
-              hint: 'Keeps its structure, names and dates',
+              title: tr.wholeFolder,
+              hint: tr.keepsStructure,
               onTap: () async {
                 final n = await ref.read(selectionProvider.notifier).pickFolder();
-                if (n > 0 && context.mounted) showSnack(context, 'Added ${Fmt.plural(n, 'file')} with their folders');
+                if (n > 0 && context.mounted) showSnack(context, tr.addedFilesWithFolders(n));
               },
             ),
           ],
         ),
         if (docs.isNotEmpty) ...[
           const SizedBox(height: 16),
-          Text('Picked files', style: AppText.title.copyWith(color: q.muted)),
+          Text(tr.pickedFiles, style: AppText.title.copyWith(color: q.muted)),
           const SizedBox(height: 4),
         ],
         for (final f in docs)
@@ -602,7 +603,7 @@ class _AppsTab extends ConsumerWidget {
         child: apps.isLoading
             ? const CircularProgressIndicator()
             : Text(
-                query.isEmpty ? 'No apps to send' : 'Nothing matches "$query"',
+                query.isEmpty ? tr.noAppsToSend : tr.nothingMatches(query),
                 style: AppText.body.copyWith(color: q.muted),
               ),
       );
@@ -613,7 +614,7 @@ class _AppsTab extends ConsumerWidget {
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
           sliver: SliverToBoxAdapter(
             child: Text(
-              'Apps are sent as install files (APK). Some apps from Play come in several parts; Quickie sends all of them in one folder.',
+              tr.appsAreSentAsApk,
               style: AppText.small.copyWith(color: q.muted),
             ),
           ),
@@ -727,16 +728,16 @@ class _ContactsTab extends ConsumerWidget {
           children: [
             const IconTile(icon: Icons.contacts_rounded, color: Color(0xFF14B8A6), size: 64),
             const SizedBox(height: 16),
-            const Text('Allow access to contacts', style: AppText.h3),
+            Text(tr.allowAccessToContacts, style: AppText.h3),
             const SizedBox(height: 8),
             Text(
-              'Quickie reads your contacts only to show them here. The ones you tick are sent as one contact file, straight to the other phone.',
+              tr.contactsAccessExplain,
               textAlign: TextAlign.center,
               style: AppText.body.copyWith(color: q.muted),
             ),
             const SizedBox(height: 20),
             PillButton(
-              label: 'Allow access',
+              label: tr.allowAccess,
               expand: false,
               onPressed: () => ref.read(contactsProvider.notifier).requestAccess(),
             ),
@@ -750,7 +751,7 @@ class _ContactsTab extends ConsumerWidget {
         child: state.loading
             ? const CircularProgressIndicator()
             : Text(
-                query.isEmpty ? 'No contacts on this phone' : 'Nothing matches "$query"',
+                query.isEmpty ? tr.noContactsOnPhone : tr.nothingMatches(query),
                 style: AppText.body.copyWith(color: q.muted),
               ),
       );
@@ -766,7 +767,7 @@ class _ContactsTab extends ConsumerWidget {
             children: [
               Expanded(
                 child: Text(
-                  picked.isEmpty ? 'Sent as one contact file' : '${picked.length} ticked, sent as one contact file',
+                  picked.isEmpty ? tr.sentAsOneContactFile : tr.nTickedSentAsOneContactFile(picked.length),
                   style: AppText.small.copyWith(color: q.muted),
                 ),
               ),
@@ -775,7 +776,7 @@ class _ContactsTab extends ConsumerWidget {
                   allPicked ? picked.difference(items.map((e) => e.key).toSet()) : {...picked, ...items.map((e) => e.key)},
                 ),
                 icon: const Icon(Icons.check_circle_outline_rounded, size: 16),
-                label: Text(allPicked ? 'Deselect all' : 'Select all'),
+                label: Text(allPicked ? tr.deselectAll : tr.selectAll),
               ),
             ],
           );
@@ -792,7 +793,7 @@ class _ContactsTab extends ConsumerWidget {
             child: Text(initial, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
           ),
           title: Text(
-            contact.name.isEmpty ? (contact.phone ?? 'No name') : contact.name,
+            contact.name.isEmpty ? (contact.phone ?? tr.noName) : contact.name,
             style: AppText.title,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
@@ -823,15 +824,15 @@ class _NoAccess extends StatelessWidget {
         children: [
           const IconTile(icon: Icons.photo_library_outlined, color: AppColors.green, size: 64),
           const SizedBox(height: 16),
-          const Text('Allow access to photos', style: AppText.h3),
+          Text(tr.allowAccessToPhotos, style: AppText.h3),
           const SizedBox(height: 8),
           Text(
-            'Quickie only reads the photos and videos you pick to send.',
+            tr.photosAccessExplain,
             textAlign: TextAlign.center,
             style: AppText.body.copyWith(color: context.q.muted),
           ),
           const SizedBox(height: 20),
-          PillButton(label: 'Allow access', expand: false, onPressed: onAllow),
+          PillButton(label: tr.allowAccess, expand: false, onPressed: onAllow),
         ],
       ),
     );
@@ -902,17 +903,17 @@ class _BottomBar extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      selection.count == 0 ? 'Nothing selected' : '${selection.count} selected',
+                      selection.count == 0 ? tr.nothingSelected : tr.nSelected(selection.count),
                       style: AppText.title,
                     ),
                     Text(
                       selection.resolving.isNotEmpty
-                          ? 'Adding…'
+                          ? tr.adding
                           : files.isEmpty && selection.hasText
-                          ? 'A message'
+                          ? tr.aMessage
                           : selection.hasText
-                          ? '${Fmt.bytes(selection.totalBytes)} and a message'
-                          : '${Fmt.bytes(selection.totalBytes)} in total',
+                          ? tr.sizeAndAMessage(Fmt.bytes(selection.totalBytes))
+                          : tr.sizeInTotal(Fmt.bytes(selection.totalBytes)),
                       style: AppText.small.copyWith(color: q.muted),
                     ),
                   ],
@@ -970,7 +971,7 @@ class _TextTabState extends ConsumerState<_TextTab> {
     final pasted = data?.text;
     if (!mounted) return;
     if (pasted == null || pasted.isEmpty) {
-      showSnack(context, 'Nothing to paste');
+      showSnack(context, tr.nothingToPaste);
       return;
     }
     final c = _controller;
@@ -995,8 +996,8 @@ class _TextTabState extends ConsumerState<_TextTab> {
           keyboardType: TextInputType.multiline,
           textCapitalization: TextCapitalization.sentences,
           style: const TextStyle(fontFeatures: messageFontFeatures),
-          decoration: const InputDecoration(
-            hintText: 'Type or paste a message, a link or a Wi-Fi password',
+          decoration: InputDecoration(
+            hintText: tr.messageHint,
           ),
         ),
         const SizedBox(height: 10),
@@ -1005,7 +1006,7 @@ class _TextTabState extends ConsumerState<_TextTab> {
             OutlinedButton.icon(
               onPressed: _paste,
               icon: const Icon(Icons.content_paste_rounded, size: 18),
-              label: const Text('Paste'),
+              label: Text(tr.paste),
             ),
             const SizedBox(width: 8),
             if (!empty)
@@ -1015,7 +1016,7 @@ class _TextTabState extends ConsumerState<_TextTab> {
                   _set('');
                 },
                 icon: const Icon(Icons.close_rounded, size: 18),
-                label: const Text('Clear'),
+                label: Text(tr.clear),
               ),
             const Spacer(),
             Text(
@@ -1032,8 +1033,7 @@ class _TextTabState extends ConsumerState<_TextTab> {
             const SizedBox(width: 8),
             Expanded(
               child: Text(
-                'Sent end-to-end encrypted, with any files you picked. '
-                'The other phone can copy it or open a link with one tap.',
+                tr.messageEncryptedExplain,
                 style: AppText.small.copyWith(color: q.muted),
               ),
             ),

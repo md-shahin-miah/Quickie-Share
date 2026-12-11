@@ -10,6 +10,7 @@ import '../../../../core/widgets/pill_button.dart';
 import '../../domain/entities/connection_status.dart';
 import '../../domain/usecases/connectivity_usecases.dart';
 import '../providers/connectivity_provider.dart';
+import '../../../../core/l10n/l10n.dart';
 
 /// 3.4 Connection help: checks Wi-Fi, network and permission, and fixes
 /// what is off. Location is shown as not needed, because it is not.
@@ -54,21 +55,21 @@ class _ConnectionHelpScreenState extends ConsumerState<ConnectionHelpScreen>
       body: SafeArea(
         child: Column(
           children: [
-            QTopBar(title: 'Connection help', onBack: () => context.pop()),
+            QTopBar(title: tr.connectionHelp, onBack: () => context.pop()),
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
                 children: [
                   const Center(child: IconTile(icon: Icons.wifi_rounded, color: AppColors.primary, size: 56)),
                   const SizedBox(height: 14),
-                  const Text("Let's get you connected", textAlign: TextAlign.center, style: AppText.h3),
+                  Text(tr.letsGetYouConnected, textAlign: TextAlign.center, style: AppText.h3),
                   const SizedBox(height: 4),
                   Text(
                     s == null
-                        ? 'Checking your phone…'
+                        ? tr.checkingYourPhone
                         : problems == 0
-                        ? 'We checked your phone. Everything looks right.'
-                        : 'We checked your phone. ${problems == 1 ? 'One thing needs' : '$problems things need'} fixing.',
+                        ? tr.checkedAllGood
+                        : tr.checkedProblems(problems),
                     textAlign: TextAlign.center,
                     style: AppText.small.copyWith(color: q.muted),
                   ),
@@ -80,31 +81,31 @@ class _ConnectionHelpScreenState extends ConsumerState<ConnectionHelpScreen>
                         children: [
                           _CheckRow(
                             icon: Icons.wifi_rounded,
-                            title: 'Wi-Fi',
+                            title: tr.wifi,
                             ok: s.wifiEnabled,
-                            okLabel: 'On',
-                            fixLabel: 'Turn on',
+                            okLabel: tr.on,
+                            fixLabel: tr.turnOn,
                             onFix: notifier.openWifiSettings,
                           ),
                           const Divider(),
                           if (s.bluetoothSupported) ...[
                             _CheckRow(
                               icon: Icons.bluetooth_rounded,
-                              title: 'Bluetooth',
-                              subtitle: 'Helps phones find each other',
+                              title: tr.bluetooth,
+                              subtitle: tr.helpsPhonesFindEachOther,
                               ok: s.bluetoothEnabled,
-                              okLabel: 'On',
-                              fixLabel: 'Turn on',
+                              okLabel: tr.on,
+                              fixLabel: tr.turnOn,
                               onFix: notifier.openBluetoothSettings,
                             ),
                             const Divider(),
                           ],
                           _CheckRow(
                             icon: Icons.smartphone_rounded,
-                            title: 'Nearby devices access',
+                            title: tr.nearbyDevicesAccess,
                             ok: s.nearby.ok,
-                            okLabel: s.nearby == PermissionStatusX.notNeeded ? 'Not needed' : 'Allowed',
-                            fixLabel: 'Allow',
+                            okLabel: s.nearby == PermissionStatusX.notNeeded ? tr.notNeeded : tr.allowed,
+                            fixLabel: tr.allow,
                             onFix: () async {
                               if (s.nearby == PermissionStatusX.permanentlyDenied) {
                                 await notifier.openAppSettings();
@@ -114,12 +115,12 @@ class _ConnectionHelpScreenState extends ConsumerState<ConnectionHelpScreen>
                             },
                           ),
                           const Divider(),
-                          const _CheckRow(
+                          _CheckRow(
                             icon: Icons.location_on_outlined,
-                            title: 'Location',
+                            title: tr.location,
                             ok: true,
                             neutral: true,
-                            okLabel: 'Not needed',
+                            okLabel: tr.notNeeded,
                           ),
                         ],
                       ),
@@ -129,11 +130,11 @@ class _ConnectionHelpScreenState extends ConsumerState<ConnectionHelpScreen>
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text('Quick tips', style: AppText.title),
+                        Text(tr.quickTips, style: AppText.title),
                         const SizedBox(height: 10),
-                        _tip(context, 1, 'Your friend should open Quickie and tap Receive.'),
-                        _tip(context, 2, 'Keep both phones within about 10 metres.'),
-                        _tip(context, 3, 'Not on the same Wi-Fi? Keep Bluetooth on, or scan the code on their Receive screen.'),
+                        _tip(context, 1, tr.tipFriendTapsReceive),
+                        _tip(context, 2, tr.tipKeepClose),
+                        _tip(context, 3, tr.tipNotSameWifi),
                       ],
                     ),
                   ),
@@ -143,7 +144,7 @@ class _ConnectionHelpScreenState extends ConsumerState<ConnectionHelpScreen>
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 4),
               child: PillButton(
-                label: 'Search again',
+                label: tr.searchAgain,
                 onPressed: () {
                   notifier.refresh();
                   context.pop();
@@ -152,8 +153,8 @@ class _ConnectionHelpScreenState extends ConsumerState<ConnectionHelpScreen>
             ),
             TextButton(
               onPressed: () => context.push(Routes.scan),
-              child: const Text(
-                'Connect with a QR code instead',
+              child: Text(
+                tr.connectWithQrInstead,
                 style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.primary),
               ),
             ),
@@ -235,7 +236,7 @@ class _CheckRow extends StatelessWidget {
               background: neutral ? q.surfaceAlt : AppColors.greenTint,
             )
           else
-            PillButton(label: fixLabel ?? 'Fix', expand: false, height: 32, onPressed: onFix),
+            PillButton(label: fixLabel ?? tr.fix, expand: false, height: 32, onPressed: onFix),
         ],
       ),
     );

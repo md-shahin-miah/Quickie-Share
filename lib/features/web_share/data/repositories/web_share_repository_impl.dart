@@ -13,6 +13,7 @@ import '../../../transfer/data/datasources/save_location_data_source.dart';
 import '../../../transfer/data/repositories/transfer_repository_impl.dart';
 import '../../domain/entities/web_share_state.dart';
 import '../../domain/repositories/web_share_repository.dart';
+import '../../../../core/l10n/l10n.dart';
 
 class WebShareRepositoryImpl implements WebShareRepository {
   WebShareRepositoryImpl({
@@ -98,7 +99,7 @@ class WebShareRepositoryImpl implements WebShareRepository {
   Future<WebShareState> startDirectLink() async {
     _hotspot ??= await _bridge.startHotspot();
     if (_hotspot == null) {
-      throw const SocketException('Direct link is not available on this phone');
+      throw SocketException(tr.directLinkNotAvailable);
     }
     await Future<void>.delayed(const Duration(seconds: 1));
     await _refreshUrls();
@@ -135,7 +136,7 @@ class WebShareRepositoryImpl implements WebShareRepository {
           id: 'web-up-${now.millisecondsSinceEpoch}',
           direction: RecordDirection.received,
           peerId: null,
-          peerName: 'Computer',
+          peerName: tr.computerName,
           peerColor: 3,
           summary: summarizeCategories(done.map((u) => categoryForName(u.name))),
           fileCount: done.length,
@@ -154,7 +155,7 @@ class WebShareRepositoryImpl implements WebShareRepository {
           id: 'web-down-${now.millisecondsSinceEpoch}',
           direction: RecordDirection.sent,
           peerId: null,
-          peerName: 'Computer',
+          peerName: tr.computerName,
           peerColor: 3,
           summary: summarizeCategories(_offered.map((f) => f.category)),
           fileCount: _offered.length,

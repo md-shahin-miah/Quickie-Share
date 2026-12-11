@@ -20,6 +20,7 @@ import '../../../transfer/presentation/providers/transfer_providers.dart';
 import '../../domain/entities/transfer_record.dart';
 import '../providers/history_provider.dart';
 import '../widgets/history_row.dart';
+import '../../../../core/l10n/l10n.dart';
 
 /// 4.4 History: All, Sent and Received, totals and the status of each
 /// transfer. Stored on this phone only.
@@ -42,16 +43,16 @@ class HistoryScreen extends ConsumerWidget {
           children: [
             Row(
               children: [
-                const Expanded(child: Text('History', style: AppText.h2)),
+                Expanded(child: Text(tr.history, style: AppText.h2)),
                 Material(
                   color: q.surface,
                   shape: const StadiumBorder(),
                   child: InkWell(
                     customBorder: const StadiumBorder(),
                     onTap: records.isEmpty ? null : () => _confirmClear(context, ref),
-                    child: const Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                      child: Text('Clear all', style: AppText.small),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                      child: Text(tr.clearAll, style: AppText.small),
                     ),
                   ),
                 ),
@@ -77,9 +78,9 @@ class HistoryScreen extends ConsumerWidget {
                           alignment: Alignment.center,
                           child: Text(
                             switch (f) {
-                              HistoryFilter.all => 'All',
-                              HistoryFilter.sent => 'Sent',
-                              HistoryFilter.received => 'Received',
+                              HistoryFilter.all => tr.all,
+                              HistoryFilter.sent => tr.sent,
+                              HistoryFilter.received => tr.received,
                             },
                             style: AppText.title.copyWith(
                               fontSize: 13.5,
@@ -101,7 +102,7 @@ class HistoryScreen extends ConsumerWidget {
                     color: AppColors.primary,
                     tint: AppColors.blueTint,
                     value: Fmt.bytes(totals.sentBytes),
-                    label: 'Sent',
+                    label: tr.sent,
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -111,7 +112,7 @@ class HistoryScreen extends ConsumerWidget {
                     color: AppColors.orange,
                     tint: AppColors.orangeTint,
                     value: Fmt.bytes(totals.receivedBytes),
-                    label: 'Received',
+                    label: tr.received,
                   ),
                 ),
               ],
@@ -123,17 +124,17 @@ class HistoryScreen extends ConsumerWidget {
                   children: [
                     const IconTile(icon: Icons.schedule_rounded, color: AppColors.primary, size: 56),
                     const SizedBox(height: 12),
-                    const Text('Nothing here yet', style: AppText.h3),
+                    Text(tr.nothingHereYet, style: AppText.h3),
                     const SizedBox(height: 4),
                     Text(
-                      'Transfers you send and receive are listed here, on this phone only.',
+                      tr.historyEmptyExplain,
                       textAlign: TextAlign.center,
                       style: AppText.body.copyWith(color: q.muted),
                     ),
                   ],
                 ),
               ),
-            for (final (label, list) in [('Today', today), ('Earlier', earlier)])
+            for (final (label, list) in [(tr.today, today), (tr.earlier, earlier)])
               if (list.isNotEmpty) ...[
                 Padding(
                   padding: const EdgeInsets.fromLTRB(4, 18, 4, 8),
@@ -165,11 +166,11 @@ class HistoryScreen extends ConsumerWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        title: const Text('Clear history?'),
-        content: const Text('This removes the list on this phone. Your files are not deleted.'),
+        title: Text(tr.clearHistoryQ),
+        content: Text(tr.clearHistoryExplain),
         actions: [
-          TextButton(onPressed: () => Navigator.of(c).pop(false), child: const Text('Keep')),
-          TextButton(onPressed: () => Navigator.of(c).pop(true), child: const Text('Clear all')),
+          TextButton(onPressed: () => Navigator.of(c).pop(false), child: Text(tr.keep)),
+          TextButton(onPressed: () => Navigator.of(c).pop(true), child: Text(tr.clearAll)),
         ],
       ),
     );
@@ -189,7 +190,7 @@ class HistoryScreen extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                '${r.direction == RecordDirection.sent ? 'Sent to' : 'Received from'} ${r.peerName}',
+                r.direction == RecordDirection.sent ? tr.sentToName(r.peerName) : tr.receivedFromName(r.peerName),
                 style: AppText.h3,
               ),
               const SizedBox(height: 4),
@@ -221,7 +222,7 @@ class HistoryScreen extends ConsumerWidget {
                       ),
                     if (existing.isEmpty)
                       Text(
-                        'These files are no longer on this phone.',
+                        tr.filesNoLongerOnPhone,
                         style: AppText.body.copyWith(color: c.q.muted),
                       ),
                   ],
@@ -230,7 +231,7 @@ class HistoryScreen extends ConsumerWidget {
               if (r.direction == RecordDirection.sent && existing.isNotEmpty) ...[
                 const SizedBox(height: 12),
                 PillButton(
-                  label: 'Send again',
+                  label: tr.sendAgain,
                   icon: Icons.replay_rounded,
                   onPressed: () {
                     Navigator.of(c).pop();

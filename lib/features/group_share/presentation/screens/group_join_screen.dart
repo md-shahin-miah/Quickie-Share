@@ -10,6 +10,7 @@ import '../../../../core/widgets/pill_button.dart';
 import '../../../../core/widgets/radar.dart';
 import '../../../transfer/domain/usecases/transfer_usecases.dart';
 import '../providers/group_providers.dart';
+import '../../../../core/l10n/l10n.dart';
 
 /// Shown on a phone that joined someone's group, until the files arrive.
 class GroupJoinScreen extends ConsumerStatefulWidget {
@@ -39,14 +40,11 @@ class _GroupJoinScreenState extends ConsumerState<GroupJoinScreen> {
       }
     });
     final (String title, String body) = switch (s.phase) {
-      JoinPhase.joining => ('Joining the group…', 'Connecting securely.'),
-      JoinPhase.waiting => (
-        'You are in ${s.hostName}\'s group',
-        'Keep Quickie open. Files will arrive when ${s.hostName} taps Send.',
-      ),
-      JoinPhase.receiving => ('Receiving…', ''),
-      JoinPhase.failed => ('Could not join', s.error ?? 'Something went wrong.'),
-      JoinPhase.closed => ('The group was closed', '${s.hostName ?? 'The host'} stopped the group before sending.'),
+      JoinPhase.joining => (tr.joiningTheGroup, tr.connectingSecurely),
+      JoinPhase.waiting => (tr.youAreInGroup(s.hostName ?? ''), tr.keepQuickieOpenGroup(s.hostName ?? '')),
+      JoinPhase.receiving => (tr.receiving, ''),
+      JoinPhase.failed => (tr.couldNotJoin, s.error ?? tr.somethingWentWrong),
+      JoinPhase.closed => (tr.groupWasClosed, tr.hostStoppedGroup(s.hostName ?? tr.theHost)),
     };
     final waiting = s.phase == JoinPhase.joining || s.phase == JoinPhase.waiting;
     return Scaffold(
@@ -55,7 +53,7 @@ class _GroupJoinScreenState extends ConsumerState<GroupJoinScreen> {
         child: SafeArea(
           child: Column(
             children: [
-              QTopBar(title: 'Group Share', onDark: true, onBack: () => context.pop()),
+              QTopBar(title: tr.groupShare, onDark: true, onBack: () => context.pop()),
               const Spacer(),
               Radar(
                 size: 220,
@@ -90,7 +88,7 @@ class _GroupJoinScreenState extends ConsumerState<GroupJoinScreen> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
                 child: PillButton(
-                  label: waiting ? 'Leave group' : 'Back',
+                  label: waiting ? tr.leaveGroup : tr.back,
                   style: PillStyle.white,
                   onPressed: () async {
                     if (waiting) await ref.read(groupJoinProvider.notifier).leave();

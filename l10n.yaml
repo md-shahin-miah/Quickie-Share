@@ -1,0 +1,9 @@
+# App strings: lib/l10n/app_en.arb is the source; the others are translations.
+# `flutter gen-l10n` (or any build) writes lib/l10n/app_localizations*.dart.
+arb-dir: lib/l10n
+template-arb-file: app_en.arb
+output-dir: lib/l10n
+output-localization-file: app_localizations.dart
+output-class: AppLocalizations
+nullable-getter: false
+untranslated-messages-file: build/untranslated.json

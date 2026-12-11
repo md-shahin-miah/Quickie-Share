@@ -9,6 +9,7 @@ import '../../../../core/widgets/pill_button.dart';
 import '../../../../core/widgets/q_avatar.dart';
 import '../../../profile/presentation/providers/profile_provider.dart';
 import '../widgets/step_header.dart';
+import '../../../../core/l10n/l10n.dart';
 
 /// Profile: a name and a colour friends will see, edited from Settings. Not part
 /// of onboarding: until a name is set, other phones see the phone's model.
@@ -71,10 +72,10 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
                 children: [
-                  Text(widget.editing ? 'Edit your profile' : 'Set up your profile', style: AppText.h2),
+                  Text(widget.editing ? tr.editYourProfile : tr.setUpYourProfile, style: AppText.h2),
                   const SizedBox(height: 6),
                   Text(
-                    'Friends see this when you share with them.',
+                    tr.friendsSeeThis,
                     style: AppText.body.copyWith(color: q.muted),
                   ),
                   const SizedBox(height: 28),
@@ -96,7 +97,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                     ),
                   ),
                   const SizedBox(height: 28),
-                  const Text('Pick a colour', style: AppText.title),
+                  Text(tr.pickAColour, style: AppText.title),
                   const SizedBox(height: 12),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -127,7 +128,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                     ],
                   ),
                   const SizedBox(height: 26),
-                  const Text('Your name', style: AppText.title),
+                  Text(tr.yourName, style: AppText.title),
                   const SizedBox(height: 10),
                   TextField(
                     controller: _name,
@@ -138,7 +139,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                     style: AppText.title,
                     decoration: InputDecoration(
                       counterText: '',
-                      hintText: 'Your name',
+                      hintText: tr.yourName,
                       prefixIcon: Icon(Icons.person_outline_rounded, color: q.muted),
                     ),
                   ),
@@ -146,7 +147,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                   Text.rich(
                     TextSpan(
                       children: [
-                        const TextSpan(text: 'Shown as '),
+                        TextSpan(text: tr.shownAs),
                         TextSpan(
                           text: name.isEmpty ? '…' : name,
                           style: TextStyle(fontWeight: FontWeight.w800, color: q.ink),
@@ -162,7 +163,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
             Padding(
               padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
               child: PillButton(
-                label: widget.editing ? 'Save' : 'Continue',
+                label: widget.editing ? tr.save : tr.continueLabel,
                 onPressed: name.isEmpty ? null : _continue,
               ),
             ),

@@ -3,17 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_theme.dart';
 import '../../../profile/presentation/providers/profile_provider.dart';
-
-/// Languages the app ships. Only English is translated so far; the others
-/// are listed so the picker's shape is final, and marked as coming soon.
-const kLanguages = <(String, String, bool)>[
-  ('en', 'English', true),
-  ('bn', 'বাংলা', false),
-  ('hi', 'हिन्दी', false),
-  ('id', 'Bahasa Indonesia', false),
-  ('ur', 'اردو', false),
-  ('pt', 'Português', false),
-];
+import '../../../../core/l10n/l10n.dart';
 
 String languageName(String code) =>
     kLanguages.firstWhere((l) => l.$1 == code, orElse: () => kLanguages.first).$2;
@@ -26,15 +16,13 @@ Future<void> showLanguagePicker(BuildContext context, WidgetRef ref) async {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Padding(
-            padding: EdgeInsets.only(bottom: 8),
-            child: Text('Language', style: AppText.h3),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Text(tr.language, style: AppText.h3),
           ),
           for (final l in kLanguages)
             ListTile(
-              enabled: l.$3,
               title: Text(l.$2, style: AppText.title),
-              subtitle: l.$3 ? null : const Text('Coming soon'),
               trailing: l.$1 == current ? const Icon(Icons.check_rounded) : null,
               onTap: () => Navigator.of(c).pop(l.$1),
             ),

@@ -4,6 +4,7 @@ import '../../../transfer/domain/entities/nearby_device.dart';
 import '../../../transfer/domain/entities/pairing.dart';
 import '../entities/group_state.dart';
 import '../repositories/group_repository.dart';
+import '../../../../core/l10n/l10n.dart';
 
 class HostGroup {
   const HostGroup(this._repo);
@@ -18,9 +19,9 @@ class SendToGroup {
   const SendToGroup(this._repo);
   final GroupRepository _repo;
   Future<Result<List<String>>> call(List<PickedFile> files) async {
-    if (files.isEmpty) return const Err(Failure('Pick at least one file'));
+    if (files.isEmpty) return Err(Failure(tr.pickAtLeastOneFile));
     final ids = await _repo.sendToAll(files);
-    if (ids.isEmpty) return const Err(Failure('Nobody has joined yet'));
+    if (ids.isEmpty) return Err(Failure(tr.nobodyJoinedYet));
     return Ok(ids);
   }
 }
@@ -37,7 +38,7 @@ class JoinGroup {
     try {
       return Ok(await _repo.join(qr: qr, code: code, device: device));
     } catch (e) {
-      return Err(Failure('Could not join the group: $e'));
+      return Err(Failure(tr.couldNotJoinGroup('$e')));
     }
   }
 

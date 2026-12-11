@@ -19,6 +19,7 @@ import '../../domain/entities/pairing.dart';
 import '../../domain/entities/transfer_view.dart';
 import '../providers/transfer_providers.dart';
 import '../widgets/message_card.dart';
+import '../../../../core/l10n/l10n.dart';
 
 /// 2.5 Transfer complete: stats, every file checked, save as a friend.
 class TransferCompleteScreen extends ConsumerStatefulWidget {
@@ -86,38 +87,22 @@ class _TransferCompleteScreenState
               const SizedBox(height: 18),
               Text(
                 textOnly
-                    ? (t.isSend ? 'Message sent!' : 'Message received!')
-                    : 'Transfer complete!',
+                    ? (t.isSend ? tr.messageSent : tr.messageReceived)
+                    : tr.transferComplete,
                 style: AppText.h2,
               ),
               const SizedBox(height: 6),
               Text.rich(
                 TextSpan(
-                  children: textOnly
-                      ? [
-                          TextSpan(text: t.isSend ? 'To ' : 'From '),
-                          TextSpan(
-                            text: t.peerName,
-                            style: TextStyle(
-                              fontWeight: FontWeight.w800,
-                              color: q.ink,
-                            ),
-                          ),
-                        ]
-                      : [
-                          TextSpan(
-                            text:
-                                '${Fmt.plural(files.length, 'file')} ${t.isSend ? 'sent to' : 'received from'} ',
-                          ),
-                          TextSpan(
-                            text: t.peerName,
-                            style: TextStyle(
-                              fontWeight: FontWeight.w800,
-                              color: q.ink,
-                            ),
-                          ),
-                          TextSpan(text: ' in ${Fmt.duration(t.elapsed)}'),
-                        ],
+                  children: spansWithName(
+                    textOnly
+                        ? (t.isSend ? tr.toName(t.peerName) : tr.fromName(t.peerName))
+                        : t.isSend
+                        ? tr.filesSentToIn(files.length, t.peerName, Fmt.duration(t.elapsed))
+                        : tr.filesReceivedFromIn(files.length, t.peerName, Fmt.duration(t.elapsed)),
+                    t.peerName,
+                    TextStyle(fontWeight: FontWeight.w800, color: q.ink),
+                  ),
                 ),
                 textAlign: TextAlign.center,
                 style: AppText.body.copyWith(color: q.muted),
@@ -133,14 +118,14 @@ class _TransferCompleteScreenState
                   ),
                   child: Row(
                     children: [
-                      _stat(context, '${files.length}', 'Files'),
+                      _stat(context, '${files.length}', tr.tabFiles),
                       _divider(context),
-                      _stat(context, Fmt.bytes(t.totalBytes), 'Size'),
+                      _stat(context, Fmt.bytes(t.totalBytes), tr.size),
                       _divider(context),
                       _stat(
                         context,
                         Fmt.speed(t.averageSpeed).replaceAll('.0 ', ' '),
-                        'Speed',
+                        tr.speed,
                       ),
                     ],
                   ),
@@ -177,7 +162,7 @@ class _TransferCompleteScreenState
                 Padding(
                   padding: const EdgeInsets.only(top: 8),
                   child: Text(
-                    'Saved in Download/Quickie. Tap a file to open it.',
+                    tr.savedInDownloadQuickie,
                     style: AppText.small.copyWith(color: q.muted),
                   ),
                 ),
@@ -208,12 +193,12 @@ class _TransferCompleteScreenState
                           children: [
                             Text(
                               friend != null
-                                  ? '${t.peerName} is saved as a friend'
-                                  : 'Save ${t.peerName} as a friend',
+                                  ? tr.savedAsFriend(t.peerName)
+                                  : tr.saveAsFriend(t.peerName),
                               style: AppText.title.copyWith(fontSize: 14),
                             ),
                             Text(
-                              'Next time you connect instantly.',
+                              tr.nextTimeConnectInstantly,
                               style: AppText.small.copyWith(color: q.muted),
                             ),
                           ],
@@ -243,7 +228,7 @@ class _TransferCompleteScreenState
                 ),
               const Spacer(),
               PillButton(
-                label: t.isSend ? 'Send more files' : 'Done',
+                label: t.isSend ? tr.sendMoreFiles : tr.done,
                 onPressed: () {
                   if (!t.isSend) {
                     context.go(Routes.home);
@@ -268,7 +253,7 @@ class _TransferCompleteScreenState
               TextButton(
                 onPressed: () => context.go(Routes.home),
                 child: Text(
-                  'Back to home',
+                  tr.backToHome,
                   style: AppText.title.copyWith(color: q.muted),
                 ),
               ),
@@ -410,7 +395,7 @@ class _CloneActions extends StatelessWidget {
           if (contacts != null)
             Expanded(
               child: PillButton(
-                label: 'Import contacts',
+                label: tr.importContacts,
                 icon: Icons.person_add_alt_1_rounded,
                 style: PillStyle.soft,
                 height: 44,
@@ -421,7 +406,7 @@ class _CloneActions extends StatelessWidget {
           if (apps != null)
             Expanded(
               child: PillButton(
-                label: 'Reinstall apps',
+                label: tr.reinstallApps,
                 icon: Icons.apps_rounded,
                 style: PillStyle.soft,
                 height: 44,

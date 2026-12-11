@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:quickie_share/core/l10n/l10n.dart';
 import 'package:quickie_share/core/entities/picked_file.dart';
 import 'package:quickie_share/core/utils/formatters.dart';
 import 'package:quickie_share/features/history/domain/entities/transfer_record.dart';
@@ -63,8 +64,9 @@ void main() {
     });
     test('countdown and plural', () {
       expect(Fmt.countdown(const Duration(minutes: 9, seconds: 42)), '9:42');
-      expect(Fmt.plural(1, 'file'), '1 file');
-      expect(Fmt.plural(3, 'person', 'people'), '3 people');
+      expect(tr.nFiles(1), '1 file');
+      expect(tr.nPeople(3), '3 people');
+      expect(tr.nFiles(1204), '1,204 files');
     });
   });
 

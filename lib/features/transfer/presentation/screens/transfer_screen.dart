@@ -15,6 +15,7 @@ import '../../domain/entities/pairing.dart';
 import '../../domain/entities/transfer_view.dart';
 import '../../domain/usecases/transfer_usecases.dart';
 import '../providers/transfer_providers.dart';
+import '../../../../core/l10n/l10n.dart';
 
 /// 2.4 Sending and 3.3 Receiving / Reconnecting: both people, overall and
 /// per-file progress, speed, pause, and automatic resume after a drop.
@@ -47,7 +48,7 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
         body: SafeArea(
           child: Column(
             children: [
-              QTopBar(title: 'Transfer', onBack: () => context.pop()),
+              QTopBar(title: tr.transfer, onBack: () => context.pop()),
               const Expanded(child: Center(child: CircularProgressIndicator())),
             ],
           ),
@@ -65,7 +66,7 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
         child: Column(
           children: [
             QTopBar(
-              title: send ? 'Sending' : 'Receiving',
+              title: send ? tr.sendingTitle : tr.receivingTitle,
               center: true,
               backIcon: Icons.keyboard_arrow_down_rounded,
               onBack: () =>
@@ -76,7 +77,7 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
                           ? Icons.pause_rounded
                           : Icons.play_arrow_rounded,
                       color: AppColors.primary,
-                      tooltip: canPause ? 'Pause' : 'Resume',
+                      tooltip: canPause ? tr.pause : tr.resume,
                       onTap: () => _control(
                         canPause
                             ? TransferCommand.pause
@@ -99,9 +100,9 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
                   Padding(
                     padding: const EdgeInsets.fromLTRB(4, 6, 4, 10),
                     child: SectionHeader(
-                      title: 'Files (${t.files.length})',
+                      title: tr.filesCount(t.files.length),
                       trailing: Text(
-                        '${t.doneCount} ${send ? 'done' : 'received'}',
+                        send ? tr.nDone(t.doneCount) : tr.nReceived(t.doneCount),
                         style: AppText.small.copyWith(
                           color: AppColors.green,
                           fontWeight: FontWeight.w800,
@@ -139,7 +140,7 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
                       (finished && t.status != TStatus.completed && send)) ...[
                     Expanded(
                       child: PillButton(
-                        label: finished ? 'Try again' : 'Retry now',
+                        label: finished ? tr.tryAgain : tr.retryNow,
                         style: PillStyle.outline,
                         height: 50,
                         onPressed:
@@ -153,7 +154,7 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
                   ] else if (send && !finished) ...[
                     Expanded(
                       child: PillButton(
-                        label: 'Add more',
+                        label: tr.addMore,
                         style: PillStyle.outline,
                         height: 50,
                         onPressed: t.peerId == null ? null : () => _addMore(t),
@@ -164,13 +165,13 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
                   Expanded(
                     child: finished
                         ? PillButton(
-                            label: 'Close',
+                            label: tr.close,
                             style: PillStyle.grey,
                             height: 50,
                             onPressed: () => context.go(Routes.home),
                           )
                         : PillButton(
-                            label: 'Cancel',
+                            label: tr.cancel,
                             style: PillStyle.danger,
                             height: 50,
                             onPressed: () => _confirmCancel(t),
@@ -194,7 +195,7 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
     if (device == null) {
       showSnack(
         context,
-        '${t.peerName} is not visible right now. Send again from Home.',
+        tr.notVisibleSendFromHome(t.peerName),
       );
       return;
     }
@@ -210,20 +211,20 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        title: const Text('Cancel transfer?'),
+        title: Text(tr.cancelTransferQ),
         content: Text(
           t.isSend
-              ? 'Files ${t.peerName} already received stay on their phone.'
-              : 'Files already received stay in your Quickie folder.',
+              ? tr.cancelSendExplain(t.peerName)
+              : tr.cancelReceiveExplain,
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(c).pop(false),
-            child: const Text('Keep going'),
+            child: Text(tr.keepGoing),
           ),
           TextButton(
             onPressed: () => Navigator.of(c).pop(true),
-            child: const Text('Cancel transfer'),
+            child: Text(tr.cancelTransfer),
           ),
         ],
       ),
@@ -244,7 +245,7 @@ class _ProgressCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final me = _Person(name: meName, color: meColor, label: 'You');
+    final me = _Person(name: meName, color: meColor, label: tr.you);
     final peer = _Person(
       name: t.peerName,
       color: t.peerColor,
@@ -302,9 +303,9 @@ class _ProgressCard extends StatelessWidget {
                               const SizedBox(width: 6),
                               Text(
                                 switch (t.status) {
-                                  TStatus.reconnecting => 'Reconnecting',
-                                  TStatus.waitingForAccept => 'Waiting',
-                                  _ => 'Connecting',
+                                  TStatus.reconnecting => tr.reconnecting,
+                                  TStatus.waitingForAccept => tr.waiting,
+                                  _ => tr.connecting,
                                 },
                                 style: AppText.tiny.copyWith(
                                   color: AppColors.amberText,
@@ -357,7 +358,7 @@ class _ProgressCard extends StatelessWidget {
               ),
               const Spacer(),
               Text(
-                '${Fmt.bytes(t.transferredBytes)} of ${Fmt.bytes(t.totalBytes)}',
+                tr.sizeOf(Fmt.bytes(t.transferredBytes), Fmt.bytes(t.totalBytes)),
                 style: TextStyle(
                   color: Colors.white.withValues(alpha: 0.9),
                   fontWeight: FontWeight.w600,
@@ -387,15 +388,15 @@ class _ProgressCard extends StatelessWidget {
                 _pill(null, switch (t.status) {
                   TStatus.transferring => Fmt.remaining(t.remaining),
                   TStatus.paused =>
-                    t.pausedByPeer ? 'Paused by ${t.peerName}' : 'Paused',
+                    t.pausedByPeer ? tr.pausedBy(t.peerName) : tr.paused,
                   TStatus.waitingForAccept =>
-                    'Waiting for ${t.peerName} to accept',
-                  TStatus.connecting => 'Connecting…',
-                  TStatus.reconnecting => 'Reconnecting…',
-                  TStatus.completed => 'Done',
-                  TStatus.failed => 'Stopped',
-                  TStatus.cancelled => 'Cancelled',
-                  TStatus.declined => 'Declined',
+                    tr.waitingForAccept(t.peerName),
+                  TStatus.connecting => tr.connectingEllipsis,
+                  TStatus.reconnecting => tr.reconnectingEllipsis,
+                  TStatus.completed => tr.done,
+                  TStatus.failed => tr.stopped,
+                  TStatus.cancelled => tr.cancelled,
+                  TStatus.declined => tr.declined,
                 }),
               ],
             ),
@@ -500,18 +501,18 @@ class _Banner extends StatelessWidget {
         AppColors.deep,
         AppColors.blueTint,
         const Color(0xFFCFE0FF),
-        'Waiting for ${t.peerName} to accept',
+        tr.waitingForAccept(t.peerName),
         t.verificationCode == null
-            ? 'Ask them to tap Accept.'
-            : 'Check their phone shows the code ${t.verificationCode}.',
+            ? tr.askThemToTapAccept
+            : tr.checkTheirCode(t.verificationCode!),
       ),
       TStatus.reconnecting => (
         Icons.shield_outlined,
         AppColors.amberText,
         AppColors.amberTint,
         AppColors.amberBorder,
-        'Connection lost. Your files are safe.',
-        'Quickie is reconnecting and will carry on from ${Fmt.bytes(t.transferredBytes)}. No need to start again.',
+        tr.connectionLostSafe,
+        tr.reconnectingExplain(Fmt.bytes(t.transferredBytes)),
       ),
       TStatus.failed => (
         Icons.error_outline_rounded,
@@ -519,25 +520,25 @@ class _Banner extends StatelessWidget {
         AppColors.redTint,
         const Color(0xFFF9C9C9),
         t.doneCount > 0
-            ? '${t.doneCount} of ${t.files.length} files arrived'
-            : 'Transfer stopped',
-        t.error ?? 'Something went wrong.',
+            ? tr.filesArrivedOf(t.doneCount, t.files.length)
+            : tr.transferStopped,
+        t.error ?? tr.somethingWentWrong,
       ),
       TStatus.declined => (
         Icons.block_rounded,
         AppColors.red,
         AppColors.redTint,
         const Color(0xFFF9C9C9),
-        'Not sent',
-        t.error ?? '${t.peerName} declined.',
+        tr.notSent,
+        t.error ?? tr.peerDeclined(t.peerName),
       ),
       TStatus.cancelled => (
         Icons.close_rounded,
         context.q.muted,
         context.q.surfaceAlt,
         context.q.border,
-        'Cancelled',
-        t.error ?? 'The transfer was cancelled.',
+        tr.cancelled,
+        t.error ?? tr.transferWasCancelled,
       ),
       _ => null,
     };
@@ -654,12 +655,12 @@ class _FileRow extends StatelessWidget {
               color: AppColors.red,
             ),
             TFileState.verifying => Text(
-              'Checking',
+              tr.checking,
               style: AppText.tiny.copyWith(color: AppColors.primary),
             ),
             TFileState.transferring => Text(
               paused
-                  ? 'Paused ${(file.fraction * 100).floor()}%'
+                  ? tr.pausedPercent((file.fraction * 100).floor())
                   : '${(file.fraction * 100).floor()}%',
               style: AppText.tiny.copyWith(
                 color: paused ? AppColors.orange : AppColors.primary,
@@ -667,7 +668,7 @@ class _FileRow extends StatelessWidget {
               ),
             ),
             TFileState.waiting => Text(
-              partial ? 'Paused ${(file.fraction * 100).floor()}%' : 'Waiting',
+              partial ? tr.pausedPercent((file.fraction * 100).floor()) : tr.waiting,
               style: AppText.tiny.copyWith(
                 color: partial ? AppColors.orange : q.muted,
                 fontSize: 12,

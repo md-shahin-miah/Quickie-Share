@@ -1,6 +1,9 @@
+import 'dart:ui' show PlatformDispatcher;
+
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../domain/entities/user_profile.dart';
+import '../../../../core/l10n/l10n.dart' show kLanguages;
 
 class ProfileLocalDataSource {
   ProfileLocalDataSource(this._prefs);
@@ -18,7 +21,7 @@ class ProfileLocalDataSource {
     deviceModel: deviceModel,
     onboarded: _prefs.getBool(_onboarded) ?? false,
     darkMode: _prefs.getBool(_dark) ?? false,
-    language: _prefs.getString(_lang) ?? 'en',
+    language: _prefs.getString(_lang) ?? _phoneLanguage(),
   );
 
   Future<void> write(UserProfile p) async {
@@ -28,4 +31,11 @@ class ProfileLocalDataSource {
     await _prefs.setBool(_dark, p.darkMode);
     await _prefs.setString(_lang, p.language);
   }
+}
+
+/// The phone's language when Quickie speaks it, else English: the first run
+/// starts in the user's language before they pick one.
+String _phoneLanguage() {
+  final code = PlatformDispatcher.instance.locale.languageCode;
+  return kLanguages.any((l) => l.$1 == code) ? code : 'en';
 }

@@ -17,6 +17,7 @@ import '../../../../core/widgets/radar.dart';
 import '../../../profile/presentation/providers/profile_provider.dart';
 import '../../domain/entities/pairing.dart';
 import '../providers/transfer_providers.dart';
+import '../../../../core/l10n/l10n.dart';
 
 /// 3.1 Receive: waiting radar, visibility timer, QR code and short code.
 class ReceiveScreen extends ConsumerStatefulWidget {
@@ -61,7 +62,7 @@ class _ReceiveScreenState extends ConsumerState<ReceiveScreen> {
           child: Column(
             children: [
               QTopBar(
-                title: 'Receive',
+                title: tr.receive,
                 onDark: true,
                 onBack: () => context.pop(),
                 trailing: CircleIconButton(
@@ -95,17 +96,18 @@ class _ReceiveScreenState extends ConsumerState<ReceiveScreen> {
                       ),
                     ),
                     const SizedBox(height: 14),
-                    const Text(
-                      'Waiting for sender…',
-                      style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 18),
+                    Text(
+                      tr.waitingForSender,
+                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 18),
                     ),
                     const SizedBox(height: 4),
                     Text.rich(
                       TextSpan(
-                        text: 'Ask your friend to tap Send and pick ',
-                        children: [
-                          TextSpan(text: profile.displayName, style: const TextStyle(fontWeight: FontWeight.w800)),
-                        ],
+                        children: spansWithName(
+                          tr.askFriendTapSendAndPick(profile.displayName),
+                          profile.displayName,
+                          const TextStyle(fontWeight: FontWeight.w800),
+                        ),
                       ),
                       style: TextStyle(color: Colors.white.withValues(alpha: 0.85), fontSize: 13),
                     ),
@@ -123,8 +125,8 @@ class _ReceiveScreenState extends ConsumerState<ReceiveScreen> {
                           const SizedBox(width: 6),
                           Text(
                             left.isNegative
-                                ? 'Not visible. Go back and tap Receive again.'
-                                : 'Visible to nearby phones for ${Fmt.countdown(left)}',
+                                ? tr.notVisibleTapReceiveAgain
+                                : tr.visibleFor(Fmt.countdown(left)),
                             style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 12),
                           ),
                         ],
@@ -147,7 +149,7 @@ class _ReceiveScreenState extends ConsumerState<ReceiveScreen> {
                       loading: () => const SizedBox(height: 300, child: Center(child: CircularProgressIndicator())),
                       error: (e, _) => SizedBox(
                         height: 200,
-                        child: Center(child: Text('Could not start receiving: $e', textAlign: TextAlign.center)),
+                        child: Center(child: Text(tr.couldNotStartReceiving('$e'), textAlign: TextAlign.center)),
                       ),
                       data: (d) => _CodePanel(info: d),
                     ),
@@ -172,7 +174,7 @@ class _CodePanel extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const Text('Or let them scan your code', style: AppText.title),
+        Text(tr.orLetThemScan, style: AppText.title),
         const SizedBox(height: 12),
         Container(
           padding: const EdgeInsets.all(12),
@@ -192,15 +194,15 @@ class _CodePanel extends StatelessWidget {
         // Off a shared network the QR carries this phone's direct link, and
         // a phone that scans it can also ask over Bluetooth to open one.
         Text(
-          'Works even without the same Wi-Fi',
+          tr.worksWithoutSameWifi,
           style: AppText.small.copyWith(color: q.muted),
         ),
         TextButton(
           onPressed: () => context.push(Routes.scan),
-          child: const Text('Joining a group? Scan its code'),
+          child: Text(tr.joiningGroupScan),
         ),
         PillButton(
-          label: 'Receive from iPhone or PC',
+          label: tr.receiveFromIphoneOrPc,
           icon: Icons.phone_iphone_rounded,
           style: PillStyle.grey,
           height: 48,

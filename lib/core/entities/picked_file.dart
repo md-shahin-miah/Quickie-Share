@@ -1,3 +1,5 @@
+import '../l10n/l10n.dart';
+
 /// Shared kernel: a file the user picked to send, readable at [path].
 enum FileCategory { photo, video, music, document, other }
 
@@ -50,16 +52,12 @@ String summarizeCategories(Iterable<FileCategory> cats) {
     counts[c] = (counts[c] ?? 0) + 1;
   }
   String label(FileCategory c, int n) => switch (c) {
-    FileCategory.photo => n == 1 ? '1 photo' : '$n photos',
-    FileCategory.video => n == 1 ? '1 video' : '$n videos',
-    FileCategory.music => n == 1 ? '1 song' : '$n songs',
-    FileCategory.document => n == 1 ? '1 file' : '$n files',
-    FileCategory.other => n == 1 ? '1 file' : '$n files',
+    FileCategory.photo => tr.nPhotos(n),
+    FileCategory.video => tr.nVideos(n),
+    FileCategory.music => tr.nSongs(n),
+    FileCategory.document || FileCategory.other => tr.nFiles(n),
   };
-  if (counts.isEmpty) return '0 files';
-  if (counts.length > 2) {
-    final n = counts.values.fold(0, (a, b) => a + b);
-    return '$n files';
-  }
-  return counts.entries.map((e) => label(e.key, e.value)).join(', ');
+  if (counts.isEmpty) return tr.nFiles(0);
+  if (counts.length > 2) return tr.nFiles(counts.values.fold(0, (a, b) => a + b));
+  return counts.entries.map((e) => label(e.key, e.value)).join(tr.listSeparator);
 }

@@ -15,21 +15,12 @@ import '../../../transfer/domain/entities/pairing.dart';
 import '../../../transfer/presentation/providers/transfer_providers.dart';
 import '../../domain/entities/clone.dart';
 import '../providers/phone_clone_provider.dart';
+import '../../../../core/l10n/l10n.dart';
 
 /// 4.1 Phone Clone: old phone to new, pick categories, size and time, apps
 /// from Play. Apps are reinstalled from the Play Store, never copied.
 class PhoneCloneScreen extends ConsumerWidget {
   const PhoneCloneScreen({super.key});
-
-  String _count(int n) {
-    final s = n.toString();
-    final b = StringBuffer();
-    for (var i = 0; i < s.length; i++) {
-      if (i > 0 && (s.length - i) % 3 == 0) b.write(',');
-      b.write(s[i]);
-    }
-    return b.toString();
-  }
 
   Future<void> _chooseTarget(BuildContext context, WidgetRef ref) async {
     final target = await showModalBottomSheet<SendTarget>(
@@ -63,14 +54,14 @@ class PhoneCloneScreen extends ConsumerWidget {
       }, (f) => showSnack(context, f.message));
     }
 
-    String media(MediaTotals t, String unit) =>
-        s.loading ? '…' : '${_count(t.count)} $unit · ${Fmt.bytes(t.bytes)}';
+    String media(MediaTotals t, String Function(int) unit) =>
+        s.loading ? '…' : '${unit(t.count)} · ${Fmt.bytes(t.bytes)}';
 
     return Scaffold(
       body: SafeArea(
         child: Column(
           children: [
-            QTopBar(title: 'Phone Clone', onBack: () => context.pop()),
+            QTopBar(title: tr.phoneClone, onBack: () => context.pop()),
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
@@ -85,21 +76,21 @@ class PhoneCloneScreen extends ConsumerWidget {
                       ),
                       child: Row(
                         children: [
-                          _Phone(label: 'Old phone', name: profile.deviceModel, filled: false),
+                          _Phone(label: tr.oldPhone, name: profile.deviceModel, filled: false),
                           Expanded(
                             child: Column(
                               children: [
                                 const _DashedArrow(),
                                 const SizedBox(height: 8),
                                 s.target != null
-                                    ? const StatusPill(
-                                        text: 'Connected',
+                                    ? StatusPill(
+                                        text: tr.connected,
                                         color: Color(0xFF15803D),
                                         background: AppColors.greenTint,
                                         dot: true,
                                       )
-                                    : const StatusPill(
-                                        text: 'Choose new phone',
+                                    : StatusPill(
+                                        text: tr.chooseNewPhone,
                                         color: AppColors.primary,
                                         background: Colors.white,
                                       ),
@@ -107,8 +98,8 @@ class PhoneCloneScreen extends ConsumerWidget {
                             ),
                           ),
                           _Phone(
-                            label: 'New phone',
-                            name: s.target?.displayName ?? 'Tap to pick',
+                            label: tr.newPhone,
+                            name: s.target?.displayName ?? tr.tapToPick,
                             filled: true,
                           ),
                         ],
@@ -117,8 +108,8 @@ class PhoneCloneScreen extends ConsumerWidget {
                   ),
                   const SizedBox(height: 18),
                   SectionHeader(
-                    title: 'Choose what to copy',
-                    action: 'Clear all',
+                    title: tr.chooseWhatToCopy,
+                    action: tr.clearAll,
                     onAction: cats.isEmpty ? null : n.clearAll,
                   ),
                   const SizedBox(height: 8),
@@ -129,8 +120,8 @@ class PhoneCloneScreen extends ConsumerWidget {
                         _Row(
                           icon: Icons.image_rounded,
                           color: AppColors.green,
-                          title: 'Photos',
-                          subtitle: media(inv.photos, 'items'),
+                          title: tr.tabPhotos,
+                          subtitle: media(inv.photos, tr.nItems),
                           checked: cats.contains(CloneCategory.photos),
                           onTap: () => n.toggle(CloneCategory.photos),
                         ),
@@ -138,8 +129,8 @@ class PhoneCloneScreen extends ConsumerWidget {
                         _Row(
                           icon: Icons.videocam_rounded,
                           color: const Color(0xFFEF4565),
-                          title: 'Videos',
-                          subtitle: media(inv.videos, 'items'),
+                          title: tr.tabVideos,
+                          subtitle: media(inv.videos, tr.nItems),
                           checked: cats.contains(CloneCategory.videos),
                           onTap: () => n.toggle(CloneCategory.videos),
                         ),
@@ -147,8 +138,8 @@ class PhoneCloneScreen extends ConsumerWidget {
                         _Row(
                           icon: Icons.music_note_rounded,
                           color: AppColors.purple,
-                          title: 'Music',
-                          subtitle: media(inv.music, 'songs'),
+                          title: tr.tabMusic,
+                          subtitle: media(inv.music, tr.nSongs),
                           checked: cats.contains(CloneCategory.music),
                           onTap: () => n.toggle(CloneCategory.music),
                         ),
@@ -156,29 +147,29 @@ class PhoneCloneScreen extends ConsumerWidget {
                         _Row(
                           icon: Icons.person_rounded,
                           color: const Color(0xFF06B6D4),
-                          title: 'Contacts',
+                          title: tr.tabContacts,
                           subtitle: inv.contacts == null
-                              ? 'Tap to allow access'
-                              : '${_count(inv.contacts!)} people',
+                              ? tr.tapToAllowAccess
+                              : tr.nPeople(inv.contacts!),
                           checked: inv.contacts != null && cats.contains(CloneCategory.contacts),
                           onTap: inv.contacts == null ? n.allowContacts : () => n.toggle(CloneCategory.contacts),
                         ),
                         const Divider(),
-                        const _Row(
+                        _Row(
                           icon: Icons.chat_bubble_rounded,
                           color: AppColors.primary,
-                          title: 'Messages',
-                          subtitle: 'Coming soon',
+                          title: tr.messages,
+                          subtitle: tr.comingSoon,
                           checked: false,
                         ),
                         const Divider(),
                         _Row(
                           icon: Icons.description_rounded,
                           color: const Color(0xFFF59E0B),
-                          title: 'Documents',
+                          title: tr.kindDocuments,
                           subtitle: s.documents.isEmpty
-                              ? 'Tap to pick files'
-                              : '${_count(s.documents.length)} files · ${Fmt.bytes(s.documentBytes)}',
+                              ? tr.tapToPickFiles
+                              : '${tr.nFiles(s.documents.length)} · ${Fmt.bytes(s.documentBytes)}',
                           checked: s.documents.isNotEmpty && cats.contains(CloneCategory.documents),
                           onTap: s.documents.isEmpty
                               ? n.pickDocuments
@@ -188,8 +179,8 @@ class PhoneCloneScreen extends ConsumerWidget {
                         _Row(
                           icon: Icons.grid_view_rounded,
                           color: const Color(0xFF64748B),
-                          title: 'Apps',
-                          subtitle: s.loading ? '…' : '${inv.apps} apps · from Play Store',
+                          title: tr.tabApps,
+                          subtitle: s.loading ? '…' : tr.nAppsFromPlay(inv.apps),
                           checked: cats.contains(CloneCategory.apps),
                           onTap: () => n.toggle(CloneCategory.apps),
                         ),
@@ -198,7 +189,7 @@ class PhoneCloneScreen extends ConsumerWidget {
                   ),
                   const SizedBox(height: 10),
                   Text(
-                    'Apps are reinstalled fresh from the Play Store.',
+                    tr.appsReinstalledFromPlay,
                     style: AppText.small.copyWith(color: q.muted),
                   ),
                 ],
@@ -224,18 +215,18 @@ class PhoneCloneScreen extends ConsumerWidget {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Text(
-                              s.preparing ? 'Getting files ready…' : '${Fmt.bytes(bytes)} to copy',
+                              s.preparing ? tr.gettingFilesReady : tr.sizeToCopy(Fmt.bytes(bytes)),
                               style: AppText.h3.copyWith(fontSize: 16),
                             ),
                             Text(
-                              'About ${time.inMinutes < 1 ? 1 : time.inMinutes} min · nothing uploaded',
+                              tr.aboutMinutesNothingUploaded(time.inMinutes < 1 ? 1 : time.inMinutes),
                               style: AppText.small.copyWith(color: q.muted),
                             ),
                           ],
                         ),
                       ),
                       PillButton(
-                        label: s.target == null ? 'Choose phone' : 'Start Clone',
+                        label: s.target == null ? tr.choosePhone : tr.startClone,
                         expand: false,
                         height: 50,
                         loading: s.preparing,
@@ -268,10 +259,10 @@ class _NewPhonePicker extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Connect your new phone', style: AppText.h3),
+            Text(tr.connectYourNewPhone, style: AppText.h3),
             const SizedBox(height: 4),
             Text(
-              'On the new phone, install Quickie, open it and tap Receive.',
+              tr.connectNewPhoneExplain,
               style: AppText.small.copyWith(color: q.muted),
             ),
             const SizedBox(height: 12),
@@ -285,13 +276,13 @@ class _NewPhonePicker extends ConsumerWidget {
                 contentPadding: EdgeInsets.zero,
                 leading: QAvatar(name: d.name, colorIndex: d.colorIndex, size: 42),
                 title: Text(d.name, style: AppText.title),
-                subtitle: Text(d.sameNetwork ? 'Same Wi-Fi, fastest' : 'Direct link'),
+                subtitle: Text(d.sameNetwork ? tr.sameWifiFastest : tr.directLink),
                 trailing: const Icon(Icons.chevron_right_rounded),
                 onTap: () => Navigator.of(context).pop(NearbyTarget(d)),
               ),
             const SizedBox(height: 8),
             PillButton(
-              label: 'Scan the new phone\'s code',
+              label: tr.scanNewPhonesCode,
               icon: Icons.qr_code_scanner_rounded,
               style: PillStyle.soft,
               height: 48,

@@ -12,6 +12,7 @@ import 'features/profile/domain/usecases/profile_usecases.dart';
 import 'features/profile/presentation/providers/profile_provider.dart';
 import 'features/transfer/domain/usecases/transfer_usecases.dart';
 import 'features/transfer/presentation/widgets/incoming_offer_listener.dart';
+import 'core/l10n/l10n.dart';
 
 class QuickieApp extends ConsumerStatefulWidget {
   const QuickieApp({super.key});
@@ -36,6 +37,7 @@ class _QuickieAppState extends ConsumerState<QuickieApp> {
   Widget build(BuildContext context) {
     final router = ref.watch(routerProvider);
     final dark = ref.watch(profileProvider.select((p) => p.darkMode));
+    final language = ref.watch(profileProvider.select((p) => p.language));
     ref.listen(profileProvider.select((p) => p.onboarded), (_, onboarded) {
       if (onboarded) sl<StartTransferServices>()(const NoParams());
     });
@@ -47,10 +49,21 @@ class _QuickieAppState extends ConsumerState<QuickieApp> {
         theme: AppTheme.light(),
         darkTheme: AppTheme.dark(),
         themeMode: dark ? ThemeMode.dark : ThemeMode.light,
+        locale: Locale(language),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: appLocalizationsDelegates,
         routerConfig: router,
-        builder: (context, child) => SharedFilesListener(
-          child: IncomingOfferListener(child: child ?? const SizedBox()),
-        ),
+        builder: (context, child) {
+          // Text made outside widgets (errors, summaries) follows the
+          // language too; the key rebuilds every open screen when it changes.
+          setStrings(AppLocalizations.of(context));
+          return KeyedSubtree(
+            key: ValueKey(language),
+            child: SharedFilesListener(
+              child: IncomingOfferListener(child: child ?? const SizedBox()),
+            ),
+          );
+        },
       ),
     );
   }

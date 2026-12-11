@@ -6,6 +6,7 @@ import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/common.dart';
 import '../../../../core/widgets/q_avatar.dart';
 import '../../domain/entities/transfer_record.dart';
+import '../../../../core/l10n/l10n.dart';
 
 /// One transfer in a list: who, what, status pill and when.
 class HistoryRow extends StatelessWidget {
@@ -23,12 +24,12 @@ class HistoryRow extends StatelessWidget {
     final q = context.q;
     final (String label, Color color, Color bg) = switch (r.outcome) {
       RecordOutcome.completed => r.direction == RecordDirection.sent
-          ? ('Sent', AppColors.primary, AppColors.blueTint)
-          : ('Received', AppColors.orange, AppColors.orangeTint),
-      RecordOutcome.partial => ('${r.failedCount} failed', AppColors.red, AppColors.redTint),
-      RecordOutcome.failed => ('Failed', AppColors.red, AppColors.redTint),
-      RecordOutcome.cancelled => ('Cancelled', q.muted, q.surfaceAlt),
-      RecordOutcome.declined => ('Declined', q.muted, q.surfaceAlt),
+          ? (tr.sent, AppColors.primary, AppColors.blueTint)
+          : (tr.received, AppColors.orange, AppColors.orangeTint),
+      RecordOutcome.partial => (tr.nFailed(r.failedCount), AppColors.red, AppColors.redTint),
+      RecordOutcome.failed => (tr.failed, AppColors.red, AppColors.redTint),
+      RecordOutcome.cancelled => (tr.cancelled, q.muted, q.surfaceAlt),
+      RecordOutcome.declined => (tr.declined, q.muted, q.surfaceAlt),
     };
     final when = clockTime && Fmt.isToday(r.at) ? Fmt.clock(r.at) : Fmt.ago(r.at);
     return InkWell(

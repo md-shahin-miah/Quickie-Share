@@ -1,4 +1,5 @@
 import '../../../../core/entities/picked_file.dart';
+import '../../../../core/l10n/l10n.dart';
 
 enum TDirection { send, receive }
 
@@ -116,6 +117,6 @@ class TransferView {
   String get summary {
     final s = summarizeCategories(files.map((f) => f.category));
     if (!hasText) return s;
-    return files.isEmpty ? 'A message' : '$s and a message';
+    return files.isEmpty ? tr.aMessage : tr.filesAndAMessage(s);
   }
 }

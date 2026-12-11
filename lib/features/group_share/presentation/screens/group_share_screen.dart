@@ -6,7 +6,6 @@ import 'package:quickie_core/quickie_core.dart' show formatCode;
 import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
-import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/common.dart';
 import '../../../../core/widgets/pill_button.dart';
 import '../../../../core/widgets/q_avatar.dart';
@@ -19,6 +18,7 @@ import '../../../transfer/domain/entities/transfer_view.dart';
 import '../../../transfer/presentation/providers/transfer_providers.dart';
 import '../../domain/entities/group_state.dart';
 import '../providers/group_providers.dart';
+import '../../../../core/l10n/l10n.dart';
 
 /// 4.3 Group Share: join by QR or code, up to 8 people, one send for all.
 class GroupShareScreen extends ConsumerStatefulWidget {
@@ -62,10 +62,10 @@ class _GroupShareScreenState extends ConsumerState<GroupShareScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text('Invite to your group', style: AppText.h3),
+              Text(tr.inviteToYourGroup, style: AppText.h3),
               const SizedBox(height: 8),
               Text(
-                'On their phone: open Quickie, tap Receive, then "Joining a group? Scan its code". On the same Wi-Fi they can type the code instead.',
+                tr.inviteToGroupExplain,
                 textAlign: TextAlign.center,
                 style: AppText.body.copyWith(color: c.q.muted),
               ),
@@ -78,7 +78,7 @@ class _GroupShareScreenState extends ConsumerState<GroupShareScreen> {
                     Navigator.of(c).pop();
                     _directLink();
                   },
-                  child: const Text('Different Wi-Fi? Start a direct link'),
+                  child: Text(tr.differentWifiStartDirectLink),
                 ),
               ],
             ],
@@ -114,7 +114,7 @@ class _GroupShareScreenState extends ConsumerState<GroupShareScreen> {
               child: Column(
                 children: [
                   QTopBar(
-                    title: 'Group Share',
+                    title: tr.groupShare,
                     onDark: true,
                     onBack: () => context.pop(),
                     trailing: Container(
@@ -124,7 +124,7 @@ class _GroupShareScreenState extends ConsumerState<GroupShareScreen> {
                         borderRadius: BorderRadius.circular(99),
                       ),
                       child: Text(
-                        Fmt.plural(selection.files.length, 'file'),
+                        tr.nFiles(selection.files.length),
                         style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 12),
                       ),
                     ),
@@ -152,16 +152,7 @@ class _GroupShareScreenState extends ConsumerState<GroupShareScreen> {
                                   child: Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      Text.rich(
-                                        const TextSpan(
-                                          text: 'Friends tap ',
-                                          children: [
-                                            TextSpan(text: 'Receive', style: TextStyle(fontWeight: FontWeight.w800)),
-                                            TextSpan(text: ' and scan, or enter code'),
-                                          ],
-                                        ),
-                                        style: AppText.small.copyWith(color: q.muted),
-                                      ),
+                                      Text(tr.friendsTapReceiveAndScan, style: AppText.small.copyWith(color: q.muted)),
                                       const SizedBox(height: 4),
                                       Text(
                                         formatCode(s.code),
@@ -174,7 +165,7 @@ class _GroupShareScreenState extends ConsumerState<GroupShareScreen> {
                                       ),
                                       if (s.hotspotSsid != null)
                                         Text(
-                                          'Direct link: ${s.hotspotSsid}',
+                                          tr.directLinkName(s.hotspotSsid!),
                                           style: AppText.tiny.copyWith(color: q.muted),
                                         ),
                                     ],
@@ -194,8 +185,8 @@ class _GroupShareScreenState extends ConsumerState<GroupShareScreen> {
               children: [
                 if (s != null && !s.sending) ...[
                   SectionHeader(
-                    title: 'Joined (${s.members.length})',
-                    trailing: Text('Up to 8 people', style: AppText.small.copyWith(color: q.muted)),
+                    title: tr.joinedCount(s.members.length),
+                    trailing: Text(tr.upTo8People, style: AppText.small.copyWith(color: q.muted)),
                   ),
                   const SizedBox(height: 10),
                   QCard(
@@ -209,8 +200,8 @@ class _GroupShareScreenState extends ConsumerState<GroupShareScreen> {
                             child: QAvatar(name: m.name, colorIndex: m.colorIndex, size: 52, online: true),
                           ),
                         for (var i = 0; i < s.joining; i++)
-                          const _Member(
-                            label: 'Joining…',
+                          _Member(
+                            label: tr.joining,
                             child: SizedBox(
                               width: 52,
                               height: 52,
@@ -219,7 +210,7 @@ class _GroupShareScreenState extends ConsumerState<GroupShareScreen> {
                           ),
                         if (s.members.length < 8)
                           _Member(
-                            label: 'Invite',
+                            label: tr.invite,
                             color: AppColors.purple,
                             onTap: () => _invite(s),
                             child: Container(
@@ -240,7 +231,7 @@ class _GroupShareScreenState extends ConsumerState<GroupShareScreen> {
                         const SizedBox(width: 12),
                         Expanded(
                           child: Text(
-                            'Everyone gets the files at the same time. Nobody waits in line.',
+                            tr.everyoneGetsFilesAtOnce,
                             style: AppText.small.copyWith(color: q.muted),
                           ),
                         ),
@@ -249,7 +240,7 @@ class _GroupShareScreenState extends ConsumerState<GroupShareScreen> {
                   ),
                 ],
                 if (s != null && s.sending) ...[
-                  const SectionHeader(title: 'Sending to everyone'),
+                  SectionHeader(title: tr.sendingToEveryone),
                   const SizedBox(height: 10),
                   QCard(
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
@@ -279,10 +270,10 @@ class _GroupShareScreenState extends ConsumerState<GroupShareScreen> {
                                 const SizedBox(width: 12),
                                 Text(
                                   switch (t.status) {
-                                    TStatus.completed => 'Done',
-                                    TStatus.failed => 'Failed',
-                                    TStatus.declined => 'Declined',
-                                    TStatus.cancelled => 'Cancelled',
+                                    TStatus.completed => tr.done,
+                                    TStatus.failed => tr.failed,
+                                    TStatus.declined => tr.declined,
+                                    TStatus.cancelled => tr.cancelled,
                                     _ => '${(t.fraction * 100).floor()}%',
                                   },
                                   style: AppText.tiny.copyWith(
@@ -306,20 +297,20 @@ class _GroupShareScreenState extends ConsumerState<GroupShareScreen> {
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 14),
               child: s != null && s.sending
                   ? PillButton(
-                      label: transfers.every((t) => t.status.isFinished) ? 'Done' : 'Sending…',
+                      label: transfers.every((t) => t.status.isFinished) ? tr.done : tr.sending,
                       style: PillStyle.purple,
                       onPressed: transfers.every((t) => t.status.isFinished) ? () => context.pop() : null,
                     )
                   : selection.files.isEmpty
                   ? PillButton(
-                      label: 'Choose files',
+                      label: tr.chooseFiles,
                       style: PillStyle.purple,
                       onPressed: s == null ? null : _pickFiles,
                     )
                   : PillButton(
                       label: s == null || s.members.isEmpty
-                          ? 'Waiting for people to join'
-                          : 'Send to ${Fmt.plural(s.members.length, 'person', 'people')}',
+                          ? tr.waitingForPeopleToJoin
+                          : tr.sendToNPeople(s.members.length),
                       style: PillStyle.purple,
                       loading: _sending,
                       trailingIcon: Icons.arrow_forward_rounded,

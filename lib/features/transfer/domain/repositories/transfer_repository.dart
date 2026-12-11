@@ -39,7 +39,8 @@ abstract interface class TransferRepository {
   void respond(String offerId, {required bool accept, bool trust = false});
 
   /// Creates the transfer at once (status "connecting") and returns its id.
-  Future<String> send(SendTarget target, List<PickedFile> files);
+  /// Starts sending [files] and, if given, the message [text].
+  Future<String> send(SendTarget target, List<PickedFile> files, {String? text});
 
   void pause(String id);
   void resume(String id);

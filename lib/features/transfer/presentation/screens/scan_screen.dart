@@ -70,9 +70,9 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
         context.pop(target);
       case ScannedReceiver(:final target):
         final selection = ref.read(selectionProvider);
-        if (selection.files.isNotEmpty) {
+        if (!selection.isEmpty) {
           setState(() => _busy = true);
-          final r = await ref.read(sendFilesProvider)(target, selection.list);
+          final r = await ref.read(sendFilesProvider)(target, selection.list, text: selection.text);
           if (!mounted) return;
           setState(() => _busy = false);
           r.fold((id) {

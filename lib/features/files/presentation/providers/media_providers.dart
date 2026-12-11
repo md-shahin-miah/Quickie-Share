@@ -78,14 +78,27 @@ final mediaSearchProvider =
 bool matchesSearch(String title, String query) =>
     query.isEmpty || title.toLowerCase().contains(query);
 
+/// Longest message the Text tab accepts (the transfer core's limit).
+const maxMessageLength = 50000;
+
 /// The files picked for the next send.
 class SelectionState {
-  const SelectionState({this.files = const {}, this.resolving = const {}});
+  const SelectionState({this.files = const {}, this.resolving = const {}, this.text = ''});
   final Map<String, PickedFile> files;
   final Set<String> resolving;
 
-  /// Items, not files: an app split into several APKs counts once.
-  int get count => files.keys.map((k) => k.split('#').first).toSet().length + resolving.length;
+  /// A message sent along with the files (Text tab); empty for none.
+  final String text;
+
+  bool get hasText => text.trim().isNotEmpty;
+
+  /// Something to send: files, a message, or both.
+  bool get isEmpty => files.isEmpty && !hasText;
+
+  /// Items, not files: an app split into several APKs counts once; a message
+  /// counts as one item.
+  int get count =>
+      files.keys.map((k) => k.split('#').first).toSet().length + resolving.length + (hasText ? 1 : 0);
   int get totalBytes => files.values.fold(0, (a, f) => a + f.size);
   List<PickedFile> get list => files.values.toList();
   bool isSelected(String key) =>
@@ -112,6 +125,7 @@ class SelectionNotifier extends Notifier<SelectionState> {
       state = SelectionState(
         files: Map.of(state.files)..removeWhere((k, _) => keys.contains(k)),
         resolving: state.resolving.difference(keys),
+        text: state.text,
       );
       return;
     }
@@ -122,6 +136,7 @@ class SelectionNotifier extends Notifier<SelectionState> {
     state = SelectionState(
       files: state.files,
       resolving: {...state.resolving, ...items.map((i) => i.key)},
+      text: state.text,
     );
     const batch = 8;
     for (var i = 0; i < items.length; i += batch) {
@@ -138,7 +153,7 @@ class SelectionNotifier extends Notifier<SelectionState> {
         final f = resolved[j];
         if (f != null) files[key] = f;
       }
-      state = SelectionState(files: files, resolving: resolving);
+      state = SelectionState(files: files, resolving: resolving, text: state.text);
     }
   }
 
@@ -146,17 +161,25 @@ class SelectionNotifier extends Notifier<SelectionState> {
     state = SelectionState(
       files: {...state.files, for (final f in files) f.key: f},
       resolving: state.resolving,
+      text: state.text,
     );
   }
 
   void setFiles(List<PickedFile> files) {
-    state = SelectionState(files: {for (final f in files) f.key: f});
+    state = SelectionState(files: {for (final f in files) f.key: f}, text: state.text);
+  }
+
+  /// The message for the Text tab, capped at what a transfer may carry.
+  void setText(String text) {
+    final capped = text.length > maxMessageLength ? text.substring(0, maxMessageLength) : text;
+    state = SelectionState(files: state.files, resolving: state.resolving, text: capped);
   }
 
   void remove(String key) {
     state = SelectionState(
       files: Map.of(state.files)..remove(key),
       resolving: Set.of(state.resolving)..remove(key),
+      text: state.text,
     );
   }
 
@@ -181,6 +204,7 @@ class SelectionNotifier extends Notifier<SelectionState> {
       state = SelectionState(
         files: Map.of(state.files)..removeWhere((k, _) => k.startsWith('${app.key}#')),
         resolving: state.resolving,
+        text: state.text,
       );
     } else {
       addFiles(sl<SendApps>().files(app));
@@ -191,7 +215,7 @@ class SelectionNotifier extends Notifier<SelectionState> {
   void setContactsFile(PickedFile? file) {
     final files = Map.of(state.files)..remove('contacts');
     if (file != null) files['contacts'] = file;
-    state = SelectionState(files: files, resolving: state.resolving);
+    state = SelectionState(files: files, resolving: state.resolving, text: state.text);
   }
 
   /// Adds every file in a folder, keeping the folder's structure.

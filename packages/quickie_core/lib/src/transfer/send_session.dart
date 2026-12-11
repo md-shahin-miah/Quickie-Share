@@ -38,6 +38,7 @@ class SendSession {
     required this.identity,
     required this.myInfo,
     required this.sources,
+    String? text,
     this.endpoints = const [],
     this.refreshEndpoints,
     this.expectedPeerId,
@@ -63,6 +64,7 @@ class SendSession {
               modifiedMs: s.modifiedMs,
             ),
         ],
+        text: text,
       ),
       peerInfo: peerInfo,
     );

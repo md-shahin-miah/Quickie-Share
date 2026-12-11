@@ -202,6 +202,9 @@ class PlatformBridge {
   Future<List<DocumentMeta>> pickFolder() => _docs('pickFolder');
   Future<List<DocumentMeta>> takeSharedFiles() => _docs('takeSharedFiles');
 
+  /// Text (a link, a note) shared to Quickie from another app, once.
+  Future<String?> takeSharedText() => _call<String>('takeSharedText');
+
   /// A detached file descriptor for [uri]; open `/proc/self/fd/<fd>` and
   /// then call [closeFd].
   Future<int> openFd(String uri) async {

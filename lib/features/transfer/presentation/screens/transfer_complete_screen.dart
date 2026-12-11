@@ -18,6 +18,7 @@ import '../../../phone_clone/domain/entities/clone.dart';
 import '../../domain/entities/pairing.dart';
 import '../../domain/entities/transfer_view.dart';
 import '../providers/transfer_providers.dart';
+import '../widgets/message_card.dart';
 
 /// 2.5 Transfer complete: stats, every file checked, save as a friend.
 class TransferCompleteScreen extends ConsumerStatefulWidget {
@@ -25,10 +26,12 @@ class TransferCompleteScreen extends ConsumerStatefulWidget {
   final String id;
 
   @override
-  ConsumerState<TransferCompleteScreen> createState() => _TransferCompleteScreenState();
+  ConsumerState<TransferCompleteScreen> createState() =>
+      _TransferCompleteScreenState();
 }
 
-class _TransferCompleteScreenState extends ConsumerState<TransferCompleteScreen> {
+class _TransferCompleteScreenState
+    extends ConsumerState<TransferCompleteScreen> {
   @override
   void initState() {
     super.initState();
@@ -56,13 +59,20 @@ class _TransferCompleteScreenState extends ConsumerState<TransferCompleteScreen>
     final t = ref.watch(transferByIdProvider(widget.id));
     final q = context.q;
     if (t == null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => context.go(Routes.home));
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => context.go(Routes.home),
+      );
       return const Scaffold();
     }
     final friend = t.peerId == null
         ? null
-        : ref.watch(friendsProvider.select((list) => list.where((f) => f.id == t.peerId).firstOrNull));
+        : ref.watch(
+            friendsProvider.select(
+              (list) => list.where((f) => f.id == t.peerId).firstOrNull,
+            ),
+          );
     final files = t.files.where((f) => f.state == TFileState.done).toList();
+    final textOnly = t.files.isEmpty && t.hasText;
 
     return Scaffold(
       backgroundColor: q.surface,
@@ -74,60 +84,95 @@ class _TransferCompleteScreenState extends ConsumerState<TransferCompleteScreen>
               const SizedBox(height: 12),
               const _Celebration(),
               const SizedBox(height: 18),
-              Text('Transfer complete!', style: AppText.h2),
+              Text(
+                textOnly
+                    ? (t.isSend ? 'Message sent!' : 'Message received!')
+                    : 'Transfer complete!',
+                style: AppText.h2,
+              ),
               const SizedBox(height: 6),
               Text.rich(
                 TextSpan(
-                  children: [
-                    TextSpan(text: '${Fmt.plural(files.length, 'file')} ${t.isSend ? 'sent to' : 'received from'} '),
-                    TextSpan(text: t.peerName, style: TextStyle(fontWeight: FontWeight.w800, color: q.ink)),
-                    TextSpan(text: ' in ${Fmt.duration(t.elapsed)}'),
-                  ],
+                  children: textOnly
+                      ? [
+                          TextSpan(text: t.isSend ? 'To ' : 'From '),
+                          TextSpan(
+                            text: t.peerName,
+                            style: TextStyle(
+                              fontWeight: FontWeight.w800,
+                              color: q.ink,
+                            ),
+                          ),
+                        ]
+                      : [
+                          TextSpan(
+                            text:
+                                '${Fmt.plural(files.length, 'file')} ${t.isSend ? 'sent to' : 'received from'} ',
+                          ),
+                          TextSpan(
+                            text: t.peerName,
+                            style: TextStyle(
+                              fontWeight: FontWeight.w800,
+                              color: q.ink,
+                            ),
+                          ),
+                          TextSpan(text: ' in ${Fmt.duration(t.elapsed)}'),
+                        ],
                 ),
                 textAlign: TextAlign.center,
                 style: AppText.body.copyWith(color: q.muted),
               ),
               const SizedBox(height: 18),
-              Container(
-                padding: const EdgeInsets.symmetric(vertical: 14),
-                decoration: BoxDecoration(color: q.surfaceAlt, borderRadius: BorderRadius.circular(18)),
-                child: Row(
-                  children: [
-                    _stat(context, '${files.length}', 'Files'),
-                    _divider(context),
-                    _stat(context, Fmt.bytes(t.totalBytes), 'Size'),
-                    _divider(context),
-                    _stat(context, Fmt.speed(t.averageSpeed).replaceAll('.0 ', ' '), 'Speed'),
-                  ],
+              if (textOnly) MessageCard(text: t.text!, maxHeight: 260),
+              if (!textOnly)
+                Container(
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  decoration: BoxDecoration(
+                    color: q.surfaceAlt,
+                    borderRadius: BorderRadius.circular(18),
+                  ),
+                  child: Row(
+                    children: [
+                      _stat(context, '${files.length}', 'Files'),
+                      _divider(context),
+                      _stat(context, Fmt.bytes(t.totalBytes), 'Size'),
+                      _divider(context),
+                      _stat(
+                        context,
+                        Fmt.speed(t.averageSpeed).replaceAll('.0 ', ' '),
+                        'Speed',
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              const SizedBox(height: 14),
-              SizedBox(
-                height: 56,
-                child: Row(
-                  children: [
-                    for (var i = 0; i < files.length && i < 6; i++) ...[
-                      if (i > 0) const SizedBox(width: 8),
-                      Expanded(
-                        child: GestureDetector(
-                          onTap: !t.isSend && files[i].localPath != null
-                              ? () => OpenFilex.open(files[i].localPath!)
-                              : null,
-                          child: LayoutBuilder(
-                            builder: (c, b) => FileThumb(
-                              category: files[i].category,
-                              path: files[i].localPath,
-                              seed: i,
-                              size: math.min(b.maxWidth, 56),
-                              radius: 12,
+              if (!textOnly) const SizedBox(height: 14),
+              if (!textOnly)
+                SizedBox(
+                  height: 56,
+                  child: Row(
+                    children: [
+                      for (var i = 0; i < files.length && i < 6; i++) ...[
+                        if (i > 0) const SizedBox(width: 8),
+                        Expanded(
+                          child: GestureDetector(
+                            onTap: !t.isSend && files[i].localPath != null
+                                ? () => OpenFilex.open(files[i].localPath!)
+                                : null,
+                            child: LayoutBuilder(
+                              builder: (c, b) => FileThumb(
+                                category: files[i].category,
+                                path: files[i].localPath,
+                                seed: i,
+                                size: math.min(b.maxWidth, 56),
+                                radius: 12,
+                              ),
                             ),
                           ),
                         ),
-                      ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
-              ),
               if (!t.isSend && files.isNotEmpty)
                 Padding(
                   padding: const EdgeInsets.only(top: 8),
@@ -137,6 +182,10 @@ class _TransferCompleteScreenState extends ConsumerState<TransferCompleteScreen>
                   ),
                 ),
               if (!t.isSend) _CloneActions(files: files),
+              if (t.hasText && !textOnly) ...[
+                const SizedBox(height: 12),
+                MessageCard(text: t.text!, maxHeight: 120),
+              ],
               const SizedBox(height: 14),
               if (t.peerId != null && t.groupId == null)
                 Container(
@@ -147,14 +196,20 @@ class _TransferCompleteScreenState extends ConsumerState<TransferCompleteScreen>
                   ),
                   child: Row(
                     children: [
-                      QAvatar(name: t.peerName, colorIndex: t.peerColor, size: 40),
+                      QAvatar(
+                        name: t.peerName,
+                        colorIndex: t.peerColor,
+                        size: 40,
+                      ),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              friend != null ? '${t.peerName} is saved as a friend' : 'Save ${t.peerName} as a friend',
+                              friend != null
+                                  ? '${t.peerName} is saved as a friend'
+                                  : 'Save ${t.peerName} as a friend',
                               style: AppText.title.copyWith(fontSize: 14),
                             ),
                             Text(
@@ -195,11 +250,16 @@ class _TransferCompleteScreenState extends ConsumerState<TransferCompleteScreen>
                     return;
                   }
                   final f = friend;
-                  ref.read(sendFlowProvider.notifier).set(
-                    f != null
-                        ? SendFlow(purpose: SendPurpose.target, target: FriendTarget(f))
-                        : const SendFlow(),
-                  );
+                  ref
+                      .read(sendFlowProvider.notifier)
+                      .set(
+                        f != null
+                            ? SendFlow(
+                                purpose: SendPurpose.target,
+                                target: FriendTarget(f),
+                              )
+                            : const SendFlow(),
+                      );
                   context.go(Routes.home);
                   context.push(Routes.select);
                 },
@@ -207,7 +267,10 @@ class _TransferCompleteScreenState extends ConsumerState<TransferCompleteScreen>
               const SizedBox(height: 6),
               TextButton(
                 onPressed: () => context.go(Routes.home),
-                child: Text('Back to home', style: AppText.title.copyWith(color: q.muted)),
+                child: Text(
+                  'Back to home',
+                  style: AppText.title.copyWith(color: q.muted),
+                ),
               ),
             ],
           ),
@@ -226,7 +289,8 @@ class _TransferCompleteScreenState extends ConsumerState<TransferCompleteScreen>
     ),
   );
 
-  Widget _divider(BuildContext context) => Container(width: 1, height: 30, color: context.q.border);
+  Widget _divider(BuildContext context) =>
+      Container(width: 1, height: 30, color: context.q.border);
 }
 
 class _Celebration extends StatefulWidget {
@@ -235,7 +299,8 @@ class _Celebration extends StatefulWidget {
   State<_Celebration> createState() => _CelebrationState();
 }
 
-class _CelebrationState extends State<_Celebration> with SingleTickerProviderStateMixin {
+class _CelebrationState extends State<_Celebration>
+    with SingleTickerProviderStateMixin {
   late final AnimationController _c = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 700),
@@ -279,7 +344,10 @@ class _CelebrationState extends State<_Celebration> with SingleTickerProviderSta
                       child: Container(
                         width: d.$4,
                         height: d.$4,
-                        decoration: BoxDecoration(color: d.$3, borderRadius: BorderRadius.circular(2)),
+                        decoration: BoxDecoration(
+                          color: d.$3,
+                          borderRadius: BorderRadius.circular(2),
+                        ),
                       ),
                     ),
                   ),
@@ -289,13 +357,23 @@ class _CelebrationState extends State<_Celebration> with SingleTickerProviderSta
                 child: Container(
                   width: 128,
                   height: 128,
-                  decoration: const BoxDecoration(color: AppColors.greenTint, shape: BoxShape.circle),
+                  decoration: const BoxDecoration(
+                    color: AppColors.greenTint,
+                    shape: BoxShape.circle,
+                  ),
                   alignment: Alignment.center,
                   child: Container(
                     width: 92,
                     height: 92,
-                    decoration: const BoxDecoration(color: AppColors.green, shape: BoxShape.circle),
-                    child: const Icon(Icons.check_rounded, color: Colors.white, size: 54),
+                    decoration: const BoxDecoration(
+                      color: AppColors.green,
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.check_rounded,
+                      color: Colors.white,
+                      size: 54,
+                    ),
                   ),
                 ),
               ),

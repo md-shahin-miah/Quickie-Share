@@ -289,6 +289,7 @@ class TransferRepositoryImpl implements TransferRepository {
         videoCount: videos,
         otherCount: req.offer.files.length - photos - videos,
         fileNames: [for (final f in req.offer.files.take(12)) f.name],
+        text: req.offer.text,
         verificationCode: req.verificationCode,
         isFriend: friend != null,
         freeBytes: free,
@@ -445,7 +446,7 @@ class TransferRepositoryImpl implements TransferRepository {
   // Sending
 
   @override
-  Future<String> send(SendTarget target, List<PickedFile> files) async {
+  Future<String> send(SendTarget target, List<PickedFile> files, {String? text}) async {
     await start();
     final sources = [for (final f in files) fileSourceFor(f, _bridge)];
 
@@ -488,6 +489,7 @@ class TransferRepositoryImpl implements TransferRepository {
       identity: _identity,
       myInfo: myInfo(),
       sources: sources,
+      text: text,
       endpoints: endpoints,
       refreshEndpoints: () async {
         final fresh = _endpointsFor(pinnedId);

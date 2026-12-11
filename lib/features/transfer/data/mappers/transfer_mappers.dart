@@ -63,6 +63,7 @@ abstract final class TransferMappers {
       pausedByPeer: job.pausedByPeer,
       lostAt: job.lostAt,
       groupId: groupId,
+      text: job.offer.text,
     );
   }
 

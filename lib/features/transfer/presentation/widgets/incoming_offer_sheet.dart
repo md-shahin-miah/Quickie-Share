@@ -9,6 +9,7 @@ import '../../../../core/widgets/pill_button.dart';
 import '../../../../core/widgets/q_avatar.dart';
 import '../../../files/presentation/widgets/file_thumb.dart';
 import '../../domain/entities/pairing.dart';
+import 'message_card.dart';
 
 class OfferAnswer {
   const OfferAnswer({required this.accept, this.trust = false});
@@ -18,7 +19,11 @@ class OfferAnswer {
 
 /// 3.2 Incoming files: who, what, how big, a matching code, accept or decline.
 class IncomingOfferSheet extends StatefulWidget {
-  const IncomingOfferSheet({super.key, required this.offer, required this.withdrawn});
+  const IncomingOfferSheet({
+    super.key,
+    required this.offer,
+    required this.withdrawn,
+  });
 
   final IncomingOffer offer;
 
@@ -55,6 +60,7 @@ class _IncomingOfferSheetState extends State<IncomingOfferSheet> {
     final names = o.fileNames;
     final shown = names.take(5).toList();
     final more = o.fileCount - shown.length;
+    final textOnly = o.fileCount == 0 && o.hasText;
     return SafeArea(
       top: false,
       child: Padding(
@@ -62,7 +68,12 @@ class _IncomingOfferSheetState extends State<IncomingOfferSheet> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            QAvatar(name: o.peerName, colorIndex: o.peerColor, size: 64, ring: true),
+            QAvatar(
+              name: o.peerName,
+              colorIndex: o.peerColor,
+              size: 64,
+              ring: true,
+            ),
             const SizedBox(height: 12),
             Text.rich(
               TextSpan(
@@ -78,77 +89,85 @@ class _IncomingOfferSheetState extends State<IncomingOfferSheet> {
             ),
             const SizedBox(height: 4),
             Text(
-              '${Fmt.plural(o.fileCount, 'file')} · ${Fmt.bytes(o.totalBytes)}',
+              textOnly
+                  ? 'A message'
+                  : '${Fmt.plural(o.fileCount, 'file')} · ${Fmt.bytes(o.totalBytes)}',
               style: AppText.h2,
             ),
-            const SizedBox(height: 10),
-            Wrap(
-              spacing: 8,
-              alignment: WrapAlignment.center,
-              children: [
-                if (o.photoCount > 0)
-                  StatusPill(
-                    text: Fmt.plural(o.photoCount, 'photo'),
-                    color: AppColors.green,
-                    dot: true,
-                  ),
-                if (o.videoCount > 0)
-                  StatusPill(
-                    text: Fmt.plural(o.videoCount, 'video'),
-                    color: const Color(0xFFEF4565),
-                    dot: true,
-                  ),
-                if (o.otherCount > 0)
-                  StatusPill(
-                    text: Fmt.plural(o.otherCount, 'other file'),
-                    color: AppColors.primary,
-                    dot: true,
-                  ),
-              ],
-            ),
-            const SizedBox(height: 14),
-            Row(
-              children: [
-                for (var i = 0; i < shown.length; i++) ...[
-                  Expanded(
-                    child: AspectRatio(
-                      aspectRatio: 1,
-                      child: LayoutBuilder(
-                        builder: (c, b) => FileThumb(
-                          category: categoryForName(shown[i]),
-                          seed: i + 5,
-                          size: b.maxWidth,
-                          radius: 12,
-                        ),
-                      ),
+            if (o.hasText) ...[
+              const SizedBox(height: 12),
+              MessageCard(text: o.text!, maxHeight: 140, actions: false),
+            ],
+            if (!textOnly) const SizedBox(height: 10),
+            if (!textOnly)
+              Wrap(
+                spacing: 8,
+                alignment: WrapAlignment.center,
+                children: [
+                  if (o.photoCount > 0)
+                    StatusPill(
+                      text: Fmt.plural(o.photoCount, 'photo'),
+                      color: AppColors.green,
+                      dot: true,
                     ),
-                  ),
-                  const SizedBox(width: 8),
+                  if (o.videoCount > 0)
+                    StatusPill(
+                      text: Fmt.plural(o.videoCount, 'video'),
+                      color: const Color(0xFFEF4565),
+                      dot: true,
+                    ),
+                  if (o.otherCount > 0)
+                    StatusPill(
+                      text: Fmt.plural(o.otherCount, 'other file'),
+                      color: AppColors.primary,
+                      dot: true,
+                    ),
                 ],
-                if (more > 0)
-                  Expanded(
-                    child: AspectRatio(
-                      aspectRatio: 1,
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: AppColors.ink,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        alignment: Alignment.center,
-                        child: Text(
-                          '+$more',
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w800,
+              ),
+            if (!textOnly) const SizedBox(height: 14),
+            if (!textOnly)
+              Row(
+                children: [
+                  for (var i = 0; i < shown.length; i++) ...[
+                    Expanded(
+                      child: AspectRatio(
+                        aspectRatio: 1,
+                        child: LayoutBuilder(
+                          builder: (c, b) => FileThumb(
+                            category: categoryForName(shown[i]),
+                            seed: i + 5,
+                            size: b.maxWidth,
+                            radius: 12,
                           ),
                         ),
                       ),
                     ),
-                  )
-                else if (shown.isNotEmpty)
-                  const Spacer(),
-              ],
-            ),
+                    const SizedBox(width: 8),
+                  ],
+                  if (more > 0)
+                    Expanded(
+                      child: AspectRatio(
+                        aspectRatio: 1,
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: AppColors.ink,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          alignment: Alignment.center,
+                          child: Text(
+                            '+$more',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                      ),
+                    )
+                  else if (shown.isNotEmpty)
+                    const Spacer(),
+                ],
+              ),
             const SizedBox(height: 14),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -158,7 +177,11 @@ class _IncomingOfferSheetState extends State<IncomingOfferSheet> {
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.verified_user_outlined, color: AppColors.primary, size: 20),
+                  const Icon(
+                    Icons.verified_user_outlined,
+                    color: AppColors.primary,
+                    size: 20,
+                  ),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
@@ -189,7 +212,9 @@ class _IncomingOfferSheetState extends State<IncomingOfferSheet> {
                     Checkbox(
                       value: _always,
                       onChanged: (v) => setState(() => _always = v ?? false),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(5),
+                      ),
                     ),
                     // Long device names wrap instead of running off the sheet.
                     Expanded(
@@ -197,7 +222,9 @@ class _IncomingOfferSheetState extends State<IncomingOfferSheet> {
                         'Always accept files from ${o.peerName}',
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: AppText.body.copyWith(fontWeight: FontWeight.w600),
+                        style: AppText.body.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                   ],
@@ -218,7 +245,9 @@ class _IncomingOfferSheetState extends State<IncomingOfferSheet> {
                   child: PillButton(
                     label: 'Decline',
                     style: PillStyle.grey,
-                    onPressed: () => Navigator.of(context).pop(const OfferAnswer(accept: false)),
+                    onPressed: () =>
+                        Navigator.of(context)
+                            .pop(const OfferAnswer(accept: false)),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -226,17 +255,19 @@ class _IncomingOfferSheetState extends State<IncomingOfferSheet> {
                   child: PillButton(
                     label: 'Accept',
                     onPressed: o.enoughSpace
-                        ? () => Navigator.of(context).pop(OfferAnswer(accept: true, trust: _always))
+                        ? () => Navigator.of(context)
+                              .pop(OfferAnswer(accept: true, trust: _always))
                         : null,
                   ),
                 ),
               ],
             ),
             const SizedBox(height: 10),
-            Text(
-              'Saves to the Quickie folder${o.freeBytes != null ? ' · ${Fmt.bytes(o.freeBytes!)} free' : ''}',
-              style: AppText.small.copyWith(color: q.muted),
-            ),
+            if (!textOnly)
+              Text(
+                'Saves to the Quickie folder${o.freeBytes != null ? ' · ${Fmt.bytes(o.freeBytes!)} free' : ''}',
+                style: AppText.small.copyWith(color: q.muted),
+              ),
           ],
         ),
       ),

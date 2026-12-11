@@ -193,5 +193,8 @@ class MediaRepositoryImpl implements MediaRepository {
       [for (final d in await _bridge.takeSharedFiles()) pickedFromDocument(d)];
 
   @override
+  Future<String?> takeSharedText() => _bridge.takeSharedText();
+
+  @override
   Stream<void> get sharedFilesArrived => _bridge.sharedFilesArrived;
 }

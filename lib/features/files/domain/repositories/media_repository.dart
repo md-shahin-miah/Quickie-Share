@@ -36,5 +36,6 @@ abstract interface class MediaRepository {
 
   /// Files shared to Quickie from another app, if any are waiting.
   Future<List<PickedFile>> takeSharedFiles();
+  Future<String?> takeSharedText();
   Stream<void> get sharedFilesArrived;
 }

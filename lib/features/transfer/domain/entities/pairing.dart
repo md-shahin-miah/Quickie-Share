@@ -118,6 +118,7 @@ class IncomingOffer {
     required this.verificationCode,
     required this.isFriend,
     this.freeBytes,
+    this.text,
   });
 
   final String id;
@@ -137,6 +138,10 @@ class IncomingOffer {
   final String verificationCode;
   final bool isFriend;
   final int? freeBytes;
+
+  /// A message sent with (or instead of) the files.
+  final String? text;
+  bool get hasText => text != null && text!.isNotEmpty;
 
   bool get enoughSpace => freeBytes == null || freeBytes! > totalBytes;
 }

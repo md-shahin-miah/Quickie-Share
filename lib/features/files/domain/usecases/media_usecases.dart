@@ -77,5 +77,8 @@ class TakeSharedFiles implements UseCase<List<PickedFile>, NoParams> {
   final MediaRepository _repo;
   @override
   Future<List<PickedFile>> call(NoParams params) => _repo.takeSharedFiles();
+
+  /// A link or note shared from another app, sent as a message.
+  Future<String?> text() => _repo.takeSharedText();
   Stream<void> get arrivals => _repo.sharedFilesArrived;
 }

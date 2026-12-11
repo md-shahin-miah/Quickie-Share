@@ -231,6 +231,67 @@ void main() {
     await server.stop();
   });
 
+  test('sends text alone, and text together with files', () async {
+    final saveRoot = '${tmp.path}/recv';
+    final jobs = <TransferJob>[];
+    final offered = <String?>[];
+    final server = ReceiveServer(
+      identity: bob,
+      info: () => _info2,
+      currentCode: () => null,
+      allowNewFrom: (_) => true,
+      decide: (req) async {
+        offered.add(req.offer.text);
+        return const IncomingDecision(accept: true);
+      },
+      config: () => ReceiveConfig(saveRoot: saveRoot, subfolderFor: (_) => 'Files'),
+      onJob: jobs.add,
+      preferredPort: 0,
+    );
+    await server.start();
+    const wifi = 'Wi-Fi: Home_5G\nPassword: mango42x \u{1F96D} https://example.com/a?b=c';
+    final textOnly = SendSession(
+      identity: alice,
+      myInfo: _info,
+      sources: const [],
+      text: wifi,
+      endpoints: [Endpoint('127.0.0.1', server.port!)],
+      expectedPeerId: bob.id,
+    );
+    await textOnly.run();
+    expect(textOnly.job.status, TransferStatus.completed, reason: textOnly.job.error);
+
+    final sources = await makeFiles({'notes.pdf': 5000});
+    final both = SendSession(
+      identity: alice,
+      myInfo: _info,
+      sources: sources,
+      text: 'Here are the notes',
+      endpoints: [Endpoint('127.0.0.1', server.port!)],
+      expectedPeerId: bob.id,
+    );
+    await both.run();
+    expect(both.job.status, TransferStatus.completed, reason: both.job.error);
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+
+    expect(offered, [wifi, 'Here are the notes']);
+    expect(jobs.map((j) => j.offer.text), [wifi, 'Here are the notes']);
+    expect(jobs.every((j) => j.status == TransferStatus.completed), isTrue);
+    expect(File('$saveRoot/Files/notes.pdf').readAsBytesSync(), sources[0].file.readAsBytesSync());
+    await server.stop();
+  });
+
+  test('an offer with oversized or non-string text is rejected', () {
+    final ok = TransferOffer(transferId: 'a1b2c3d4', files: const [], text: 'hi');
+    expect(TransferOffer.fromJson(ok.toJson()).text, 'hi');
+    expect(TransferOffer.fromJson(const TransferOffer(transferId: 'a1b2c3d4', files: []).toJson()).text, isNull);
+    expect(
+      () => TransferOffer.fromJson({'id': 'a1b2c3d4', 'files': const [], 't': 'x' * (TransferOffer.maxText + 1)}),
+      throwsFormatException,
+    );
+    expect(() => TransferOffer.fromJson({'id': 'a1b2c3d4', 'files': const [], 't': 42}), throwsFormatException);
+  });
+
   test('a file that shrinks or vanishes after the offer fails instead of hanging', () async {
     final saveRoot = '${tmp.path}/recv';
     final jobs = <TransferJob>[];

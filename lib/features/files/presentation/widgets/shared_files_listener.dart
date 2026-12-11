@@ -12,8 +12,9 @@ import '../../../transfer/presentation/providers/transfer_providers.dart';
 import '../../domain/usecases/media_usecases.dart';
 import '../providers/media_providers.dart';
 
-/// "Share → Quickie" from Gallery, Files or any app: the shared files become
-/// the selection and the Send to screen opens. Many transfers never touch
+/// "Share → Quickie" from Gallery, Files or any app: the shared files (or a
+/// shared link or note, as a message) become the selection and the Send to
+/// screen opens. Many transfers never touch
 /// the home screen.
 class SharedFilesListener extends ConsumerStatefulWidget {
   const SharedFilesListener({super.key, required this.child});
@@ -42,9 +43,17 @@ class _SharedFilesListenerState extends ConsumerState<SharedFilesListener> {
 
   Future<void> _take() async {
     if (!ref.read(profileProvider).onboarded) return;
-    final files = await sl<TakeSharedFiles>()(const NoParams());
-    if (files.isEmpty || !mounted) return;
-    ref.read(selectionProvider.notifier).setFiles(files);
+    final uc = sl<TakeSharedFiles>();
+    final files = await uc(const NoParams());
+    final text = await uc.text();
+    if ((files.isEmpty && (text == null || text.isEmpty)) || !mounted) return;
+    final selection = ref.read(selectionProvider.notifier);
+    if (files.isNotEmpty) {
+      selection.setFiles(files);
+    } else {
+      selection.clear();
+    }
+    if (text != null && text.isNotEmpty) selection.setText(text);
     ref.read(sendFlowProvider.notifier).set(const SendFlow());
     final c = rootNavigatorKey.currentContext;
     if (c != null && c.mounted) {

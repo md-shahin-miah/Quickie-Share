@@ -191,8 +191,27 @@ final _reconnecting = TransferView(
 
 class _Transfers extends TransfersNotifier {
   @override
-  List<TransferView> build() => _videoTransfers ?? [_sending, _done, _reconnecting];
+  List<TransferView> build() => _videoTransfers ?? [_sending, _done, _reconnecting, _textReceived];
 }
+
+const _wifiNote = 'Home Wi-Fi: Rafi_Home_5G\nPassword: mango42x\n\nThe recipe is here: https://example.com/recipes/biryani';
+
+final _textReceived = TransferView(
+  id: 'txt1',
+  direction: TDirection.receive,
+  status: TStatus.completed,
+  peerId: 'arif',
+  peerName: 'Arif',
+  peerModel: 'Android 15',
+  peerColor: 5,
+  files: const [],
+  totalBytes: 0,
+  transferredBytes: 0,
+  speed: 0,
+  startedAt: _now,
+  finishedAt: _now,
+  text: _wifiNote,
+);
 
 // Foreground service video (QUICKIE_VIDEO=1): a 2.5 GB video send at a given
 // progress, drawn by the real transfer screens.
@@ -446,6 +465,7 @@ void main() {
     ('4.3_group_share', Routes.group),
     ('4.4_history', Routes.history),
     ('4.5_settings', Routes.settings),
+    ('5.2_text_received', Routes.transferDone('txt1')),
   ];
   for (final (name, loc) in screens) {
     testWidgets(name, (t) => shoot(t, name, loc));
@@ -518,6 +538,48 @@ void main() {
                   videoCount: 2,
                   otherCount: 0,
                   fileNames: [for (var i = 0; i < 14; i++) i < 12 ? 'IMG_$i.jpg' : 'VID_$i.mp4'],
+                  verificationCode: '4827',
+                  isFriend: false,
+                  freeBytes: 31 * 1024 * _mb,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  });
+
+  testWidgets('5.1_text_incoming', (t) async {
+    await shoot(
+      t,
+      '5.1_text_incoming',
+      Routes.receive,
+      overlay: Positioned.fill(
+        child: Container(
+          color: const Color(0xCC0B2A7A),
+          alignment: Alignment.bottomCenter,
+          child: Material(
+            color: Colors.white,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+            child: Padding(
+              padding: const EdgeInsets.only(top: 24),
+              child: IncomingOfferSheet(
+                withdrawn: ValueNotifier(false),
+                offer: IncomingOffer(
+                  id: 'o',
+                  transferId: 't',
+                  peerId: 'arif',
+                  peerName: 'Arif',
+                  peerModel: 'Android 15',
+                  peerColor: 5,
+                  fileCount: 0,
+                  totalBytes: 0,
+                  photoCount: 0,
+                  videoCount: 0,
+                  otherCount: 0,
+                  fileNames: const [],
+                  text: _wifiNote,
                   verificationCode: '4827',
                   isFriend: false,
                   freeBytes: 31 * 1024 * _mb,

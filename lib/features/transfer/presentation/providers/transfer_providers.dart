@@ -107,11 +107,12 @@ final sendFlowProvider = NotifierProvider<SendFlowNotifier, SendFlow>(
   SendFlowNotifier.new,
 );
 
-/// Starts a transfer; returns its id or a failure.
+/// Starts a transfer of files and an optional message; returns its id or a
+/// failure.
 final sendFilesProvider = Provider<
-  Future<Result<String>> Function(SendTarget, List<PickedFile>)
+  Future<Result<String>> Function(SendTarget, List<PickedFile>, {String? text})
 >((ref) {
-  return (target, files) => sl<SendFiles>()(SendFilesParams(target, files));
+  return (target, files, {text}) => sl<SendFiles>()(SendFilesParams(target, files, text: text));
 });
 
 final resolveScanProvider = Provider<ResolveScan>((ref) => sl<ResolveScan>());

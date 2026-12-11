@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -12,6 +13,7 @@ import '../../../../core/widgets/pill_button.dart';
 import '../../../connectivity/domain/usecases/connectivity_usecases.dart';
 import '../../../connectivity/presentation/providers/connectivity_provider.dart';
 import '../../../transfer/presentation/providers/transfer_providers.dart';
+import '../../../transfer/presentation/widgets/message_card.dart' show messageFontFeatures;
 import '../../domain/entities/media_item.dart';
 import '../../domain/entities/send_sources.dart';
 import '../providers/media_providers.dart';
@@ -24,7 +26,8 @@ enum _Tab {
   apps('Apps', Icons.apps_rounded, Color(0xFF0EA5E9)),
   music('Music', Icons.music_note_rounded, AppColors.purple),
   contacts('Contacts', Icons.contacts_rounded, Color(0xFF14B8A6)),
-  files('Files', Icons.folder_rounded, Color(0xFFF59E0B));
+  files('Files', Icons.folder_rounded, Color(0xFFF59E0B)),
+  text('Text', Icons.notes_rounded, Color(0xFF6366F1));
 
   const _Tab(this.label, this.icon, this.color);
   final String label;
@@ -55,7 +58,7 @@ class _SelectFilesScreenState extends ConsumerState<SelectFilesScreen> {
 
   Future<void> _send() async {
     final selection = ref.read(selectionProvider);
-    if (selection.files.isEmpty) return;
+    if (selection.isEmpty) return;
     final flow = ref.read(sendFlowProvider);
     switch (flow.purpose) {
       case SendPurpose.nearby:
@@ -70,7 +73,7 @@ class _SelectFilesScreenState extends ConsumerState<SelectFilesScreen> {
           return;
         }
         setState(() => _sending = true);
-        final result = await ref.read(sendFilesProvider)(target, selection.list);
+        final result = await ref.read(sendFilesProvider)(target, selection.list, text: selection.text);
         if (!mounted) return;
         setState(() => _sending = false);
         result.fold((id) {
@@ -92,10 +95,14 @@ class _SelectFilesScreenState extends ConsumerState<SelectFilesScreen> {
     int? countOf(_Tab t) => switch (t) {
       _Tab.apps => apps.value?.length,
       _Tab.contacts => contacts.allowed && !contacts.loading ? contacts.items.length : null,
-      _Tab.files => null,
+      _Tab.files || _Tab.text => null,
       _ => counts.value?.of(t.media!),
     };
     final media = _tab.media;
+    // Group Share and Share to PC send files only.
+    final textAllowed = flow.purpose == SendPurpose.nearby || flow.purpose == SendPurpose.target;
+    final tabs = [for (final t in _Tab.values) if (t != _Tab.text || textAllowed) t];
+    final canSend = selection.resolving.isEmpty && (textAllowed ? !selection.isEmpty : selection.files.isNotEmpty);
 
     return Scaffold(
       body: SafeArea(
@@ -132,10 +139,10 @@ class _SelectFilesScreenState extends ConsumerState<SelectFilesScreen> {
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-                itemCount: _Tab.values.length,
+                itemCount: tabs.length,
                 separatorBuilder: (_, _) => const SizedBox(width: 8),
                 itemBuilder: (context, i) {
-                  final t = _Tab.values[i];
+                  final t = tabs[i];
                   return _CategoryTab(
                     tab: t,
                     count: countOf(t),
@@ -150,6 +157,7 @@ class _SelectFilesScreenState extends ConsumerState<SelectFilesScreen> {
                 _Tab.files => const _FilesTab(),
                 _Tab.apps => const _AppsTab(),
                 _Tab.contacts => const _ContactsTab(),
+                _Tab.text => const _TextTab(),
                 _ when !hasAccess => _NoAccess(
                   onAllow: () async {
                     await ref.read(connectionCheckProvider.notifier).request(AppPermission.media);
@@ -163,6 +171,7 @@ class _SelectFilesScreenState extends ConsumerState<SelectFilesScreen> {
             ),
             _BottomBar(
               selection: selection,
+              canSend: canSend,
               sending: _sending,
               label: switch (flow.purpose) {
                 SendPurpose.group || SendPurpose.web => 'Done',
@@ -832,12 +841,14 @@ class _NoAccess extends StatelessWidget {
 class _BottomBar extends StatelessWidget {
   const _BottomBar({
     required this.selection,
+    required this.canSend,
     required this.onSend,
     required this.sending,
     required this.label,
   });
 
   final SelectionState selection;
+  final bool canSend;
   final VoidCallback onSend;
   final bool sending;
   final String label;
@@ -897,6 +908,10 @@ class _BottomBar extends StatelessWidget {
                     Text(
                       selection.resolving.isNotEmpty
                           ? 'Adding…'
+                          : files.isEmpty && selection.hasText
+                          ? 'A message'
+                          : selection.hasText
+                          ? '${Fmt.bytes(selection.totalBytes)} and a message'
                           : '${Fmt.bytes(selection.totalBytes)} in total',
                       style: AppText.small.copyWith(color: q.muted),
                     ),
@@ -909,12 +924,122 @@ class _BottomBar extends StatelessWidget {
                 height: 50,
                 loading: sending,
                 trailingIcon: Icons.arrow_forward_rounded,
-                onPressed: selection.files.isEmpty || selection.resolving.isNotEmpty ? null : onSend,
+                onPressed: canSend ? onSend : null,
               ),
             ],
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Text: a note, a link or a Wi-Fi password, sent with (or instead of) files.
+/// It travels inside the encrypted transfer and is never saved as a file.
+class _TextTab extends ConsumerStatefulWidget {
+  const _TextTab();
+
+  @override
+  ConsumerState<_TextTab> createState() => _TextTabState();
+}
+
+class _TextTabState extends ConsumerState<_TextTab> {
+  late final TextEditingController _controller =
+      TextEditingController(text: ref.read(selectionProvider).text);
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _set(String text) {
+    ref.read(selectionProvider.notifier).setText(text);
+    final capped = ref.read(selectionProvider).text;
+    if (capped != _controller.text) {
+      _controller.value = TextEditingValue(
+        text: capped,
+        selection: TextSelection.collapsed(offset: capped.length),
+      );
+    }
+    setState(() {});
+  }
+
+  Future<void> _paste() async {
+    final data = await Clipboard.getData(Clipboard.kTextPlain);
+    final pasted = data?.text;
+    if (!mounted) return;
+    if (pasted == null || pasted.isEmpty) {
+      showSnack(context, 'Nothing to paste');
+      return;
+    }
+    final c = _controller;
+    final sel = c.selection.isValid ? c.selection : TextSelection.collapsed(offset: c.text.length);
+    final text = c.text.replaceRange(sel.start, sel.end, pasted);
+    c.value = TextEditingValue(text: text, selection: TextSelection.collapsed(offset: sel.start + pasted.length));
+    _set(text);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final q = context.q;
+    final empty = _controller.text.isEmpty;
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+      children: [
+        TextField(
+          controller: _controller,
+          onChanged: _set,
+          minLines: 6,
+          maxLines: 12,
+          keyboardType: TextInputType.multiline,
+          textCapitalization: TextCapitalization.sentences,
+          style: const TextStyle(fontFeatures: messageFontFeatures),
+          decoration: const InputDecoration(
+            hintText: 'Type or paste a message, a link or a Wi-Fi password',
+          ),
+        ),
+        const SizedBox(height: 10),
+        Row(
+          children: [
+            OutlinedButton.icon(
+              onPressed: _paste,
+              icon: const Icon(Icons.content_paste_rounded, size: 18),
+              label: const Text('Paste'),
+            ),
+            const SizedBox(width: 8),
+            if (!empty)
+              TextButton.icon(
+                onPressed: () {
+                  _controller.clear();
+                  _set('');
+                },
+                icon: const Icon(Icons.close_rounded, size: 18),
+                label: const Text('Clear'),
+              ),
+            const Spacer(),
+            Text(
+              '${_controller.text.length} / $maxMessageLength',
+              style: AppText.tiny.copyWith(color: q.muted),
+            ),
+          ],
+        ),
+        const SizedBox(height: 14),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(Icons.lock_outline_rounded, size: 16, color: q.muted),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                'Sent end-to-end encrypted, with any files you picked. '
+                'The other phone can copy it or open a link with one tap.',
+                style: AppText.small.copyWith(color: q.muted),
+              ),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }

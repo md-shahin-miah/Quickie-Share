@@ -50,10 +50,19 @@ class OfferedFile {
 }
 
 class TransferOffer {
-  const TransferOffer({required this.transferId, required this.files});
+  const TransferOffer({required this.transferId, required this.files, this.text});
+
+  /// Longest text a transfer may carry, in characters.
+  static const maxText = 50000;
 
   final String transferId;
   final List<OfferedFile> files;
+
+  /// Text sent with (or instead of) files: a note, a link, a Wi-Fi password.
+  /// It travels inside the encrypted OFFER and is never written to disk.
+  final String? text;
+
+  bool get hasText => text != null && text!.isNotEmpty;
 
   int get totalBytes => files.fold(0, (a, f) => a + f.size);
 
@@ -68,6 +77,7 @@ class TransferOffer {
   Map<String, dynamic> toJson() => {
     'id': transferId,
     'files': [for (final f in files) f.toJson()],
+    if (hasText) 't': text,
   };
 
   static TransferOffer fromJson(Map<String, dynamic> j) {
@@ -81,7 +91,11 @@ class TransferOffer {
     for (final f in files) {
       if (f.size < 0) throw const FormatException('Negative size');
     }
-    return TransferOffer(transferId: id, files: files);
+    final text = j['t'];
+    if (text != null && (text is! String || text.length > maxText)) {
+      throw const FormatException('Bad text');
+    }
+    return TransferOffer(transferId: id, files: files, text: text as String?);
   }
 }
 

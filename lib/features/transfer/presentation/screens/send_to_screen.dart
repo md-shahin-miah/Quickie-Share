@@ -30,9 +30,9 @@ class _SendToScreenState extends ConsumerState<SendToScreen> {
   String? _sendingTo;
 
   Future<void> _send(SendTarget target, String key) async {
-    final files = ref.read(selectionProvider).list;
+    final selection = ref.read(selectionProvider);
     setState(() => _sendingTo = key);
-    final result = await ref.read(sendFilesProvider)(target, files);
+    final result = await ref.read(sendFilesProvider)(target, selection.list, text: selection.text);
     if (!mounted) return;
     setState(() => _sendingTo = null);
     result.fold((id) {
@@ -79,7 +79,10 @@ class _SendToScreenState extends ConsumerState<SendToScreen> {
                       const Icon(Icons.description_outlined, color: Colors.white, size: 14),
                       const SizedBox(width: 4),
                       Text(
-                        '${Fmt.plural(selection.files.length, 'file')} · ${Fmt.bytes(selection.totalBytes)}',
+                        selection.files.isEmpty
+                            ? 'A message'
+                            : '${Fmt.plural(selection.files.length, 'file')} · ${Fmt.bytes(selection.totalBytes)}'
+                                  '${selection.hasText ? ' + message' : ''}',
                         style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 12),
                       ),
                     ],

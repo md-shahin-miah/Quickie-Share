@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../transfer/presentation/widgets/message_card.dart' show messageFontFeatures;
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/common.dart';
 import '../../../../core/widgets/pill_button.dart';
@@ -248,9 +249,16 @@ class _Steps extends StatelessWidget {
                     TextSpan(
                       text: 'No shared Wi-Fi? Join ',
                       children: [
-                        TextSpan(text: state.hotspotSsid, style: const TextStyle(fontWeight: FontWeight.w800)),
+                        // Typed by hand: no font alternates ("2x" must not become "2×").
+                        TextSpan(
+                          text: state.hotspotSsid,
+                          style: const TextStyle(fontWeight: FontWeight.w800, fontFeatures: messageFontFeatures),
+                        ),
                         const TextSpan(text: ', password '),
-                        TextSpan(text: state.hotspotPassphrase, style: const TextStyle(fontWeight: FontWeight.w800)),
+                        TextSpan(
+                          text: state.hotspotPassphrase,
+                          style: const TextStyle(fontWeight: FontWeight.w800, fontFeatures: messageFontFeatures),
+                        ),
                       ],
                     ),
                     style: AppText.small.copyWith(color: q.muted),

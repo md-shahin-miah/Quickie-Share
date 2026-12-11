@@ -71,6 +71,7 @@ class TransferView {
     this.pausedByPeer = false,
     this.lostAt,
     this.groupId,
+    this.text,
   });
 
   final String id;
@@ -95,6 +96,10 @@ class TransferView {
   final DateTime? lostAt;
   final String? groupId;
 
+  /// A message sent with (or instead of) the files.
+  final String? text;
+  bool get hasText => text != null && text!.isNotEmpty;
+
   bool get isSend => direction == TDirection.send;
   double get fraction =>
       totalBytes == 0 ? 1 : (transferredBytes / totalBytes).clamp(0, 1);
@@ -108,5 +113,9 @@ class TransferView {
     return ms <= 0 ? 0 : totalBytes * 1000 / ms;
   }
 
-  String get summary => summarizeCategories(files.map((f) => f.category));
+  String get summary {
+    final s = summarizeCategories(files.map((f) => f.category));
+    if (!hasText) return s;
+    return files.isEmpty ? 'A message' : '$s and a message';
+  }
 }

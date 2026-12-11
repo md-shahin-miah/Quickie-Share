@@ -49,11 +49,15 @@ class PlatformChannel(private val activity: Activity, messenger: BinaryMessenger
         onLinkRequested = { address -> channel.invokeMethod("onLinkRequested", mapOf("address" to address)) },
     )
     private val pendingShared = ArrayList<Map<String, Any?>>()
+    private var pendingSharedText: String? = null
     private var pickResult: MethodChannel.Result? = null
 
     companion object {
         private const val PICK_FILES = 7301
         private const val PICK_FOLDER = 7302
+
+        /** The transfer core's message limit (TransferOffer.maxText). */
+        private const val MAX_SHARED_TEXT = 50000
     }
 
     private var multicastLock: WifiManager.MulticastLock? = null
@@ -142,6 +146,10 @@ class PlatformChannel(private val activity: Activity, messenger: BinaryMessenger
                     Documents.closeFd(call.argument<Int>("fd") ?: -1)
                     result.success(null)
                 }
+                "takeSharedText" -> {
+                    result.success(pendingSharedText)
+                    pendingSharedText = null
+                }
                 "takeSharedFiles" -> {
                     result.success(ArrayList(pendingShared))
                     pendingShared.clear()
@@ -195,8 +203,11 @@ class PlatformChannel(private val activity: Activity, messenger: BinaryMessenger
                     result.success(null)
                 }
                 "openUrl" -> {
+                    // Web links only (the privacy policy, links in received
+                    // messages): never intent:, file: or other schemes.
                     val url = call.argument<String>("url") ?: ""
-                    if (!url.startsWith("https://")) {
+                    val scheme = Uri.parse(url).scheme?.lowercase()
+                    if (scheme != "https" && scheme != "http") {
                         result.success(false)
                     } else {
                         try {
@@ -264,7 +275,14 @@ class PlatformChannel(private val activity: Activity, messenger: BinaryMessenger
             }
             else -> return
         }
-        if (uris.isEmpty()) return
+        if (uris.isEmpty()) {
+            // A link or note shared from a browser or chat: send it as text.
+            val text = intent.getStringExtra(Intent.EXTRA_TEXT)?.takeIf { it.isNotBlank() } ?: return
+            pendingSharedText = text.take(MAX_SHARED_TEXT)
+            main.post { channel.invokeMethod("onShared", null) }
+            intent.action = Intent.ACTION_MAIN
+            return
+        }
         val described = Documents.describe(ctx, uris)
         pendingShared.addAll(described)
         main.post { channel.invokeMethod("onShared", null) }

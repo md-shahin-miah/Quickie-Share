@@ -33,9 +33,12 @@ class WatchNearbyDevices implements StreamUseCase<List<NearbyDevice>, NoParams> 
 }
 
 class SendFilesParams {
-  const SendFilesParams(this.target, this.files);
+  const SendFilesParams(this.target, this.files, {this.text});
   final SendTarget target;
   final List<PickedFile> files;
+
+  /// A message sent with (or instead of) the files.
+  final String? text;
 }
 
 class SendFiles implements UseCase<Result<String>, SendFilesParams> {
@@ -43,9 +46,12 @@ class SendFiles implements UseCase<Result<String>, SendFilesParams> {
   final TransferRepository _repo;
   @override
   Future<Result<String>> call(SendFilesParams p) async {
-    if (p.files.isEmpty) return const Err(Failure('Pick at least one file'));
+    final text = p.text?.trim().isEmpty ?? true ? null : p.text;
+    if (p.files.isEmpty && text == null) {
+      return const Err(Failure('Pick at least one file or write a message'));
+    }
     try {
-      return Ok(await _repo.send(p.target, p.files));
+      return Ok(await _repo.send(p.target, p.files, text: text));
     } catch (e) {
       return Err(Failure(e.toString()));
     }

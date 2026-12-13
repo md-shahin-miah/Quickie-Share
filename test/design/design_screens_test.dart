@@ -15,11 +15,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:quickie_share/core/di/injection.dart';
 import 'package:quickie_share/core/l10n/l10n.dart';
+import 'package:quickie_share/core/entities/hotspot_problem.dart';
 import 'package:quickie_share/core/entities/picked_file.dart';
 import 'package:quickie_share/core/router/app_router.dart';
 import 'package:quickie_share/core/theme/app_theme.dart';
 import 'package:quickie_share/features/connectivity/domain/entities/connection_status.dart';
 import 'package:quickie_share/features/connectivity/presentation/providers/connectivity_provider.dart';
+import 'package:quickie_share/features/connectivity/presentation/widgets/turn_on_sheet.dart';
 import 'package:quickie_share/features/files/domain/entities/media_item.dart';
 import 'package:quickie_share/features/files/presentation/providers/media_providers.dart';
 import 'package:quickie_share/features/friends/domain/entities/friend.dart';
@@ -267,14 +269,21 @@ class _Receive extends ReceiveModeNotifier {
     // reads 9:42 however long the run takes.
     visibleUntil: DateTime.now().add(const Duration(minutes: 9, seconds: 42, milliseconds: 600)),
     phoneHotspotOn: _phoneHotspotOn,
-    // Receive always runs the direct link now.
-    hotspotSsid: 'AndroidShare_4821',
-    hotspotPassphrase: 'mango42x',
+    // Receive always opens its hotspot (unless it cannot: 3.6).
+    hotspotSsid: _hotspotProblem == null ? 'AndroidShare_4821' : null,
+    hotspotPassphrase: _hotspotProblem == null ? 'mango42x' : null,
+    hotspotProblem: _hotspotProblem,
   );
 }
 
 /// Receive with the phone's own hotspot already on (3.5).
 var _phoneHotspotOn = false;
+
+/// Receive whose hotspot could not open (3.6).
+HotspotProblem? _hotspotProblem;
+
+/// An Android 10 phone with Location off and Bluetooth off (3.7).
+var _oldPhoneOff = false;
 
 class _Selection extends SelectionNotifier {
   @override
@@ -361,14 +370,32 @@ class _Web extends WebShareNotifier {
 
 class _Connection extends ConnectionCheckNotifier {
   @override
-  Future<ConnectionStatus> build() async => const ConnectionStatus(
-    wifiEnabled: true,
-    onWifi: true,
-    nearby: PermissionStatusX.granted,
-    media: PermissionStatusX.granted,
-    bluetoothSupported: true,
-    bluetoothEnabled: false,
-  );
+  Future<ConnectionStatus> build() async => _status();
+
+  @override
+  Future<ConnectionStatus> refresh() async => _status();
+
+  ConnectionStatus _status() => _oldPhoneOff
+      ? const ConnectionStatus(
+          wifiEnabled: true,
+          onWifi: true,
+          nearby: PermissionStatusX.notNeeded,
+          media: PermissionStatusX.granted,
+          bluetoothSupported: true,
+          bluetoothEnabled: false,
+          location: PermissionStatusX.granted,
+          locationOn: false,
+          locationForHotspot: true,
+          locationForScan: true,
+        )
+      : const ConnectionStatus(
+          wifiEnabled: true,
+          onWifi: true,
+          nearby: PermissionStatusX.granted,
+          media: PermissionStatusX.granted,
+          bluetoothSupported: true,
+          bluetoothEnabled: false,
+        );
 }
 
 /// The app theme plus test-only fallbacks for scripts the app font lacks.
@@ -569,6 +596,40 @@ void main() {
     _phoneHotspotOn = true;
     addTearDown(() => _phoneHotspotOn = false);
     await shoot(t, '3.5_receive_phone_hotspot', Routes.receive);
+  });
+
+  // Android 8 to 12 with Location off: the hotspot cannot open; Receive says
+  // why and offers the fix instead of quietly working on shared Wi-Fi only.
+  testWidgets('3.6_receive_hotspot_off', (t) async {
+    _hotspotProblem = HotspotProblem.locationOff;
+    addTearDown(() => _hotspotProblem = null);
+    await shoot(t, '3.6_receive_hotspot_off', Routes.receive);
+  });
+
+  // The turn-on sheet before Receive, on an Android 10 phone with Location
+  // and Bluetooth off.
+  testWidgets('3.7_turn_on_sheet', (t) async {
+    _oldPhoneOff = true;
+    addTearDown(() => _oldPhoneOff = false);
+    await shoot(
+      t,
+      '3.7_turn_on_sheet',
+      Routes.home,
+      overlay: Positioned.fill(
+        child: Container(
+          color: const Color(0x99000000),
+          alignment: Alignment.bottomCenter,
+          child: const Material(
+            color: Colors.white,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+            child: Padding(
+              padding: EdgeInsets.only(top: 28),
+              child: TurnOnSheet(purpose: ConnectPurpose.receive),
+            ),
+          ),
+        ),
+      ),
+    );
   });
 
   testWidgets('3.2_incoming', (t) async {

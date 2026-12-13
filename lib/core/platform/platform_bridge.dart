@@ -3,6 +3,22 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 
+import '../entities/hotspot_problem.dart';
+
+/// What went wrong when [PlatformBridge.startHotspot] failed.
+HotspotProblem hotspotProblemOf(Object error) {
+  if (error is! PlatformException2) return HotspotProblem.failed;
+  return switch (error.code) {
+    'location_off' => HotspotProblem.locationOff,
+    'permission' => HotspotProblem.permission,
+    'incompatible_mode' => HotspotProblem.otherHotspotOn,
+    'tethering_disallowed' => HotspotProblem.blocked,
+    'no_channel' => HotspotProblem.noChannel,
+    'unsupported' => HotspotProblem.unsupported,
+    _ => HotspotProblem.failed,
+  };
+}
+
 /// Credentials of a local-only hotspot this phone is hosting.
 class HotspotInfo {
   const HotspotInfo({required this.ssid, required this.passphrase, this.security});
@@ -97,6 +113,10 @@ class PlatformBridge {
   final _blePeers = StreamController<BlePeerEvent>.broadcast();
   final _linkRequests = StreamController<String>.broadcast();
   final _shared = StreamController<void>.broadcast();
+  final _hotspotStopped = StreamController<void>.broadcast();
+
+  /// Android closed the hotspot after it had started.
+  Stream<void> get hotspotStopped => _hotspotStopped.stream;
 
   final bool _isAndroid;
   bool get _android => _isAndroid;
@@ -122,6 +142,8 @@ class PlatformBridge {
         _linkRequests.add((args as Map<Object?, Object?>)['address'] as String);
       case 'onShared':
         _shared.add(null);
+      case 'onHotspotStopped':
+        _hotspotStopped.add(null);
     }
     return null;
   }
@@ -192,6 +214,18 @@ class PlatformBridge {
 
   Future<void> openWifiSettings() => _call<void>('openWifiSettings');
   Future<void> openBluetoothSettings() => _call<void>('openBluetoothSettings');
+
+  /// The phone's Location switch. Android 12 and older need it on to open a
+  /// hotspot (8 to 12) or scan for Bluetooth (11 and older).
+  Future<bool> locationOn() async => await _call<bool>('locationOn') ?? true;
+  Future<void> openLocationSettings() => _call<void>('openLocationSettings');
+
+  /// Turns Wi-Fi on in place (Android 9 and older) or opens the Wi-Fi panel;
+  /// true when it is on now.
+  Future<bool> enableWifi() async => await _call<bool>('enableWifi') ?? true;
+
+  /// The system "turn on Bluetooth?" dialog; true when Bluetooth is on now.
+  Future<bool> enableBluetooth() async => await _call<bool>('enableBluetooth') ?? false;
 
   // Storage -------------------------------------------------------------------
 

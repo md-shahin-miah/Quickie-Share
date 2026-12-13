@@ -48,6 +48,7 @@ class ConnectivityRepositoryImpl implements ConnectivityRepository {
         : PermissionStatusX.notNeeded;
     final media = await _mediaStatus();
     final ble = await _bridge.bleState();
+    final android = Platform.isAndroid;
     return ConnectionStatus(
       wifiEnabled: wifi.enabled,
       onWifi: wifi.connected,
@@ -55,7 +56,38 @@ class ConnectivityRepositoryImpl implements ConnectivityRepository {
       media: media,
       bluetoothSupported: ble.supported,
       bluetoothEnabled: ble.enabled,
+      location: _needsLocation
+          ? _map(await ph.Permission.locationWhenInUse.status)
+          : PermissionStatusX.notNeeded,
+      locationOn: _needsLocation ? await _bridge.locationOn() : true,
+      // Android 8 to 12 open a hotspot only with location; 11 and older scan
+      // for Bluetooth only with it (Android 7 hosts no hotspot at all).
+      locationForHotspot: android && sdkInt >= 26 && sdkInt <= 32,
+      locationForScan: android && sdkInt < 31 && ble.supported,
     );
+  }
+
+  bool get _needsLocation => Platform.isAndroid && sdkInt <= 32;
+
+  @override
+  Future<PermissionStatusX> requestLocation() async {
+    if (!_needsLocation) return PermissionStatusX.notNeeded;
+    return _map(await ph.Permission.locationWhenInUse.request());
+  }
+
+  @override
+  Future<void> openLocationSettings() => _bridge.openLocationSettings();
+
+  @override
+  Future<bool> enableWifi() => _bridge.enableWifi();
+
+  @override
+  Future<bool> enableBluetooth() async {
+    // Android 12+ shows the dialog only with "Nearby devices" allowed.
+    if (_hasNearbyPermission && !(await ph.Permission.bluetoothConnect.status).isGranted) {
+      if (!(await ph.Permission.bluetoothConnect.request()).isGranted) return false;
+    }
+    return _bridge.enableBluetooth();
   }
 
   Future<PermissionStatusX> _mediaStatus() async {

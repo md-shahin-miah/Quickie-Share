@@ -1844,4 +1844,84 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get turnOff => 'Turn off';
+
+  @override
+  String get hotspotOpening => 'ہاٹ اسپاٹ آن ہو رہا ہے…';
+
+  @override
+  String get hotspotOn => 'ہاٹ اسپاٹ آن ہے';
+
+  @override
+  String get hotspotOff => 'ہاٹ اسپاٹ بند ہے';
+
+  @override
+  String get hotspotNeedsLocation =>
+      'ہاٹ اسپاٹ آن کرنے کے لیے Android میں لوکیشن آن ہونی چاہیے۔';
+
+  @override
+  String get hotspotNeedsPermission =>
+      'ہاٹ اسپاٹ آن کرنے کے لیے Quickie کو اجازت دیں۔';
+
+  @override
+  String get hotspotOtherOn =>
+      'کوئی دوسرا ہاٹ اسپاٹ آن ہے۔ اسے بند کر کے دوبارہ کوشش کریں۔';
+
+  @override
+  String get hotspotBlocked => 'اس فون پر ہاٹ اسپاٹ بند کیے گئے ہیں۔';
+
+  @override
+  String get hotspotNoChannel =>
+      'ابھی کوئی خالی Wi-Fi چینل نہیں ہے۔ دوبارہ کوشش کریں۔';
+
+  @override
+  String get hotspotUnsupported =>
+      'یہ فون ہاٹ اسپاٹ نہیں کھول سکتا۔ اس کے بجائے ایک ہی Wi-Fi استعمال کریں۔';
+
+  @override
+  String get hotspotFailed => 'ہاٹ اسپاٹ آن نہیں ہوا۔ دوبارہ کوشش کریں۔';
+
+  @override
+  String get show => 'دکھائیں';
+
+  @override
+  String get turnOnToConnect => 'جڑنے کے لیے یہ آن کریں';
+
+  @override
+  String get turnOnReceiveExplain =>
+      'تاکہ دوسرا فون آپ کو ڈھونڈ سکے اور آپ کے ہاٹ اسپاٹ سے جڑ سکے۔';
+
+  @override
+  String get turnOnSendExplain =>
+      'تاکہ Quickie آس پاس کے فونز ڈھونڈ کر ان سے جڑ سکے۔';
+
+  @override
+  String get locationAccess => 'لوکیشن کی اجازت';
+
+  @override
+  String get locationForHotspotExplain =>
+      'ہاٹ اسپاٹ کھولنے کے لیے Android کو اس کی ضرورت ہے۔ Quickie کبھی نہیں دیکھتا کہ آپ کہاں ہیں۔';
+
+  @override
+  String get locationForScanExplain =>
+      'Bluetooth سے فون ڈھونڈنے کے لیے Android کو اس کی ضرورت ہے۔ Quickie کبھی نہیں دیکھتا کہ آپ کہاں ہیں۔';
+
+  @override
+  String get locationSwitchExplain =>
+      'لوکیشن آن کریں۔ بعد میں آپ اسے دوبارہ بند کر سکتے ہیں۔';
+
+  @override
+  String get wifiToJoinExplain => 'دوسرے فون کے ہاٹ اسپاٹ سے جڑنے کے لیے ضروری';
+
+  @override
+  String get turnOnAll => 'سب آن کریں';
+
+  @override
+  String get skip => 'چھوڑیں';
+
+  @override
+  String get permissionsExplainMany =>
+      'آس پاس کے فونز ڈھونڈنے اور آپ کی فائلیں بھیجنے کے لیے Quickie کو یہ اجازتیں چاہییں۔';
+
+  @override
+  String get hotspotStopped => 'ہاٹ اسپاٹ بند ہو گیا۔ دوبارہ کوشش کریں۔';
 }

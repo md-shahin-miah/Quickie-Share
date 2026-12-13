@@ -1,3 +1,4 @@
+import '../../../../core/entities/hotspot_problem.dart';
 import '../../../friends/domain/entities/friend.dart';
 import 'nearby_device.dart';
 
@@ -87,11 +88,16 @@ class ReceiveInfo {
     this.hotspotSsid,
     this.hotspotPassphrase,
     this.phoneHotspotOn = false,
+    this.hotspotProblem,
   });
 
   /// The phone's own hotspot (from Settings) is on: Android allows no direct
   /// link next to it, so the other phone joins that hotspot instead.
   final bool phoneHotspotOn;
+
+  /// Why Receive could not open its hotspot; null while it is on (or the
+  /// phone's own hotspot is).
+  final HotspotProblem? hotspotProblem;
 
   /// Six characters, unformatted.
   final String code;

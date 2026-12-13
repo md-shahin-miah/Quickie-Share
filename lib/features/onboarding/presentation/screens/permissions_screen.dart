@@ -6,14 +6,16 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/common.dart';
 import '../../../../core/widgets/pill_button.dart';
+import '../../../connectivity/domain/entities/connection_status.dart';
 import '../../../connectivity/domain/usecases/connectivity_usecases.dart';
 import '../../../connectivity/presentation/providers/connectivity_provider.dart';
 import '../../../profile/presentation/providers/profile_provider.dart';
 import '../widgets/step_header.dart';
 import '../../../../core/l10n/l10n.dart';
 
-/// 1.3 Allow access: two permissions, explained before Android asks.
-/// Never location.
+/// 1.3 Allow access: the permissions, explained before Android asks. Location
+/// only on Android 12 and older, where the hotspot cannot open without it
+/// (other sharing apps ask for it there too); never on 13+.
 class PermissionsScreen extends ConsumerStatefulWidget {
   const PermissionsScreen({super.key});
 
@@ -29,6 +31,7 @@ class _PermissionsScreenState extends ConsumerState<PermissionsScreen> {
     if (ask) {
       final request = ref.read(requestPermissionProvider);
       await request(AppPermission.nearby);
+      await request(AppPermission.location);
       await request(AppPermission.media);
     }
     await ref.read(profileProvider.notifier).completeOnboarding();
@@ -38,6 +41,11 @@ class _PermissionsScreenState extends ConsumerState<PermissionsScreen> {
   @override
   Widget build(BuildContext context) {
     final q = context.q;
+    final status = ref.watch(connectionCheckProvider).value;
+    // "Nearby devices" exists from Android 12; location matters on 12 and
+    // older. On 11 and older Location takes the Nearby card's place.
+    final showLocation = status != null && status.locationNeeded;
+    final showNearby = !showLocation || status.nearby != PermissionStatusX.notNeeded;
     return Scaffold(
       backgroundColor: q.surface,
       body: SafeArea(
@@ -57,18 +65,29 @@ class _PermissionsScreenState extends ConsumerState<PermissionsScreen> {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    tr.permissionsExplain,
+                    showNearby && showLocation ? tr.permissionsExplainMany : tr.permissionsExplain,
                     textAlign: TextAlign.center,
                     style: AppText.body.copyWith(color: q.muted),
                   ),
                   const SizedBox(height: 22),
-                  _PermissionCard(
-                    icon: Icons.wifi_rounded,
-                    color: AppColors.primary,
-                    title: tr.nearbyDevices,
-                    subtitle: tr.nearbyDevicesExplain,
-                  ),
-                  const SizedBox(height: 10),
+                  if (showNearby) ...[
+                    _PermissionCard(
+                      icon: Icons.wifi_rounded,
+                      color: AppColors.primary,
+                      title: tr.nearbyDevices,
+                      subtitle: tr.nearbyDevicesExplain,
+                    ),
+                    const SizedBox(height: 10),
+                  ],
+                  if (showLocation) ...[
+                    _PermissionCard(
+                      icon: Icons.location_on_outlined,
+                      color: AppColors.orange,
+                      title: tr.locationAccess,
+                      subtitle: status.locationForHotspot ? tr.locationForHotspotExplain : tr.locationForScanExplain,
+                    ),
+                    const SizedBox(height: 10),
+                  ],
                   _PermissionCard(
                     icon: Icons.image_outlined,
                     color: AppColors.green,

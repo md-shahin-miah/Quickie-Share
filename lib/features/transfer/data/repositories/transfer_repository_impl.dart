@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:quickie_core/quickie_core.dart' as core;
 
+import '../../../../core/entities/hotspot_problem.dart';
 import '../../../../core/entities/picked_file.dart';
 import '../../../../core/platform/platform_bridge.dart';
 import '../../../friends/domain/entities/friend.dart';
@@ -75,6 +76,7 @@ class TransferRepositoryImpl implements TransferRepository {
   DateTime _visibleUntil = DateTime.now();
   Timer? _receiveTimer;
   HotspotInfo? _hotspot;
+  HotspotProblem? _hotspotProblem;
   final _receiveInfoController = StreamController<ReceiveInfo>.broadcast();
 
   core.PeerInfo myInfo() {
@@ -115,7 +117,16 @@ class TransferRepositoryImpl implements TransferRepository {
     _announce();
     _profile.watch().listen((_) => _announce());
     _ble.linkRequests.listen(_onLinkRequested);
+    _bridge.hotspotStopped.listen((_) => _onHotspotStopped());
     unawaited(core.ReceiveServer.cleanStalePartials(root));
+  }
+
+  /// Android closed the hotspot: Receive must stop showing it as on.
+  Future<void> _onHotspotStopped() async {
+    if (_hotspot == null) return;
+    _hotspot = null;
+    _hotspotProblem = HotspotProblem.stopped;
+    if (_receiveMode) _receiveInfoController.add(await _receiveInfo());
   }
 
   /// A phone that heard us over Bluetooth asks for a direct link: start the
@@ -143,8 +154,11 @@ class TransferRepositoryImpl implements TransferRepository {
           port: _server!.port!,
         ).encode(),
       );
-    } catch (_) {
+    } catch (e) {
       await _ble.respondLink(address, LinkOffer.refusal());
+      // Show Receive why the asking phone could not connect.
+      _hotspotProblem = hotspotProblemOf(e);
+      _receiveInfoController.add(await _receiveInfo());
     }
   }
 
@@ -368,18 +382,41 @@ class TransferRepositoryImpl implements TransferRepository {
     _announce();
     _network.discovery.query();
     unawaited(_advertiseBle());
-    // Open the direct link straight away, like other sharing apps do, so the
-    // QR code always carries it: a sender on another Wi-Fi (or none) joins
-    // it with one tap, without waiting for a Bluetooth request that may never
+    // Open the hotspot straight away, like other sharing apps do, so the QR
+    // code always carries it: a sender on another Wi-Fi (or none) joins it
+    // with one tap, without waiting for a Bluetooth request that may never
     // come. Phones on the same Wi-Fi still connect over it first. On phones
     // that cannot run a hotspot and Wi-Fi at once, Wi-Fi drops while Receive
     // is open. With the phone's own hotspot on, Android allows no second one;
-    // other phones join that hotspot instead.
-    try {
-      final phoneHotspot = await NetworkDataSource.phoneHotspotAddress();
-      if (phoneHotspot == null) await startDirectLink();
-    } catch (_) {}
+    // other phones join that hotspot instead. If it cannot open, Receive
+    // shows why (Location off, permission...) with a fix.
+    final phoneHotspot = await NetworkDataSource.phoneHotspotAddress();
+    if (phoneHotspot == null) await _openHotspot();
     return _receiveInfo();
+  }
+
+  /// Opens the hotspot, remembering why when it cannot. Calls that overlap
+  /// (Fix tapped while coming back from Settings) share one attempt.
+  Future<void> _openHotspot() => _opening ??= () async {
+    try {
+      await startDirectLink();
+      _hotspotProblem = null;
+    } catch (e) {
+      _hotspotProblem = hotspotProblemOf(e);
+    } finally {
+      _opening = null;
+    }
+  }();
+  Future<void>? _opening;
+
+  @override
+  Future<ReceiveInfo> retryHotspot() async {
+    if (_hotspot == null && await NetworkDataSource.phoneHotspotAddress() == null) {
+      await _openHotspot();
+    }
+    final info = await _receiveInfo();
+    _receiveInfoController.add(info);
+    return info;
   }
 
   @override
@@ -389,6 +426,7 @@ class TransferRepositoryImpl implements TransferRepository {
   void leaveReceiveMode() {
     _receiveMode = false;
     _code = null;
+    _hotspotProblem = null;
     _receiveTimer?.cancel();
     _receiveTimer = null;
     _announce();
@@ -446,6 +484,7 @@ class TransferRepositoryImpl implements TransferRepository {
       passphrase: hotspot?.passphrase,
       security: hotspot?.security,
     );
+    final phoneHotspotOn = hotspot == null && await NetworkDataSource.phoneHotspotAddress() != null;
     return ReceiveInfo(
       code: _code ?? '',
       qrData: qr.encode(),
@@ -454,7 +493,8 @@ class TransferRepositoryImpl implements TransferRepository {
       visibleUntil: _visibleUntil,
       hotspotSsid: hotspot?.ssid,
       hotspotPassphrase: hotspot?.passphrase,
-      phoneHotspotOn: hotspot == null && await NetworkDataSource.phoneHotspotAddress() != null,
+      phoneHotspotOn: phoneHotspotOn,
+      hotspotProblem: hotspot == null && !phoneHotspotOn ? _hotspotProblem ?? HotspotProblem.failed : null,
     );
   }
 

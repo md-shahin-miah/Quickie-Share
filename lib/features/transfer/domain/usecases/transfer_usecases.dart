@@ -101,6 +101,7 @@ class ReceiveMode {
   Stream<ReceiveInfo> watch() => _repo.watchReceiveInfo();
   void leave() => _repo.leaveReceiveMode();
   Future<ReceiveInfo> startDirectLink() => _repo.startDirectLink();
+  Future<ReceiveInfo> retryHotspot() => _repo.retryHotspot();
   Future<void> stopDirectLink() => _repo.stopDirectLink();
 }
 

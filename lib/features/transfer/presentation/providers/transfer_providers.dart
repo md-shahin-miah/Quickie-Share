@@ -79,8 +79,9 @@ class ReceiveModeNotifier extends AsyncNotifier<ReceiveInfo> {
     return mode.enter();
   }
 
-  Future<void> startDirectLink() async {
-    state = await AsyncValue.guard(sl<ReceiveMode>().startDirectLink);
+  /// Tries the hotspot again; the QR code stays up either way.
+  Future<void> retryHotspot() async {
+    state = AsyncData(await sl<ReceiveMode>().retryHotspot());
   }
 }
 

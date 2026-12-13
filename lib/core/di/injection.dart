@@ -127,6 +127,7 @@ Future<void> configureDependencies() async {
     ..registerFactory(() => RequestPermission(sl()))
     ..registerFactory(() => OpenSystemSettings(sl()))
     ..registerFactory(() => OpenBluetoothSettings(sl()))
+    ..registerFactory(() => TurnOn(sl()))
     ..registerFactory(() => GetMediaCounts(sl()))
     ..registerFactory(() => LoadMediaPage(sl()))
     ..registerFactory(() => LoadThumbnail(sl()))

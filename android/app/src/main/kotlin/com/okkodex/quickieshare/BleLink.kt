@@ -38,8 +38,10 @@ import java.util.UUID
  *    local-only hotspot and answers with the hotspot name and password. The
  *    file transfer then runs over Wi-Fi with full end-to-end encryption.
  *
- * Scanning is enabled on Android 12+ only, where BLUETOOTH_SCAN can be
- * declared neverForLocation; older Android would require location access.
+ * On Android 12+ scanning needs only BLUETOOTH_SCAN (declared
+ * neverForLocation). Older Android lets apps scan only with location access
+ * and the phone's Location switched on, as other sharing apps ask for there;
+ * without them a sender still finds phones on the same Wi-Fi or by QR code.
  */
 @SuppressLint("MissingPermission")
 class BleLink(
@@ -72,7 +74,8 @@ class BleLink(
 
     val enabled: Boolean get() = adapter?.isEnabled == true
 
-    val canScan: Boolean get() = Build.VERSION.SDK_INT >= 31
+    val canScan: Boolean
+        get() = Build.VERSION.SDK_INT >= 31 || (LocationGate.permitted(ctx) && LocationGate.isOn(ctx))
 
     // -------------------------------------------------------------------------
     // Receiving side

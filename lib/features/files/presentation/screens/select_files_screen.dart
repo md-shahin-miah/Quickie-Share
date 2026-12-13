@@ -10,8 +10,10 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/common.dart';
 import '../../../../core/widgets/pill_button.dart';
+import '../../../connectivity/domain/entities/connection_status.dart';
 import '../../../connectivity/domain/usecases/connectivity_usecases.dart';
 import '../../../connectivity/presentation/providers/connectivity_provider.dart';
+import '../../../connectivity/presentation/widgets/turn_on_sheet.dart';
 import '../../../transfer/presentation/providers/transfer_providers.dart';
 import '../../../transfer/presentation/widgets/message_card.dart' show messageFontFeatures;
 import '../../domain/entities/media_item.dart';
@@ -70,6 +72,12 @@ class _SelectFilesScreenState extends ConsumerState<SelectFilesScreen> {
     final selection = ref.read(selectionProvider);
     if (selection.isEmpty) return;
     final flow = ref.read(sendFlowProvider);
+    // Sending to a phone: Wi-Fi, Bluetooth and permissions first, like other
+    // sharing apps ask before they search.
+    if (flow.purpose == SendPurpose.nearby || flow.purpose == SendPurpose.target) {
+      await ensureReadyToConnect(context, ref, ConnectPurpose.send);
+      if (!mounted) return;
+    }
     switch (flow.purpose) {
       case SendPurpose.nearby:
         context.push(Routes.sendTo);

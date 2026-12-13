@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/entities/picked_file.dart';
 import '../../../../core/error/failure.dart';
+import '../../../../core/l10n/hotspot_problem_text.dart';
 import '../../../transfer/domain/usecases/transfer_usecases.dart';
 import '../../domain/entities/group_state.dart';
 import '../../domain/usecases/group_usecases.dart';
@@ -34,7 +35,7 @@ class GroupHostNotifier extends AsyncNotifier<GroupHostState> {
     } on SocketException catch (e) {
       return e.message;
     } catch (e) {
-      return '$e';
+      return hotspotErrorText(e);
     }
   }
 }

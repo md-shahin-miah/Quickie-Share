@@ -1852,4 +1852,84 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get turnOff => 'Turn off';
+
+  @override
+  String get hotspotOpening => 'Abrindo o hotspot…';
+
+  @override
+  String get hotspotOn => 'Hotspot ligado';
+
+  @override
+  String get hotspotOff => 'Hotspot desligado';
+
+  @override
+  String get hotspotNeedsLocation =>
+      'O Android precisa da Localização ligada para abrir o hotspot.';
+
+  @override
+  String get hotspotNeedsPermission => 'Permita que o Quickie abra o hotspot.';
+
+  @override
+  String get hotspotOtherOn =>
+      'Outro hotspot está ligado. Desligue-o e tente de novo.';
+
+  @override
+  String get hotspotBlocked => 'Hotspots estão bloqueados neste celular.';
+
+  @override
+  String get hotspotNoChannel =>
+      'Nenhum canal de Wi-Fi livre agora. Tente de novo.';
+
+  @override
+  String get hotspotUnsupported =>
+      'Este celular não consegue abrir um hotspot. Use o mesmo Wi-Fi.';
+
+  @override
+  String get hotspotFailed => 'O hotspot não abriu. Tente de novo.';
+
+  @override
+  String get show => 'Ver';
+
+  @override
+  String get turnOnToConnect => 'Ligue isto para conectar';
+
+  @override
+  String get turnOnReceiveExplain =>
+      'Para o outro celular encontrar você e entrar no seu hotspot.';
+
+  @override
+  String get turnOnSendExplain =>
+      'Para o Quickie encontrar celulares por perto e se conectar a eles.';
+
+  @override
+  String get locationAccess => 'Acesso à localização';
+
+  @override
+  String get locationForHotspotExplain =>
+      'O Android precisa disso para abrir um hotspot. O Quickie nunca lê onde você está.';
+
+  @override
+  String get locationForScanExplain =>
+      'O Android precisa disso para encontrar celulares por Bluetooth. O Quickie nunca lê onde você está.';
+
+  @override
+  String get locationSwitchExplain =>
+      'Ligue a Localização. Você pode desligá-la de novo depois.';
+
+  @override
+  String get wifiToJoinExplain =>
+      'Necessário para entrar no hotspot do outro celular';
+
+  @override
+  String get turnOnAll => 'Ligar tudo';
+
+  @override
+  String get skip => 'Pular';
+
+  @override
+  String get permissionsExplainMany =>
+      'O Quickie precisa destas permissões para encontrar celulares por perto e enviar seus arquivos.';
+
+  @override
+  String get hotspotStopped => 'O hotspot foi fechado. Tente de novo.';
 }

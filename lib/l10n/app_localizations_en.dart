@@ -1846,4 +1846,82 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get turnOff => 'Turn off';
+
+  @override
+  String get hotspotOpening => 'Opening hotspot…';
+
+  @override
+  String get hotspotOn => 'Hotspot on';
+
+  @override
+  String get hotspotOff => 'Hotspot is off';
+
+  @override
+  String get hotspotNeedsLocation =>
+      'Android needs Location on to open the hotspot.';
+
+  @override
+  String get hotspotNeedsPermission => 'Allow Quickie to open the hotspot.';
+
+  @override
+  String get hotspotOtherOn =>
+      'Another hotspot is on. Turn it off, then try again.';
+
+  @override
+  String get hotspotBlocked => 'Hotspots are blocked on this phone.';
+
+  @override
+  String get hotspotNoChannel => 'No free Wi-Fi channel right now. Try again.';
+
+  @override
+  String get hotspotUnsupported =>
+      'This phone can\'t open a hotspot. Use the same Wi-Fi instead.';
+
+  @override
+  String get hotspotFailed => 'The hotspot didn\'t open. Try again.';
+
+  @override
+  String get show => 'Show';
+
+  @override
+  String get turnOnToConnect => 'Turn these on to connect';
+
+  @override
+  String get turnOnReceiveExplain =>
+      'So the other phone can find you and join your hotspot.';
+
+  @override
+  String get turnOnSendExplain =>
+      'So Quickie can find phones nearby and join them.';
+
+  @override
+  String get locationAccess => 'Location access';
+
+  @override
+  String get locationForHotspotExplain =>
+      'Android needs it to open a hotspot. Quickie never reads where you are.';
+
+  @override
+  String get locationForScanExplain =>
+      'Android needs it to find phones over Bluetooth. Quickie never reads where you are.';
+
+  @override
+  String get locationSwitchExplain =>
+      'Switch Location on. You can turn it off again afterwards.';
+
+  @override
+  String get wifiToJoinExplain => 'Needed to join the other phone\'s hotspot';
+
+  @override
+  String get turnOnAll => 'Turn on all';
+
+  @override
+  String get skip => 'Skip';
+
+  @override
+  String get permissionsExplainMany =>
+      'Quickie needs these permissions to find phones nearby and send your files.';
+
+  @override
+  String get hotspotStopped => 'The hotspot was closed. Try again.';
 }

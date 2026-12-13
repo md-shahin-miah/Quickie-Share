@@ -7,6 +7,8 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/common.dart';
 import '../../../../core/widgets/q_avatar.dart';
+import '../../../connectivity/domain/entities/connection_status.dart';
+import '../../../connectivity/presentation/widgets/turn_on_sheet.dart';
 import '../../../friends/domain/entities/friend.dart';
 import '../../../friends/presentation/providers/friends_provider.dart';
 import '../../../history/presentation/providers/history_provider.dart';
@@ -24,6 +26,13 @@ class HomeScreen extends ConsumerWidget {
   void _startSend(BuildContext context, WidgetRef ref, [SendFlow flow = const SendFlow()]) {
     ref.read(sendFlowProvider.notifier).set(flow);
     context.push(Routes.select);
+  }
+
+  /// Like other sharing apps: what the hotspot needs (Location on Android 12
+  /// and older, permissions, Bluetooth) is turned on first.
+  Future<void> _openReceive(BuildContext context, WidgetRef ref) async {
+    await ensureReadyToConnect(context, ref, ConnectPurpose.receive);
+    if (context.mounted) context.push(Routes.receive);
   }
 
   @override
@@ -141,7 +150,7 @@ class HomeScreen extends ConsumerWidget {
                             icon: Icons.arrow_downward_rounded,
                             color: AppColors.orange,
                             label: tr.receive,
-                            onTap: () => context.push(Routes.receive),
+                            onTap: () => _openReceive(context, ref),
                           ),
                         ],
                       ),

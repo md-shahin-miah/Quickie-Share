@@ -1,6 +1,8 @@
 package com.okkodex.quickieshare
 
 import android.app.Activity
+import android.bluetooth.BluetoothAdapter
+import android.bluetooth.BluetoothManager
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -12,6 +14,7 @@ import android.net.Network
 import android.net.NetworkCapabilities
 import android.net.NetworkRequest
 import android.net.wifi.SoftApConfiguration
+import android.net.wifi.WifiConfiguration
 import android.net.wifi.WifiManager
 import android.net.wifi.WifiNetworkSpecifier
 import android.os.Build
@@ -29,8 +32,10 @@ import io.flutter.plugin.common.MethodChannel
  * hotspot, the multicast lock discovery needs, media scanning, free space and
  * the transfer foreground service.
  *
- * No location APIs are used. On Android 13+ the hotspot needs only
- * NEARBY_WIFI_DEVICES (declared neverForLocation).
+ * No location is ever read. On Android 13+ the hotspot needs only
+ * NEARBY_WIFI_DEVICES (declared neverForLocation); Android 8 to 12 need
+ * location access and the Location switch on before they open one
+ * (see [LocationGate]).
  */
 class PlatformChannel(private val activity: Activity, messenger: BinaryMessenger) :
     MethodChannel.MethodCallHandler {
@@ -52,10 +57,12 @@ class PlatformChannel(private val activity: Activity, messenger: BinaryMessenger
     private var pendingSharedText: String? = null
     private val fastLink = FastLink(activity.applicationContext)
     private var pickResult: MethodChannel.Result? = null
+    private var bluetoothResult: MethodChannel.Result? = null
 
     companion object {
         private const val PICK_FILES = 7301
         private const val PICK_FOLDER = 7302
+        private const val ENABLE_BLUETOOTH = 7303
 
         /** The transfer core's message limit (TransferOffer.maxText). */
         private const val MAX_SHARED_TEXT = 50000
@@ -64,6 +71,9 @@ class PlatformChannel(private val activity: Activity, messenger: BinaryMessenger
     private var multicastLock: WifiManager.MulticastLock? = null
     private var hotspot: WifiManager.LocalOnlyHotspotReservation? = null
     private var joinCallback: ConnectivityManager.NetworkCallback? = null
+
+    /** Android 9 and older: the hotspot entry this app added, removed on leave. */
+    private var legacyNetworkId = -1
 
     init {
         channel.setMethodCallHandler(this)
@@ -87,9 +97,15 @@ class PlatformChannel(private val activity: Activity, messenger: BinaryMessenger
                     result.success(null)
                 }
                 "startHotspot" -> {
-                    // High-speed mode: Wi-Fi Direct on 5 GHz first, the
-                    // ordinary local-only hotspot if that is not possible.
-                    if (call.argument<Boolean>("fast") == true && fastLink.supported()) {
+                    // Android 8 to 12 refuse a hotspot while Location is off,
+                    // with only a bare SecurityException: say why up front.
+                    if (Build.VERSION.SDK_INT < 26) {
+                        result.error("unsupported", "A hotspot needs Android 8 or newer", null)
+                    } else if (LocationGate.neededForHotspot && !LocationGate.isOn(ctx)) {
+                        result.error("location_off", "Turn on Location to open the hotspot", null)
+                    } else if (call.argument<Boolean>("fast") == true && fastLink.supported()) {
+                        // High-speed mode: Wi-Fi Direct on 5 GHz first, the
+                        // ordinary local-only hotspot if that is not possible.
                         fastLink.start { info ->
                             if (info != null) result.success(info) else startHotspot(result)
                         }
@@ -125,6 +141,27 @@ class PlatformChannel(private val activity: Activity, messenger: BinaryMessenger
                 "wifiState" -> result.success(
                     mapOf("enabled" to wifi.isWifiEnabled, "connected" to isOnWifi()),
                 )
+                // The phone's Location switch (never the location itself).
+                "locationOn" -> result.success(LocationGate.isOn(ctx))
+                "openLocationSettings" -> {
+                    activity.startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS))
+                    result.success(null)
+                }
+                // Turns Wi-Fi on in place where Android still allows it (9 and
+                // older); from 10 the system Wi-Fi panel. True when it is on.
+                "enableWifi" -> {
+                    if (wifi.isWifiEnabled) {
+                        result.success(true)
+                    } else if (Build.VERSION.SDK_INT < 29) {
+                        @Suppress("DEPRECATION")
+                        result.success(wifi.setWifiEnabled(true))
+                    } else {
+                        activity.startActivity(Intent(Settings.Panel.ACTION_WIFI))
+                        result.success(false)
+                    }
+                }
+                // The system "turn on Bluetooth?" dialog; true when it is on.
+                "enableBluetooth" -> enableBluetooth(result)
                 "openWifiSettings" -> {
                     val intent = if (Build.VERSION.SDK_INT >= 29) {
                         Intent(Settings.Panel.ACTION_WIFI)
@@ -362,7 +399,29 @@ class PlatformChannel(private val activity: Activity, messenger: BinaryMessenger
         activity.startActivityForResult(intent, code)
     }
 
+    private fun enableBluetooth(result: MethodChannel.Result) {
+        val adapter = (ctx.getSystemService(Context.BLUETOOTH_SERVICE) as BluetoothManager?)?.adapter
+        if (adapter == null) return result.success(false)
+        if (adapter.isEnabled) return result.success(true)
+        bluetoothResult?.success(false)
+        bluetoothResult = result
+        try {
+            @Suppress("DEPRECATION")
+            activity.startActivityForResult(Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE), ENABLE_BLUETOOTH)
+        } catch (_: Exception) {
+            // No permission yet or no such dialog on this phone: Settings.
+            bluetoothResult = null
+            activity.startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS))
+            result.success(false)
+        }
+    }
+
     fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (requestCode == ENABLE_BLUETOOTH) {
+            bluetoothResult?.success(resultCode == Activity.RESULT_OK)
+            bluetoothResult = null
+            return
+        }
         if (requestCode != PICK_FILES && requestCode != PICK_FOLDER) return
         val result = pickResult ?: return
         pickResult = null
@@ -429,7 +488,7 @@ class PlatformChannel(private val activity: Activity, messenger: BinaryMessenger
 
     private fun startHotspot(result: MethodChannel.Result) {
         if (Build.VERSION.SDK_INT < 26) {
-            result.error("unsupported", "A direct link needs Android 8 or newer", null)
+            result.error("unsupported", "A hotspot needs Android 8 or newer", null)
             return
         }
         hotspot?.let {
@@ -449,21 +508,32 @@ class PlatformChannel(private val activity: Activity, messenger: BinaryMessenger
             override fun onFailed(reason: Int) {
                 if (!replied) {
                     replied = true
-                    val message = when (reason) {
-                        ERROR_TETHERING_DISALLOWED -> "Hotspots are turned off on this phone"
-                        ERROR_INCOMPATIBLE_MODE -> "Turn off your Wi-Fi hotspot and try again"
-                        ERROR_NO_CHANNEL -> "No free Wi-Fi channel right now"
-                        else -> "The phone could not start a direct link"
+                    // The code tells Dart which fix to offer; the message is
+                    // for logs only (the app shows its own, translated).
+                    val (code, message) = when (reason) {
+                        ERROR_TETHERING_DISALLOWED -> "tethering_disallowed" to "Hotspots are turned off on this phone"
+                        ERROR_INCOMPATIBLE_MODE -> "incompatible_mode" to "Turn off your Wi-Fi hotspot and try again"
+                        ERROR_NO_CHANNEL -> "no_channel" to "No free Wi-Fi channel right now"
+                        else -> "hotspot_failed" to "The phone could not open a hotspot"
                     }
-                    result.error("hotspot_failed", message, reason)
+                    result.error(code, message, reason)
+                } else {
+                    // Android closed it after it had started (Wi-Fi came back
+                    // on a phone that cannot run both, say).
+                    hotspot = null
+                    notifyHotspotStopped()
                 }
             }
 
             override fun onStopped() {
                 hotspot = null
+                notifyHotspotStopped()
             }
         }, main)
     }
+
+    /** Tells Dart the hotspot it was showing is gone, so no screen claims it is on. */
+    private fun notifyHotspotStopped() = main.post { channel.invokeMethod("onHotspotStopped", null) }
 
     private fun describe(r: WifiManager.LocalOnlyHotspotReservation): Map<String, String?> {
         if (Build.VERSION.SDK_INT >= 30) {
@@ -501,8 +571,12 @@ class PlatformChannel(private val activity: Activity, messenger: BinaryMessenger
     // Joining another phone's hotspot
 
     private fun joinWifi(ssid: String, pass: String, security: String?, result: MethodChannel.Result) {
-        if (Build.VERSION.SDK_INT < 29 || ssid.isEmpty()) {
+        if (ssid.isEmpty()) {
             result.success(mapOf("ok" to false))
+            return
+        }
+        if (Build.VERSION.SDK_INT < 29) {
+            joinWifiLegacy(ssid, pass, result)
             return
         }
         leaveWifi()
@@ -519,9 +593,7 @@ class PlatformChannel(private val activity: Activity, messenger: BinaryMessenger
             override fun onAvailable(network: Network) {
                 // Route this app's sockets over the hotspot for the transfer.
                 cm.bindProcessToNetwork(network)
-                val gateway = cm.getLinkProperties(network)?.routes
-                    ?.firstOrNull { it.isDefaultRoute && it.gateway != null }
-                    ?.gateway?.hostAddress
+                val gateway = gatewayOf(network)
                 main.post {
                     if (!replied) {
                         replied = true
@@ -543,6 +615,76 @@ class PlatformChannel(private val activity: Activity, messenger: BinaryMessenger
         cm.requestNetwork(request, callback, 30_000)
     }
 
+    private fun gatewayOf(network: Network): String? = cm.getLinkProperties(network)?.routes
+        ?.firstOrNull { it.isDefaultRoute && it.gateway != null }
+        ?.gateway?.hostAddress
+
+    /**
+     * Android 7 to 9 have no WifiNetworkSpecifier: add the hotspot as a
+     * network and switch to it, as sharing apps did there. Android allows this
+     * without asking for apps on those versions. The entry is removed again
+     * in [leaveWifi], and the phone goes back to its usual Wi-Fi.
+     */
+    @Suppress("DEPRECATION")
+    private fun joinWifiLegacy(ssid: String, pass: String, result: MethodChannel.Result) {
+        leaveWifi()
+        if (!wifi.isWifiEnabled) wifi.isWifiEnabled = true
+        val config = WifiConfiguration().apply {
+            SSID = "\"$ssid\""
+            preSharedKey = "\"$pass\""
+        }
+        val id = wifi.addNetwork(config)
+        if (id == -1) {
+            result.success(mapOf("ok" to false))
+            return
+        }
+        legacyNetworkId = id
+        wifi.disconnect()
+        wifi.enableNetwork(id, true)
+        wifi.reconnect()
+
+        var replied = false
+        fun reply(value: Map<String, Any?>) = main.post {
+            if (!replied) {
+                replied = true
+                result.success(value)
+            }
+        }
+        // Wait for this network, not the one the phone was on before.
+        fun check(network: Network) {
+            if (wifi.connectionInfo?.networkId != id) return
+            cm.bindProcessToNetwork(network)
+            reply(mapOf("ok" to true, "gateway" to (gatewayOf(network) ?: dhcpGateway())))
+        }
+        val callback = object : ConnectivityManager.NetworkCallback() {
+            override fun onAvailable(network: Network) = check(network)
+            override fun onLinkPropertiesChanged(network: Network, lp: android.net.LinkProperties) = check(network)
+        }
+        joinCallback = callback
+        // A phone's hotspot has no internet: do not require it.
+        cm.registerNetworkCallback(
+            NetworkRequest.Builder()
+                .addTransportType(NetworkCapabilities.TRANSPORT_WIFI)
+                .removeCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+                .build(),
+            callback,
+        )
+        main.postDelayed({
+            if (!replied) {
+                // Only undo this attempt, not a newer one.
+                if (joinCallback === callback) leaveWifi()
+                reply(mapOf("ok" to false))
+            }
+        }, 30_000)
+    }
+
+    @Suppress("DEPRECATION")
+    private fun dhcpGateway(): String? {
+        val g = wifi.dhcpInfo?.gateway ?: 0
+        if (g == 0) return null
+        return "${g and 0xff}.${g shr 8 and 0xff}.${g shr 16 and 0xff}.${g shr 24 and 0xff}"
+    }
+
     private fun leaveWifi() {
         cm.bindProcessToNetwork(null)
         joinCallback?.let {
@@ -552,5 +694,14 @@ class PlatformChannel(private val activity: Activity, messenger: BinaryMessenger
             }
         }
         joinCallback = null
+        if (legacyNetworkId != -1) {
+            @Suppress("DEPRECATION")
+            try {
+                wifi.removeNetwork(legacyNetworkId)
+                wifi.reconnect()
+            } catch (_: Exception) {
+            }
+            legacyNetworkId = -1
+        }
     }
 }

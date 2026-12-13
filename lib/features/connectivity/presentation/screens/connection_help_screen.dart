@@ -13,7 +13,8 @@ import '../providers/connectivity_provider.dart';
 import '../../../../core/l10n/l10n.dart';
 
 /// 3.4 Connection help: checks Wi-Fi, network and permission, and fixes
-/// what is off. Location is shown as not needed, because it is not.
+/// what is off. Location shows as not needed on Android 13+, where it is not;
+/// on 12 and older the hotspot needs it, so it is checked like the rest.
 class ConnectionHelpScreen extends ConsumerStatefulWidget {
   const ConnectionHelpScreen({super.key});
 
@@ -85,7 +86,7 @@ class _ConnectionHelpScreenState extends ConsumerState<ConnectionHelpScreen>
                             ok: s.wifiEnabled,
                             okLabel: tr.on,
                             fixLabel: tr.turnOn,
-                            onFix: notifier.openWifiSettings,
+                            onFix: () => notifier.fix(ConnectItem.wifi),
                           ),
                           const Divider(),
                           if (s.bluetoothSupported) ...[
@@ -96,7 +97,7 @@ class _ConnectionHelpScreenState extends ConsumerState<ConnectionHelpScreen>
                               ok: s.bluetoothEnabled,
                               okLabel: tr.on,
                               fixLabel: tr.turnOn,
-                              onFix: notifier.openBluetoothSettings,
+                              onFix: () => notifier.fix(ConnectItem.bluetooth),
                             ),
                             const Divider(),
                           ],
@@ -115,13 +116,29 @@ class _ConnectionHelpScreenState extends ConsumerState<ConnectionHelpScreen>
                             },
                           ),
                           const Divider(),
-                          _CheckRow(
-                            icon: Icons.location_on_outlined,
-                            title: tr.location,
-                            ok: true,
-                            neutral: true,
-                            okLabel: tr.notNeeded,
-                          ),
+                          // Android 13+: never needed. 12 and older: the
+                          // hotspot (and, on 11 and older, Bluetooth search)
+                          // need location access and the Location switch on.
+                          if (!s.locationNeeded)
+                            _CheckRow(
+                              icon: Icons.location_on_outlined,
+                              title: tr.location,
+                              ok: true,
+                              neutral: true,
+                              okLabel: tr.notNeeded,
+                            )
+                          else
+                            _CheckRow(
+                              icon: Icons.location_on_outlined,
+                              title: tr.location,
+                              subtitle: s.locationForHotspot ? tr.locationForHotspotExplain : tr.locationForScanExplain,
+                              ok: s.location.ok && s.locationOn,
+                              okLabel: tr.on,
+                              fixLabel: s.location.ok ? tr.turnOn : tr.allow,
+                              onFix: () => notifier.fix(
+                                s.location.ok ? ConnectItem.locationSwitch : ConnectItem.locationAccess,
+                              ),
+                            ),
                         ],
                       ),
                     ),

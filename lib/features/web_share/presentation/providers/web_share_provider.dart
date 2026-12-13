@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/di/injection.dart';
 import '../../../../core/entities/picked_file.dart';
+import '../../../../core/l10n/hotspot_problem_text.dart';
 import '../../domain/entities/web_share_state.dart';
 import '../../domain/usecases/web_share_usecases.dart';
 
@@ -31,7 +32,7 @@ class WebShareNotifier extends AsyncNotifier<WebShareState> {
     } on SocketException catch (e) {
       return e.message;
     } catch (e) {
-      return '$e';
+      return hotspotErrorText(e);
     }
   }
 }

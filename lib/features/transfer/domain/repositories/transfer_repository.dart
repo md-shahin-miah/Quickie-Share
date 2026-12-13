@@ -56,6 +56,10 @@ abstract interface class TransferRepository {
 
   /// Starts a local-only hotspot so a phone with no shared Wi-Fi can join.
   Future<ReceiveInfo> startDirectLink();
+
+  /// Tries to open Receive's hotspot again (after the user turned Location
+  /// on, say); the result carries the problem if it still cannot.
+  Future<ReceiveInfo> retryHotspot();
   Future<void> stopDirectLink();
 
   /// Parses a scanned QR code; null if it is not a Quickie code.

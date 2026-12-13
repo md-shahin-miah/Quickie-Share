@@ -1845,4 +1845,85 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get turnOff => 'Turn off';
+
+  @override
+  String get hotspotOpening => 'हॉटस्पॉट चालू हो रहा है…';
+
+  @override
+  String get hotspotOn => 'हॉटस्पॉट चालू';
+
+  @override
+  String get hotspotOff => 'हॉटस्पॉट बंद है';
+
+  @override
+  String get hotspotNeedsLocation =>
+      'हॉटस्पॉट चालू करने के लिए Android में लोकेशन चालू होनी चाहिए।';
+
+  @override
+  String get hotspotNeedsPermission =>
+      'हॉटस्पॉट चालू करने के लिए Quickie को अनुमति दें।';
+
+  @override
+  String get hotspotOtherOn =>
+      'कोई दूसरा हॉटस्पॉट चालू है। उसे बंद करके फिर से कोशिश करें।';
+
+  @override
+  String get hotspotBlocked => 'इस फ़ोन पर हॉटस्पॉट बंद किए गए हैं।';
+
+  @override
+  String get hotspotNoChannel =>
+      'अभी कोई खाली Wi-Fi चैनल नहीं है। फिर से कोशिश करें।';
+
+  @override
+  String get hotspotUnsupported =>
+      'यह फ़ोन हॉटस्पॉट नहीं खोल सकता। इसके बजाय एक ही Wi-Fi इस्तेमाल करें।';
+
+  @override
+  String get hotspotFailed => 'हॉटस्पॉट चालू नहीं हुआ। फिर से कोशिश करें।';
+
+  @override
+  String get show => 'दिखाएं';
+
+  @override
+  String get turnOnToConnect => 'कनेक्ट करने के लिए इन्हें चालू करें';
+
+  @override
+  String get turnOnReceiveExplain =>
+      'ताकि दूसरा फ़ोन आपको ढूंढ सके और आपके हॉटस्पॉट से जुड़ सके।';
+
+  @override
+  String get turnOnSendExplain =>
+      'ताकि Quickie आस-पास के फ़ोन ढूंढकर उनसे जुड़ सके।';
+
+  @override
+  String get locationAccess => 'लोकेशन की अनुमति';
+
+  @override
+  String get locationForHotspotExplain =>
+      'हॉटस्पॉट खोलने के लिए Android को इसकी ज़रूरत है। Quickie कभी नहीं देखता कि आप कहां हैं।';
+
+  @override
+  String get locationForScanExplain =>
+      'Bluetooth से फ़ोन ढूंढने के लिए Android को इसकी ज़रूरत है। Quickie कभी नहीं देखता कि आप कहां हैं।';
+
+  @override
+  String get locationSwitchExplain =>
+      'लोकेशन चालू करें। बाद में आप इसे फिर से बंद कर सकते हैं।';
+
+  @override
+  String get wifiToJoinExplain =>
+      'दूसरे फ़ोन के हॉटस्पॉट से जुड़ने के लिए ज़रूरी';
+
+  @override
+  String get turnOnAll => 'सभी चालू करें';
+
+  @override
+  String get skip => 'छोड़ें';
+
+  @override
+  String get permissionsExplainMany =>
+      'आस-पास के फ़ोन ढूंढने और आपकी फ़ाइलें भेजने के लिए Quickie को ये अनुमतियां चाहिए।';
+
+  @override
+  String get hotspotStopped => 'हॉटस्पॉट बंद हो गया। फिर से कोशिश करें।';
 }

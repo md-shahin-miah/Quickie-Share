@@ -1842,4 +1842,84 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get turnOff => 'Turn off';
+
+  @override
+  String get hotspotOpening => 'হটস্পট চালু হচ্ছে…';
+
+  @override
+  String get hotspotOn => 'হটস্পট চালু';
+
+  @override
+  String get hotspotOff => 'হটস্পট বন্ধ';
+
+  @override
+  String get hotspotNeedsLocation =>
+      'হটস্পট চালু করতে Android-এ লোকেশন চালু থাকতে হবে।';
+
+  @override
+  String get hotspotNeedsPermission =>
+      'হটস্পট চালু করতে Quickie-কে অনুমতি দিন।';
+
+  @override
+  String get hotspotOtherOn =>
+      'অন্য একটি হটস্পট চালু আছে। সেটি বন্ধ করে আবার চেষ্টা করুন।';
+
+  @override
+  String get hotspotBlocked => 'এই ফোনে হটস্পট বন্ধ করে রাখা হয়েছে।';
+
+  @override
+  String get hotspotNoChannel =>
+      'এখন কোনো ফাঁকা Wi-Fi চ্যানেল নেই। আবার চেষ্টা করুন।';
+
+  @override
+  String get hotspotUnsupported =>
+      'এই ফোন হটস্পট চালু করতে পারে না। একই Wi-Fi ব্যবহার করুন।';
+
+  @override
+  String get hotspotFailed => 'হটস্পট চালু হয়নি। আবার চেষ্টা করুন।';
+
+  @override
+  String get show => 'দেখান';
+
+  @override
+  String get turnOnToConnect => 'সংযোগের জন্য এগুলো চালু করুন';
+
+  @override
+  String get turnOnReceiveExplain =>
+      'যাতে অন্য ফোন আপনাকে খুঁজে পায় এবং আপনার হটস্পটে যুক্ত হতে পারে।';
+
+  @override
+  String get turnOnSendExplain =>
+      'যাতে Quickie আশপাশের ফোন খুঁজে সেগুলোর সাথে যুক্ত হতে পারে।';
+
+  @override
+  String get locationAccess => 'লোকেশনের অনুমতি';
+
+  @override
+  String get locationForHotspotExplain =>
+      'হটস্পট চালু করতে Android-এর এটি লাগে। Quickie কখনো আপনার অবস্থান দেখে না।';
+
+  @override
+  String get locationForScanExplain =>
+      'Bluetooth দিয়ে ফোন খুঁজতে Android-এর এটি লাগে। Quickie কখনো আপনার অবস্থান দেখে না।';
+
+  @override
+  String get locationSwitchExplain =>
+      'লোকেশন চালু করুন। পরে আবার বন্ধ করতে পারবেন।';
+
+  @override
+  String get wifiToJoinExplain => 'অন্য ফোনের হটস্পটে যুক্ত হতে লাগে';
+
+  @override
+  String get turnOnAll => 'সব চালু করুন';
+
+  @override
+  String get skip => 'এড়িয়ে যান';
+
+  @override
+  String get permissionsExplainMany =>
+      'আশপাশের ফোন খুঁজে আপনার ফাইল পাঠাতে Quickie-এর এই অনুমতিগুলো লাগবে।';
+
+  @override
+  String get hotspotStopped => 'হটস্পট বন্ধ হয়ে গেছে। আবার চেষ্টা করুন।';
 }

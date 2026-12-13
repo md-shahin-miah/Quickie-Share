@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:quickie_core/quickie_core.dart' show formatCode;
 
+import '../../../../core/entities/hotspot_problem.dart';
+import '../../../../core/l10n/hotspot_problem_text.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -15,12 +17,16 @@ import '../../../../core/widgets/pill_button.dart';
 import '../../../../core/widgets/q_avatar.dart';
 import '../../../../core/widgets/qr_view.dart';
 import '../../../../core/widgets/radar.dart';
+import '../../../connectivity/domain/entities/connection_status.dart';
+import '../../../connectivity/presentation/widgets/turn_on_sheet.dart';
 import '../../../profile/presentation/providers/profile_provider.dart';
 import '../../domain/entities/pairing.dart';
 import '../providers/transfer_providers.dart';
 import '../../../../core/l10n/l10n.dart';
 
 /// 3.1 Receive: waiting radar, visibility timer, QR code and short code.
+/// Like other sharing apps it opens a hotspot straight away and says so:
+/// "Hotspot on" with its name and password, or why it is off with a fix.
 class ReceiveScreen extends ConsumerStatefulWidget {
   const ReceiveScreen({super.key});
 
@@ -28,12 +34,13 @@ class ReceiveScreen extends ConsumerStatefulWidget {
   ConsumerState<ReceiveScreen> createState() => _ReceiveScreenState();
 }
 
-class _ReceiveScreenState extends ConsumerState<ReceiveScreen> {
+class _ReceiveScreenState extends ConsumerState<ReceiveScreen> with WidgetsBindingObserver {
   Timer? _tick;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _tick = Timer.periodic(const Duration(seconds: 1), (_) {
       if (mounted) setState(() {});
     });
@@ -41,8 +48,20 @@ class _ReceiveScreenState extends ConsumerState<ReceiveScreen> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _tick?.cancel();
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Back from quick settings with Location (or the permission) turned on:
+    // open the hotspot without another tap.
+    if (state != AppLifecycleState.resumed) return;
+    final problem = ref.read(receiveModeProvider).value?.hotspotProblem;
+    if (problem != null && problem.fixable) {
+      unawaited(ref.read(receiveModeProvider.notifier).retryHotspot());
+    }
   }
 
   @override
@@ -72,68 +91,82 @@ class _ReceiveScreenState extends ConsumerState<ReceiveScreen> {
                   onTap: () => context.push(Routes.help),
                 ),
               ),
+              // Shrinks to fit on small phones instead of overflowing.
               Expanded(
-                flex: 5,
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Radar(
-                      size: 210,
-                      child: QAvatar(
-                        name: profile.displayName,
-                        colorIndex: profile.colorIndex,
-                        size: 82,
-                        ring: true,
-                        badge: Container(
-                          width: 26,
-                          height: 26,
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            shape: BoxShape.circle,
-                            boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.15), blurRadius: 6)],
+                child: LayoutBuilder(
+                  builder: (context, box) => Center(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: SizedBox(
+                        width: box.maxWidth,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Radar(
+                                size: 210,
+                                child: QAvatar(
+                                  name: profile.displayName,
+                                  colorIndex: profile.colorIndex,
+                                  size: 82,
+                                  ring: true,
+                                  badge: Container(
+                                    width: 26,
+                                    height: 26,
+                                    decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      shape: BoxShape.circle,
+                                      boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.15), blurRadius: 6)],
+                                    ),
+                                    child: const Icon(Icons.arrow_downward_rounded, color: AppColors.orange, size: 16),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 14),
+                              Text(
+                                tr.waitingForSender,
+                                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 18),
+                              ),
+                              const SizedBox(height: 4),
+                              Text.rich(
+                                TextSpan(
+                                  children: spansWithName(
+                                    tr.askFriendTapSendAndPick(profile.displayName),
+                                    profile.displayName,
+                                    const TextStyle(fontWeight: FontWeight.w800),
+                                  ),
+                                ),
+                                textAlign: TextAlign.center,
+                                style: TextStyle(color: Colors.white.withValues(alpha: 0.85), fontSize: 13),
+                              ),
+                              const SizedBox(height: 10),
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                                decoration: BoxDecoration(
+                                  color: Colors.black.withValues(alpha: 0.2),
+                                  borderRadius: BorderRadius.circular(99),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const Icon(Icons.schedule_rounded, color: Colors.white, size: 14),
+                                    const SizedBox(width: 6),
+                                    Text(
+                                      left.isNegative
+                                          ? tr.notVisibleTapReceiveAgain
+                                          : tr.visibleFor(Fmt.countdown(left)),
+                                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 12),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
                           ),
-                          child: const Icon(Icons.arrow_downward_rounded, color: AppColors.orange, size: 16),
                         ),
                       ),
                     ),
-                    const SizedBox(height: 14),
-                    Text(
-                      tr.waitingForSender,
-                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 18),
-                    ),
-                    const SizedBox(height: 4),
-                    Text.rich(
-                      TextSpan(
-                        children: spansWithName(
-                          tr.askFriendTapSendAndPick(profile.displayName),
-                          profile.displayName,
-                          const TextStyle(fontWeight: FontWeight.w800),
-                        ),
-                      ),
-                      style: TextStyle(color: Colors.white.withValues(alpha: 0.85), fontSize: 13),
-                    ),
-                    const SizedBox(height: 10),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                      decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.2),
-                        borderRadius: BorderRadius.circular(99),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(Icons.schedule_rounded, color: Colors.white, size: 14),
-                          const SizedBox(width: 6),
-                          Text(
-                            left.isNegative
-                                ? tr.notVisibleTapReceiveAgain
-                                : tr.visibleFor(Fmt.countdown(left)),
-                            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 12),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
               ),
               Container(
@@ -147,7 +180,17 @@ class _ReceiveScreenState extends ConsumerState<ReceiveScreen> {
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(20, 18, 20, 14),
                     child: info.when(
-                      loading: () => const SizedBox(height: 300, child: Center(child: CircularProgressIndicator())),
+                      loading: () => SizedBox(
+                        height: 300,
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            const CircularProgressIndicator(),
+                            const SizedBox(height: 14),
+                            Text(tr.hotspotOpening, style: AppText.title),
+                          ],
+                        ),
+                      ),
                       error: (e, _) => SizedBox(
                         height: 200,
                         child: Center(child: Text(tr.couldNotStartReceiving('$e'), textAlign: TextAlign.center)),
@@ -165,7 +208,7 @@ class _ReceiveScreenState extends ConsumerState<ReceiveScreen> {
   }
 }
 
-/// The direct link's Wi-Fi name and password, for joining by hand.
+/// The hotspot's Wi-Fi name and password, for joining by hand.
 void _showWifiDetails(BuildContext context, String ssid, String passphrase) {
   showModalBottomSheet<void>(
     context: context,
@@ -190,18 +233,36 @@ void _showWifiDetails(BuildContext context, String ssid, String passphrase) {
   );
 }
 
-class _CodePanel extends StatelessWidget {
+class _CodePanel extends ConsumerStatefulWidget {
   const _CodePanel({required this.info});
   final ReceiveInfo info;
 
   @override
+  ConsumerState<_CodePanel> createState() => _CodePanelState();
+}
+
+class _CodePanelState extends ConsumerState<_CodePanel> {
+  bool _busy = false;
+
+  /// Location or a permission: the turn-on sheet first. Then open again.
+  Future<void> _fix(HotspotProblem problem) async {
+    setState(() => _busy = true);
+    if (problem.fixable) await ensureReadyToConnect(context, ref, ConnectPurpose.receive);
+    await ref.read(receiveModeProvider.notifier).retryHotspot();
+    if (mounted) setState(() => _busy = false);
+  }
+
+  @override
   Widget build(BuildContext context) {
     final q = context.q;
+    final info = widget.info;
+    // Short phones (720 x 1280 and the like) get a smaller code.
+    final small = MediaQuery.sizeOf(context).height < 700;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(tr.orLetThemScan, style: AppText.title),
-        const SizedBox(height: 12),
+        SizedBox(height: small ? 8 : 12),
         Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
@@ -209,35 +270,18 @@ class _CodePanel extends StatelessWidget {
             borderRadius: BorderRadius.circular(20),
             border: Border.all(color: q.border),
           ),
-          child: QrView(data: info.qrData, size: info.phoneHotspotOn ? 136 : 168),
+          child: QrView(data: info.qrData, size: small ? 116 : (info.phoneHotspotOn ? 136 : 168)),
         ),
-        const SizedBox(height: 12),
+        SizedBox(height: small ? 6 : 10),
         Text(
           formatCode(info.code),
-          style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800, letterSpacing: 4, color: q.ink),
+          style: TextStyle(fontSize: small ? 24 : 28, fontWeight: FontWeight.w800, letterSpacing: 4, color: q.ink),
         ),
-        const SizedBox(height: 4),
-        // Off a shared network the QR carries this phone's direct link, and
-        // a phone that scans it can also ask over Bluetooth to open one.
-        if (!info.phoneHotspotOn && info.hotspotSsid != null && info.hotspotPassphrase != null)
-          // For a phone that cannot scan: join the direct link by hand.
-          GestureDetector(
-            onTap: () => _showWifiDetails(context, info.hotspotSsid!, info.hotspotPassphrase!),
-            child: Text(
-              tr.showWifiNameAndPassword,
-              style: AppText.small.copyWith(color: AppColors.primary, fontWeight: FontWeight.w700),
-            ),
-          )
-        else if (!info.phoneHotspotOn)
-          Text(
-            tr.worksWithoutSameWifi,
-            style: AppText.small.copyWith(color: q.muted),
-          )
+        SizedBox(height: small ? 6 : 10),
         // The phone's own hotspot is on: phones that join it find this one
-        // like on any shared Wi-Fi (Android allows no direct link beside it).
-        else
+        // like on any shared Wi-Fi (Android allows no second hotspot).
+        if (info.phoneHotspotOn)
           Container(
-            margin: const EdgeInsets.only(top: 6),
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             decoration: BoxDecoration(color: AppColors.blueTint, borderRadius: BorderRadius.circular(14)),
             child: Row(
@@ -249,6 +293,14 @@ class _CodePanel extends StatelessWidget {
                 ),
               ],
             ),
+          )
+        else if (info.hasDirectLink && info.hotspotPassphrase != null)
+          _HotspotOn(ssid: info.hotspotSsid!, passphrase: info.hotspotPassphrase!)
+        else
+          _HotspotOff(
+            problem: info.hotspotProblem ?? HotspotProblem.failed,
+            busy: _busy,
+            onFix: () => _fix(info.hotspotProblem ?? HotspotProblem.failed),
           ),
         TextButton(
           onPressed: () => context.push(Routes.scan),
@@ -262,6 +314,102 @@ class _CodePanel extends StatelessWidget {
           onPressed: () => context.push(Routes.sharePc),
         ),
       ],
+    );
+  }
+}
+
+/// "Hotspot on" with its name and password, as other sharing apps show it,
+/// for a phone that joins by hand instead of scanning.
+class _HotspotOn extends StatelessWidget {
+  const _HotspotOn({required this.ssid, required this.passphrase});
+  final String ssid;
+  final String passphrase;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.greenTint,
+      borderRadius: BorderRadius.circular(14),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: () => _showWifiDetails(context, ssid, passphrase),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
+          child: Row(
+            children: [
+              const Icon(Icons.wifi_tethering_rounded, color: Color(0xFF15803D), size: 22),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(tr.hotspotOn, style: AppText.title.copyWith(fontSize: 14, color: const Color(0xFF166534))),
+                    Text(
+                      '$ssid · ${tr.wifiPasswordLabel}: $passphrase',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppText.small.copyWith(color: const Color(0xFF166534)),
+                    ),
+                  ],
+                ),
+              ),
+              Text(
+                tr.show,
+                style: AppText.small.copyWith(color: AppColors.primary, fontWeight: FontWeight.w800),
+              ),
+              const SizedBox(width: 6),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The hotspot did not open: why, and the fix (turn Location on, allow the
+/// permission) or Try again.
+class _HotspotOff extends StatelessWidget {
+  const _HotspotOff({required this.problem, required this.busy, required this.onFix});
+  final HotspotProblem problem;
+  final bool busy;
+  final VoidCallback onFix;
+
+  @override
+  Widget build(BuildContext context) {
+    final reason = hotspotProblemText(problem);
+    final canRetry = problem != HotspotProblem.unsupported && problem != HotspotProblem.blocked;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
+      decoration: BoxDecoration(
+        color: AppColors.amberTint,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.amberBorder),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.portable_wifi_off_rounded, color: AppColors.amberText, size: 22),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(tr.hotspotOff, style: AppText.title.copyWith(fontSize: 14, color: AppColors.amberText)),
+                Text(reason, style: AppText.small.copyWith(color: AppColors.amberText)),
+              ],
+            ),
+          ),
+          if (canRetry) ...[
+            const SizedBox(width: 8),
+            PillButton(
+              label: problem.fixable ? tr.fix : tr.tryAgain,
+              expand: false,
+              height: 34,
+              loading: busy,
+              onPressed: onFix,
+            ),
+          ],
+        ],
+      ),
     );
   }
 }

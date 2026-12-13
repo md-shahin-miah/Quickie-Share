@@ -1,0 +1,30 @@
+/// Why this phone could not open its hotspot, so a screen can say so and
+/// offer the right fix instead of quietly falling back to shared Wi-Fi.
+enum HotspotProblem {
+  /// Android 8 to 12 open a hotspot only while the Location switch is on.
+  locationOff,
+
+  /// Nearby devices (Android 13+) or location access (12 and older) declined.
+  permission,
+
+  /// The phone's own hotspot, or another app's, is already on.
+  otherHotspotOn,
+
+  /// Hotspots are blocked on this phone (carrier or work profile).
+  blocked,
+
+  /// No free Wi-Fi channel right now.
+  noChannel,
+
+  /// Android 7 and older cannot open one for an app.
+  unsupported,
+
+  /// It opened, then Android closed it.
+  stopped,
+
+  /// Anything else.
+  failed;
+
+  /// Problems the turn-on sheet (Location, permissions) can fix.
+  bool get fixable => this == locationOff || this == permission;
+}

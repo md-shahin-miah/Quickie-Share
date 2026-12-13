@@ -2757,6 +2757,144 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Turn off'**
   String get turnOff;
+
+  /// No description provided for @hotspotOpening.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening hotspot…'**
+  String get hotspotOpening;
+
+  /// No description provided for @hotspotOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Hotspot on'**
+  String get hotspotOn;
+
+  /// No description provided for @hotspotOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Hotspot is off'**
+  String get hotspotOff;
+
+  /// No description provided for @hotspotNeedsLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Android needs Location on to open the hotspot.'**
+  String get hotspotNeedsLocation;
+
+  /// No description provided for @hotspotNeedsPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow Quickie to open the hotspot.'**
+  String get hotspotNeedsPermission;
+
+  /// No description provided for @hotspotOtherOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Another hotspot is on. Turn it off, then try again.'**
+  String get hotspotOtherOn;
+
+  /// No description provided for @hotspotBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Hotspots are blocked on this phone.'**
+  String get hotspotBlocked;
+
+  /// No description provided for @hotspotNoChannel.
+  ///
+  /// In en, this message translates to:
+  /// **'No free Wi-Fi channel right now. Try again.'**
+  String get hotspotNoChannel;
+
+  /// No description provided for @hotspotUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone can\'t open a hotspot. Use the same Wi-Fi instead.'**
+  String get hotspotUnsupported;
+
+  /// No description provided for @hotspotFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The hotspot didn\'t open. Try again.'**
+  String get hotspotFailed;
+
+  /// No description provided for @show.
+  ///
+  /// In en, this message translates to:
+  /// **'Show'**
+  String get show;
+
+  /// No description provided for @turnOnToConnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn these on to connect'**
+  String get turnOnToConnect;
+
+  /// No description provided for @turnOnReceiveExplain.
+  ///
+  /// In en, this message translates to:
+  /// **'So the other phone can find you and join your hotspot.'**
+  String get turnOnReceiveExplain;
+
+  /// No description provided for @turnOnSendExplain.
+  ///
+  /// In en, this message translates to:
+  /// **'So Quickie can find phones nearby and join them.'**
+  String get turnOnSendExplain;
+
+  /// No description provided for @locationAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Location access'**
+  String get locationAccess;
+
+  /// No description provided for @locationForHotspotExplain.
+  ///
+  /// In en, this message translates to:
+  /// **'Android needs it to open a hotspot. Quickie never reads where you are.'**
+  String get locationForHotspotExplain;
+
+  /// No description provided for @locationForScanExplain.
+  ///
+  /// In en, this message translates to:
+  /// **'Android needs it to find phones over Bluetooth. Quickie never reads where you are.'**
+  String get locationForScanExplain;
+
+  /// No description provided for @locationSwitchExplain.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch Location on. You can turn it off again afterwards.'**
+  String get locationSwitchExplain;
+
+  /// No description provided for @wifiToJoinExplain.
+  ///
+  /// In en, this message translates to:
+  /// **'Needed to join the other phone\'s hotspot'**
+  String get wifiToJoinExplain;
+
+  /// No description provided for @turnOnAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on all'**
+  String get turnOnAll;
+
+  /// No description provided for @skip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get skip;
+
+  /// No description provided for @permissionsExplainMany.
+  ///
+  /// In en, this message translates to:
+  /// **'Quickie needs these permissions to find phones nearby and send your files.'**
+  String get permissionsExplainMany;
+
+  /// No description provided for @hotspotStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'The hotspot was closed. Try again.'**
+  String get hotspotStopped;
 }
 
 class _AppLocalizationsDelegate

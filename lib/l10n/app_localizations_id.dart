@@ -1832,4 +1832,84 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get turnOff => 'Turn off';
+
+  @override
+  String get hotspotOpening => 'Membuka hotspot…';
+
+  @override
+  String get hotspotOn => 'Hotspot aktif';
+
+  @override
+  String get hotspotOff => 'Hotspot mati';
+
+  @override
+  String get hotspotNeedsLocation =>
+      'Android perlu Lokasi aktif untuk membuka hotspot.';
+
+  @override
+  String get hotspotNeedsPermission => 'Izinkan Quickie membuka hotspot.';
+
+  @override
+  String get hotspotOtherOn =>
+      'Hotspot lain sedang aktif. Matikan, lalu coba lagi.';
+
+  @override
+  String get hotspotBlocked => 'Hotspot diblokir di ponsel ini.';
+
+  @override
+  String get hotspotNoChannel =>
+      'Tidak ada kanal Wi-Fi yang kosong saat ini. Coba lagi.';
+
+  @override
+  String get hotspotUnsupported =>
+      'Ponsel ini tidak bisa membuka hotspot. Gunakan Wi-Fi yang sama.';
+
+  @override
+  String get hotspotFailed => 'Hotspot tidak terbuka. Coba lagi.';
+
+  @override
+  String get show => 'Lihat';
+
+  @override
+  String get turnOnToConnect => 'Aktifkan ini untuk terhubung';
+
+  @override
+  String get turnOnReceiveExplain =>
+      'Agar ponsel lain bisa menemukan Anda dan bergabung ke hotspot Anda.';
+
+  @override
+  String get turnOnSendExplain =>
+      'Agar Quickie bisa menemukan ponsel di sekitar dan tersambung.';
+
+  @override
+  String get locationAccess => 'Akses lokasi';
+
+  @override
+  String get locationForHotspotExplain =>
+      'Android memerlukannya untuk membuka hotspot. Quickie tidak pernah membaca lokasi Anda.';
+
+  @override
+  String get locationForScanExplain =>
+      'Android memerlukannya untuk menemukan ponsel lewat Bluetooth. Quickie tidak pernah membaca lokasi Anda.';
+
+  @override
+  String get locationSwitchExplain =>
+      'Aktifkan Lokasi. Anda bisa mematikannya lagi nanti.';
+
+  @override
+  String get wifiToJoinExplain =>
+      'Diperlukan untuk bergabung ke hotspot ponsel lain';
+
+  @override
+  String get turnOnAll => 'Aktifkan semua';
+
+  @override
+  String get skip => 'Lewati';
+
+  @override
+  String get permissionsExplainMany =>
+      'Quickie memerlukan izin ini untuk menemukan ponsel di sekitar dan mengirim file Anda.';
+
+  @override
+  String get hotspotStopped => 'Hotspot tertutup. Coba lagi.';
 }

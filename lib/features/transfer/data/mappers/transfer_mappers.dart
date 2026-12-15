@@ -29,7 +29,7 @@ abstract final class TransferMappers {
     core.FileState.failed => TFileState.failed,
   };
 
-  static TransferView view(core.TransferJob job, {String? groupId}) {
+  static TransferView view(core.TransferJob job, {String? groupId, bool joiningHotspot = false}) {
     final peer = job.peer;
     return TransferView(
       id: job.id,
@@ -65,6 +65,7 @@ abstract final class TransferMappers {
       lostAt: job.lostAt,
       groupId: groupId,
       text: job.offer.text,
+      joiningHotspot: joiningHotspot,
     );
   }
 

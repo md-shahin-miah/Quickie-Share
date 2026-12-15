@@ -73,7 +73,12 @@ class TransferView {
     this.lostAt,
     this.groupId,
     this.text,
+    this.joiningHotspot = false,
   });
+
+  /// The sender is joining the receiver's hotspot right now; Android 10+
+  /// asks the user to confirm ("Connect to device?").
+  final bool joiningHotspot;
 
   final String id;
   final TDirection direction;

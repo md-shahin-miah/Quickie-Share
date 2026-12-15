@@ -166,6 +166,29 @@ class _TransferCompleteScreenState
                     style: AppText.small.copyWith(color: q.muted),
                   ),
                 ),
+              // Quickie never asks to install apps (no "install unknown apps"
+              // permission), so say where received ones can be installed.
+              if (!t.isSend && files.any((f) => f.name.toLowerCase().endsWith('.apk')))
+                Container(
+                  margin: const EdgeInsets.only(top: 10),
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  decoration: BoxDecoration(
+                    color: AppColors.blueTint,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.android_rounded, color: AppColors.primary, size: 20),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          tr.receivedAppsHint,
+                          style: AppText.small.copyWith(color: AppColors.deep),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               if (!t.isSend) _CloneActions(files: files),
               if (t.hasText && !textOnly) ...[
                 const SizedBox(height: 12),

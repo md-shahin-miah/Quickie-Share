@@ -91,7 +91,8 @@ class _ReceiveScreenState extends ConsumerState<ReceiveScreen> with WidgetsBindi
                   onTap: () => context.push(Routes.help),
                 ),
               ),
-              // Shrinks to fit on small phones instead of overflowing.
+              // Shrinks to fit on small phones instead of overflowing; short
+              // screens get a compact row instead of the big radar.
               Expanded(
                 child: LayoutBuilder(
                   builder: (context, box) => Center(
@@ -99,70 +100,11 @@ class _ReceiveScreenState extends ConsumerState<ReceiveScreen> with WidgetsBindi
                       fit: BoxFit.scaleDown,
                       child: SizedBox(
                         width: box.maxWidth,
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Radar(
-                                size: 210,
-                                child: QAvatar(
-                                  name: profile.displayName,
-                                  colorIndex: profile.colorIndex,
-                                  size: 82,
-                                  ring: true,
-                                  badge: Container(
-                                    width: 26,
-                                    height: 26,
-                                    decoration: BoxDecoration(
-                                      color: Colors.white,
-                                      shape: BoxShape.circle,
-                                      boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.15), blurRadius: 6)],
-                                    ),
-                                    child: const Icon(Icons.arrow_downward_rounded, color: AppColors.orange, size: 16),
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(height: 14),
-                              Text(
-                                tr.waitingForSender,
-                                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 18),
-                              ),
-                              const SizedBox(height: 4),
-                              Text.rich(
-                                TextSpan(
-                                  children: spansWithName(
-                                    tr.askFriendTapSendAndPick(profile.displayName),
-                                    profile.displayName,
-                                    const TextStyle(fontWeight: FontWeight.w800),
-                                  ),
-                                ),
-                                textAlign: TextAlign.center,
-                                style: TextStyle(color: Colors.white.withValues(alpha: 0.85), fontSize: 13),
-                              ),
-                              const SizedBox(height: 10),
-                              Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                                decoration: BoxDecoration(
-                                  color: Colors.black.withValues(alpha: 0.2),
-                                  borderRadius: BorderRadius.circular(99),
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    const Icon(Icons.schedule_rounded, color: Colors.white, size: 14),
-                                    const SizedBox(width: 6),
-                                    Text(
-                                      left.isNegative
-                                          ? tr.notVisibleTapReceiveAgain
-                                          : tr.visibleFor(Fmt.countdown(left)),
-                                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 12),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
+                        child: _Header(
+                          name: profile.displayName,
+                          colorIndex: profile.colorIndex,
+                          left: left,
+                          compact: MediaQuery.sizeOf(context).height < 700,
                         ),
                       ),
                     ),
@@ -203,6 +145,117 @@ class _ReceiveScreenState extends ConsumerState<ReceiveScreen> with WidgetsBindi
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// The top of Receive: who is waiting and for how long. Tall screens show the
+/// radar; short ones (720 x 1280 and the like) a compact row, so the code
+/// and the hotspot status below keep their room and the radar is not shrunk
+/// to a dot.
+class _Header extends StatelessWidget {
+  const _Header({
+    required this.name,
+    required this.colorIndex,
+    required this.left,
+    required this.compact,
+  });
+
+  final String name;
+  final int colorIndex;
+  final Duration left;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final avatar = QAvatar(
+      name: name,
+      colorIndex: colorIndex,
+      size: compact ? 56 : 82,
+      ring: true,
+      badge: Container(
+        width: compact ? 22 : 26,
+        height: compact ? 22 : 26,
+        decoration: BoxDecoration(
+          color: Colors.white,
+          shape: BoxShape.circle,
+          boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.15), blurRadius: 6)],
+        ),
+        child: Icon(Icons.arrow_downward_rounded, color: AppColors.orange, size: compact ? 14 : 16),
+      ),
+    );
+    final waiting = Text(
+      tr.waitingForSender,
+      style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: compact ? 16 : 18),
+    );
+    final ask = Text.rich(
+      TextSpan(
+        children: spansWithName(
+          tr.askFriendTapSendAndPick(name),
+          name,
+          const TextStyle(fontWeight: FontWeight.w800),
+        ),
+      ),
+      textAlign: compact ? TextAlign.start : TextAlign.center,
+      maxLines: compact ? 2 : null,
+      overflow: compact ? TextOverflow.ellipsis : null,
+      style: TextStyle(color: Colors.white.withValues(alpha: 0.85), fontSize: compact ? 12.5 : 13),
+    );
+    final timer = Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(
+        color: Colors.black.withValues(alpha: 0.2),
+        borderRadius: BorderRadius.circular(99),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.schedule_rounded, color: Colors.white, size: 14),
+          const SizedBox(width: 6),
+          Flexible(
+            child: Text(
+              left.isNegative ? tr.notVisibleTapReceiveAgain : tr.visibleFor(Fmt.countdown(left)),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 12),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    if (compact) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(20, 4, 20, 14),
+        child: Row(
+          children: [
+            avatar,
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [waiting, const SizedBox(height: 2), ask, const SizedBox(height: 8), timer],
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Radar(size: 210, child: avatar),
+          const SizedBox(height: 14),
+          waiting,
+          const SizedBox(height: 4),
+          ask,
+          const SizedBox(height: 10),
+          timer,
+        ],
       ),
     );
   }

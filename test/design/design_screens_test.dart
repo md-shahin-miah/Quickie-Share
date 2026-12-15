@@ -436,9 +436,10 @@ void main() {
   });
 
   Future<void> shoot(WidgetTester tester, String name, String location,
-      {Widget? overlay, String dir = '../../build/design', double topInset = 0, String? lang}) async {
-    tester.view.physicalSize = const Size(1170, 2532);
-    tester.view.devicePixelRatio = 3;
+      {Widget? overlay, String dir = '../../build/design', double topInset = 0, String? lang,
+      Size physical = const Size(1170, 2532), double dpr = 3}) async {
+    tester.view.physicalSize = physical;
+    tester.view.devicePixelRatio = dpr;
     if (topInset > 0) {
       tester.view.padding = FakeViewPadding(top: topInset);
       tester.view.viewPadding = FakeViewPadding(top: topInset);
@@ -604,6 +605,23 @@ void main() {
     _hotspotProblem = HotspotProblem.locationOff;
     addTearDown(() => _hotspotProblem = null);
     await shoot(t, '3.6_receive_hotspot_off', Routes.receive);
+  });
+
+  // A short phone (360 x 640, like 720 x 1280 budget phones): the compact
+  // header instead of a radar shrunk to a dot.
+  testWidgets('3.8_receive_short_phone', (t) async {
+    await shoot(t, '3.8_receive_short_phone', Routes.receive, physical: const Size(720, 1280), dpr: 2);
+  });
+
+  // Tablet, landscape (1280 x 800): side rail, Home at phone width with
+  // History beside it.
+  testWidgets('6.1_tablet_home', (t) async {
+    await shoot(t, '6.1_tablet_home', Routes.home, physical: const Size(2560, 1600), dpr: 2);
+  });
+
+  // Tablet: a full-screen page stays phone-width and centred.
+  testWidgets('6.2_tablet_receive', (t) async {
+    await shoot(t, '6.2_tablet_receive', Routes.receive, physical: const Size(2560, 1600), dpr: 2);
   });
 
   // The turn-on sheet before Receive, on an Android 10 phone with Location

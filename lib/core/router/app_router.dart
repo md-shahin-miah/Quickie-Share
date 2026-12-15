@@ -28,6 +28,7 @@ import '../../features/transfer/presentation/screens/transfer_complete_screen.da
 import '../../features/transfer/presentation/screens/transfer_screen.dart';
 import '../../features/web_share/presentation/screens/share_to_pc_screen.dart';
 import '../di/injection.dart';
+import '../widgets/adaptive.dart';
 
 abstract final class Routes {
   static const welcome = '/welcome';
@@ -60,10 +61,13 @@ final rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root');
 Page<void> _page(GoRouterState state, Widget child) =>
     MaterialPage<void>(key: state.pageKey, child: child);
 
+/// A full-screen page: phone-width and centred on a tablet.
+Page<void> _framed(GoRouterState state, Widget child) => _page(state, PageFrame(child: child));
+
 GoRoute _route(String path, Widget Function(GoRouterState s) build) => GoRoute(
   path: path,
   parentNavigatorKey: rootNavigatorKey,
-  pageBuilder: (context, state) => _page(state, build(state)),
+  pageBuilder: (context, state) => _framed(state, build(state)),
 );
 
 class _StreamListenable extends ChangeNotifier {
@@ -99,11 +103,11 @@ final routerProvider = Provider<GoRouter>((ref) {
     routes: [
       GoRoute(
         path: Routes.welcome,
-        pageBuilder: (c, s) => _page(s, const WelcomeScreen()),
+        pageBuilder: (c, s) => _framed(s, const WelcomeScreen()),
         routes: [
           GoRoute(
             path: 'permissions',
-            pageBuilder: (c, s) => _page(s, const PermissionsScreen()),
+            pageBuilder: (c, s) => _framed(s, const PermissionsScreen()),
           ),
         ],
       ),

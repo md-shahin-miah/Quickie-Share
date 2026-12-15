@@ -464,5 +464,8 @@
   "turnOnAll": "सभी चालू करें",
   "skip": "छोड़ें",
   "permissionsExplainMany": "आस-पास के फ़ोन ढूंढने और आपकी फ़ाइलें भेजने के लिए Quickie को ये अनुमतियां चाहिए।",
-  "hotspotStopped": "हॉटस्पॉट बंद हो गया। फिर से कोशिश करें।"
+  "hotspotStopped": "हॉटस्पॉट बंद हो गया। फिर से कोशिश करें।",
+  "receivedAppsHint": "मिला हुआ ऐप इंस्टॉल करने के लिए उसे Files ऐप से खोलें। Quickie खुद ऐप इंस्टॉल नहीं करता।",
+  "joiningHotspotTitle": "{name} के हॉटस्पॉट से जुड़ रहे हैं",
+  "joiningHotspotBody": "अगर Android कनेक्ट करने के लिए पूछे, तो कनेक्ट बटन पर टैप करें।"
 }

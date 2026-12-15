@@ -1924,4 +1924,17 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get hotspotStopped => 'ہاٹ اسپاٹ بند ہو گیا۔ دوبارہ کوشش کریں۔';
+
+  @override
+  String get receivedAppsHint =>
+      'ملی ہوئی ایپ انسٹال کرنے کے لیے اسے Files ایپ سے کھولیں۔ Quickie خود ایپس انسٹال نہیں کرتا۔';
+
+  @override
+  String joiningHotspotTitle(String name) {
+    return '$name کے ہاٹ اسپاٹ سے جڑ رہے ہیں';
+  }
+
+  @override
+  String get joiningHotspotBody =>
+      'اگر Android جڑنے کا پوچھے تو کنیکٹ کا بٹن دبائیں۔';
 }

@@ -54,3 +54,6 @@ app.*.map.json
 
 # Golden test diff output
 /test/design/failures/
+
+# Engine benchmark builds (packages/quickie_core/benchmark)
+/packages/quickie_core/build/

@@ -1926,4 +1926,17 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get hotspotStopped => 'हॉटस्पॉट बंद हो गया। फिर से कोशिश करें।';
+
+  @override
+  String get receivedAppsHint =>
+      'मिला हुआ ऐप इंस्टॉल करने के लिए उसे Files ऐप से खोलें। Quickie खुद ऐप इंस्टॉल नहीं करता।';
+
+  @override
+  String joiningHotspotTitle(String name) {
+    return '$name के हॉटस्पॉट से जुड़ रहे हैं';
+  }
+
+  @override
+  String get joiningHotspotBody =>
+      'अगर Android कनेक्ट करने के लिए पूछे, तो कनेक्ट बटन पर टैप करें।';
 }

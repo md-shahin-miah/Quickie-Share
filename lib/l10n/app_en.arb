@@ -1173,5 +1173,15 @@
   "turnOnAll": "Turn on all",
   "skip": "Skip",
   "permissionsExplainMany": "Quickie needs these permissions to find phones nearby and send your files.",
-  "hotspotStopped": "The hotspot was closed. Try again."
+  "hotspotStopped": "The hotspot was closed. Try again.",
+  "receivedAppsHint": "To install a received app, open it from your Files app. Quickie doesn't install apps itself.",
+  "joiningHotspotTitle": "Joining {name}'s hotspot",
+  "@joiningHotspotTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "joiningHotspotBody": "If Android asks to connect to it, tap Connect."
 }

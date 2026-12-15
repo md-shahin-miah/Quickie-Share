@@ -2895,6 +2895,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The hotspot was closed. Try again.'**
   String get hotspotStopped;
+
+  /// No description provided for @receivedAppsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'To install a received app, open it from your Files app. Quickie doesn\'t install apps itself.'**
+  String get receivedAppsHint;
+
+  /// No description provided for @joiningHotspotTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Joining {name}\'s hotspot'**
+  String joiningHotspotTitle(String name);
+
+  /// No description provided for @joiningHotspotBody.
+  ///
+  /// In en, this message translates to:
+  /// **'If Android asks to connect to it, tap Connect.'**
+  String get joiningHotspotBody;
 }
 
 class _AppLocalizationsDelegate

@@ -44,15 +44,20 @@ get_it; widgets never touch repositories or plugins directly.
    Bluetooth LE record, so phones that are not on the same Wi-Fi still appear ("Direct link").
 2. **Connect** (fallback ladder): shared network first; otherwise the local-only hotspot in a
    scanned QR code; otherwise the sender asks over Bluetooth and the receiver opens its hotspot
-   and answers with its name and password. The sender joins with `WifiNetworkSpecifier`.
-   Bluetooth never carries file data.
+   and answers with its name and password. The sender joins with `WifiNetworkSpecifier`
+   (Android 7 to 9: a temporary saved network, removed afterwards). Bluetooth never carries
+   file data. Receive opens its hotspot straight away and shows it; on Android 8 to 12 that
+   needs the Location switch on, which the turn-on sheet before Send and Receive asks for.
 3. **Handshake**: X25519 ephemeral + identity keys, HKDF-SHA256, optional typed code mixed into
    the salt. Both screens show the same 4-digit code.
 4. **Consent**: the receiver sees who, what and how big, and accepts or declines.
 5. **Transfer**: 1 MiB encrypted chunks, per-file SHA-256 at the end. A dropped link reconnects
    for 60 s and continues from the bytes already on disk. Documents, shared files and folders
    are read straight from their content:// URIs through a file descriptor; nothing is copied
-   to a temporary file first.
+   to a temporary file first. The sender keeps up to four chunks in flight and the receiver
+   reads the next one while writing this one; SHA-256 runs in background isolates
+   (encryption is native on phones), so the UI isolate only moves bytes around.
+   `dart compile exe benchmark/transfer_bench.dart` in `packages/quickie_core` measures it.
 
 ## Running
 
@@ -61,7 +66,7 @@ flutter pub get
 flutter run                                   # Android device or emulator
 cd packages/quickie_core && dart test         # engine tests
 flutter test --exclude-tags design            # app tests
-flutter test test/design --update-goldens     # renders all 17 designed screens to build/design/
+flutter test test/design --update-goldens     # renders the designed screens to build/design/
 ```
 
 Received files go to `Download/Quickie/{Photos,Videos,Music,Files}`; folders and Phone Clone
@@ -90,10 +95,9 @@ phone's language when it is one of these; Settings → Language changes it.
 
 ## Not built yet
 
-- Parallel TCP streams and small-file batching (single stream today).
-- Moving the engine to a background isolate for very large transfers.
+- Several TCP connections per transfer and packing small files into one frame. Measured on
+  loopback, the per-file time was waiting (ACKs, state saves, file opens), now removed without
+  changing the wire format; revisit only if phone-to-phone tests still show small files slow.
 - Wi-Fi Aware and Wi-Fi Direct rungs of the transport ladder.
 - Phone Clone for messages (needs the default-SMS-app role to restore).
-- Tablet two-pane layout.
-- The browser page for Share to PC is English only.
 - Bluetooth uses the testing company id `0xFFFF`; replace with an assigned id before launch.

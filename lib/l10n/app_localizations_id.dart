@@ -1912,4 +1912,17 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get hotspotStopped => 'Hotspot tertutup. Coba lagi.';
+
+  @override
+  String get receivedAppsHint =>
+      'Untuk memasang aplikasi yang diterima, buka dari aplikasi Files. Quickie tidak memasang aplikasi sendiri.';
+
+  @override
+  String joiningHotspotTitle(String name) {
+    return 'Bergabung ke hotspot $name';
+  }
+
+  @override
+  String get joiningHotspotBody =>
+      'Jika Android meminta untuk menyambung, ketuk Sambungkan.';
 }

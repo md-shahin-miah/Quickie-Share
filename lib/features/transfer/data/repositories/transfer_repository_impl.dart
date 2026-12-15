@@ -27,6 +27,9 @@ class _Tracked {
   StreamSubscription<core.TransferJob>? sub;
   bool reportedFinished = false;
   bool joinedWifi = false;
+
+  /// Waiting for Android to join the receiver's hotspot.
+  bool joiningHotspot = false;
 }
 
 class TransferRepositoryImpl implements TransferRepository {
@@ -197,7 +200,7 @@ class TransferRepositoryImpl implements TransferRepository {
   @override
   List<TransferView> get current => [
     for (final t in _jobs.values)
-      TransferMappers.view(t.job, groupId: t.groupId),
+      TransferMappers.view(t.job, groupId: t.groupId, joiningHotspot: t.joiningHotspot),
   ]..sort((a, b) => b.startedAt.compareTo(a.startedAt));
 
   @override
@@ -615,9 +618,14 @@ class TransferRepositoryImpl implements TransferRepository {
       session.job.finish(core.TransferStatus.failed, error: tr.joinTheirHotspot(name));
       return;
     }
+    // The transfer screen explains Android's "Connect to device?" prompt.
+    tracked.joiningHotspot = true;
+    _onJobChanged(tracked);
     final joined = await _bridge
         .joinWifi(link.ssid, link.passphrase, security: link.security)
         .catchError((_) => const JoinResult(ok: false));
+    tracked.joiningHotspot = false;
+    _onJobChanged(tracked);
     if (!joined.ok) {
       session.job.finish(
         core.TransferStatus.failed,

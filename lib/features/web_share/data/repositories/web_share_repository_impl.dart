@@ -47,6 +47,8 @@ class WebShareRepositoryImpl implements WebShareRepository {
       deviceName: _transfers.myInfo().name,
       subfolderFor: (f) => SaveLocationDataSource.subfolderFor(f.name),
       onFileSaved: (path, _) => _bridge.scanFile(path).catchError((_) {}),
+      // The page follows the browser's language, else the phone's.
+      language: tr.localeName,
     );
     await server.start();
     _server = server;

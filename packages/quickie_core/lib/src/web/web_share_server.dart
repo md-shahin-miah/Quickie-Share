@@ -12,6 +12,7 @@ import 'dart:math';
 
 import '../transfer/models.dart';
 import 'web_page.dart';
+import 'web_strings.dart';
 
 class WebUpload {
   WebUpload({required this.name, required this.size, required this.client});
@@ -44,11 +45,15 @@ class WebShareServer {
     String? token,
     this.subfolderFor,
     this.onFileSaved,
+    this.language,
   }) : token = token ?? newWebToken();
 
   final String saveRoot;
   final String deviceName;
   final String token;
+
+  /// The phone's language code, for browsers that ask for none Quickie has.
+  final String? language;
   final String? Function(OfferedFile file)? subfolderFor;
   final void Function(String path, OfferedFile file)? onFileSaved;
 
@@ -126,7 +131,12 @@ class WebShareServer {
             'Content-Security-Policy',
             "default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:",
           );
-        res.write(webPageHtml(deviceName: deviceName, token: token));
+        final lang = pickWebLanguage(
+          requested: req.uri.queryParameters['lang'],
+          acceptLanguage: req.headers.value(HttpHeaders.acceptLanguageHeader),
+          fallback: language,
+        );
+        res.write(webPageHtml(deviceName: deviceName, token: token, lang: lang));
       } else if (rest.length == 1 && rest[0] == 'files' && req.method == 'GET') {
         res.headers.contentType = ContentType.json;
         res.write(

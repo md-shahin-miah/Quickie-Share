@@ -498,7 +498,18 @@ class _Banner extends StatelessWidget {
       String title,
       String body,
     )?
-    b = switch (t.status) {
+    b = t.joiningHotspot
+        // Android 10+ asks before joining another phone's hotspot; say so,
+        // as a first-time user may not expect the prompt.
+        ? (
+            Icons.wifi_tethering_rounded,
+            AppColors.deep,
+            AppColors.blueTint,
+            const Color(0xFFCFE0FF),
+            tr.joiningHotspotTitle(t.peerName),
+            tr.joiningHotspotBody,
+          )
+        : switch (t.status) {
       TStatus.waitingForAccept => (
         Icons.verified_user_outlined,
         AppColors.deep,

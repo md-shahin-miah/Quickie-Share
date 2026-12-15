@@ -11,6 +11,7 @@
 library;
 
 import 'dart:async';
+import 'dart:collection';
 import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
@@ -96,6 +97,27 @@ class SendSession {
   Completer<void>? _doneAck;
   Timer? _ticker;
   bool _running = false;
+
+  /// Frames handed to the channel but not yet written. Up to [_window] are
+  /// in flight, so reading and hashing the next chunk overlaps encrypting
+  /// and writing this one instead of waiting for it.
+  final ListQueue<Future<void>> _inflight = ListQueue();
+  static const _window = 4;
+
+  Future<void> _push(Future<void> write) async {
+    write.ignore(); // awaited below or in _drain; errors surface there
+    _inflight.add(write);
+    while (_inflight.length > _window) {
+      await _inflight.removeFirst();
+    }
+  }
+
+  /// Waits until every queued frame is written.
+  Future<void> _drain() async {
+    while (_inflight.isNotEmpty) {
+      await _inflight.removeFirst();
+    }
+  }
 
   /// Runs until the transfer completes, fails, is declined or cancelled.
   Future<void> run() async {
@@ -196,6 +218,7 @@ class SendSession {
     _channel = ch;
     _lost = Completer<void>();
     _results.clear();
+    _inflight.clear(); // writes on a dead channel; their errors are ignored
     job.peer = ch.peer;
     job.verificationCode = ch.verificationCode;
     job.notify();
@@ -285,6 +308,7 @@ class SendSession {
       if (fp.state == FileState.done || fp.state == FileState.failed) continue;
       await _sendFile(ch, i, fp.transferred);
     }
+    await _drain();
     // Wait for every verification; re-send a file once if it failed.
     while (true) {
       final pending = Map<int, Completer<bool>>.from(_results);
@@ -307,6 +331,7 @@ class SendSession {
           } else {
             fp.transferred = 0;
             await _sendFile(ch, entry.key, 0);
+            await _drain();
           }
         }
         job.notify();
@@ -345,7 +370,7 @@ class SendSession {
       while (pos < offset) {
         final n = await _read(raf, buf, min(kChunkSize, offset - pos));
         if (n <= 0) break;
-        hasher.add(Uint8List.sublistView(buf, 0, n));
+        await hasher.add(Uint8List.sublistView(buf, 0, n));
         pos += n;
       }
       // Shorter than what the receiver already has: send nothing more.
@@ -363,18 +388,20 @@ class SendSession {
         final n = await _read(raf, buf, min(kChunkSize, src.size - pos));
         if (n <= 0) break; // Shorter than offered: end it here.
         final data = Uint8List.sublistView(buf, 0, n);
-        hasher.add(data);
+        await hasher.add(data);
         final payload = Uint8List(12 + n);
         final bd = ByteData.sublistView(payload);
         bd.setUint32(0, index);
         bd.setUint64(4, pos);
         payload.setRange(12, 12 + n, data);
-        await ch.send(MsgType.chunk, payload);
+        await _push(ch.send(MsgType.chunk, payload));
         pos += n;
         fp.transferred = pos;
       }
       await _endFile(ch, index, hasher);
     } finally {
+      // Frees the worker's state if the file stopped half-way.
+      hasher.close().ignore();
       try {
         await raf.close();
       } catch (_) {}
@@ -391,13 +418,13 @@ class SendSession {
   }
 
   Future<void> _endFile(SecureChannel ch, int index, Sha256Stream hasher) async {
-    final digest = hasher.close();
+    final digest = await hasher.close();
     job.files[index].state = FileState.verifying;
     _results[index] = Completer<bool>();
     final end = Uint8List(4 + digest.length);
     ByteData.sublistView(end).setUint32(0, index);
     end.setRange(4, end.length, digest);
-    await ch.send(MsgType.fileEnd, end);
+    await _push(ch.send(MsgType.fileEnd, end));
   }
 
   Future<void> _readLoop(SecureChannel ch) async {

@@ -464,5 +464,8 @@
   "turnOnAll": "Aktifkan semua",
   "skip": "Lewati",
   "permissionsExplainMany": "Quickie memerlukan izin ini untuk menemukan ponsel di sekitar dan mengirim file Anda.",
-  "hotspotStopped": "Hotspot tertutup. Coba lagi."
+  "hotspotStopped": "Hotspot tertutup. Coba lagi.",
+  "receivedAppsHint": "Untuk memasang aplikasi yang diterima, buka dari aplikasi Files. Quickie tidak memasang aplikasi sendiri.",
+  "joiningHotspotTitle": "Bergabung ke hotspot {name}",
+  "joiningHotspotBody": "Jika Android meminta untuk menyambung, ketuk Sambungkan."
 }

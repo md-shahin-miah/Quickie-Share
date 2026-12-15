@@ -4,7 +4,9 @@ import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
 
+import 'package:crypto/crypto.dart' as crypto;
 import 'package:quickie_core/quickie_core.dart';
+import 'package:quickie_core/src/transfer/hashing.dart' show Sha256Stream;
 import 'package:test/test.dart';
 
 const _info = PeerInfo(name: 'Rafi', model: 'Galaxy A15', color: 0);
@@ -480,6 +482,49 @@ void main() {
     final putRes = await put.close();
     expect(putRes.statusCode, 200);
     expect(File('$saveRoot/report.pdf').readAsBytesSync(), payload);
+    client.close();
+    await server.stop();
+  });
+
+  test('background hashing matches SHA-256, in order, across parallel streams', () async {
+    final a = _random(20 * 1024 * 1024 + 123, 3); // past the 8 MiB catch-up point
+    final b = _random(70000, 4);
+    final ha = Sha256Stream();
+    final hb = Sha256Stream();
+    for (var i = 0; i < a.length; i += 1 << 20) {
+      await ha.add(Uint8List.sublistView(a, i, min(i + (1 << 20), a.length)));
+      if (i == 0) await hb.add(b);
+    }
+    expect(await ha.close(), crypto.sha256.convert(a).bytes);
+    expect(await ha.close(), crypto.sha256.convert(a).bytes); // closing again is harmless
+    expect(await hb.close(), crypto.sha256.convert(b).bytes);
+    expect(await Sha256Stream().close(), crypto.sha256.convert(const []).bytes);
+  });
+
+  test('browser page language: menu choice, then browser, then phone', () async {
+    expect(pickWebLanguage(acceptLanguage: 'bn-BD,bn;q=0.9,en;q=0.8'), 'bn');
+    expect(pickWebLanguage(acceptLanguage: 'fr-FR,hi;q=0.5,en;q=0.7'), 'en');
+    expect(pickWebLanguage(acceptLanguage: 'fr-FR', fallback: 'pt'), 'pt');
+    expect(pickWebLanguage(requested: 'UR', acceptLanguage: 'bn'), 'ur');
+    expect(pickWebLanguage(requested: 'xx', acceptLanguage: 'zz', fallback: 'qq'), 'en');
+
+    final server = WebShareServer(saveRoot: '${tmp.path}/web', deviceName: 'Rafi', language: 'hi');
+    await server.start(preferredPort: 0);
+    final client = HttpClient();
+    final base = 'http://127.0.0.1:${server.port}/${server.token}';
+    Future<String> page(String url, [String? accept]) async {
+      final req = await client.getUrl(Uri.parse(url));
+      if (accept != null) req.headers.set(HttpHeaders.acceptLanguageHeader, accept);
+      return utf8.decodeStream(await req.close());
+    }
+
+    final bengali = await page(base, 'bn-BD,bn;q=0.9');
+    expect(bengali, contains('lang="bn" dir="ltr"'));
+    expect(bengali, contains('Rafi-এর সাথে যুক্ত'));
+    // A browser asking for a language Quickie lacks gets the phone's.
+    expect(await page(base, 'fr-FR'), contains('lang="hi"'));
+    // The menu's choice wins; Urdu reads right to left.
+    expect(await page('$base?lang=ur', 'bn'), contains('lang="ur" dir="rtl"'));
     client.close();
     await server.stop();
   });

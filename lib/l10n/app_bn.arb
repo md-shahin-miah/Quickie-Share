@@ -464,5 +464,8 @@
   "turnOnAll": "সব চালু করুন",
   "skip": "এড়িয়ে যান",
   "permissionsExplainMany": "আশপাশের ফোন খুঁজে আপনার ফাইল পাঠাতে Quickie-এর এই অনুমতিগুলো লাগবে।",
-  "hotspotStopped": "হটস্পট বন্ধ হয়ে গেছে। আবার চেষ্টা করুন।"
+  "hotspotStopped": "হটস্পট বন্ধ হয়ে গেছে। আবার চেষ্টা করুন।",
+  "receivedAppsHint": "পাওয়া অ্যাপ ইনস্টল করতে Files অ্যাপ থেকে খুলুন। Quickie নিজে অ্যাপ ইনস্টল করে না।",
+  "joiningHotspotTitle": "{name}-এর হটস্পটে যুক্ত হচ্ছে",
+  "joiningHotspotBody": "Android সংযোগের অনুমতি চাইলে সংযোগ বোতামটি চাপুন।"
 }

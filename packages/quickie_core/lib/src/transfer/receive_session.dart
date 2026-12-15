@@ -109,6 +109,19 @@ class ReceiveSession {
   Sha256Stream? _hasher;
   int _written = 0;
 
+  /// Bytes written since the last ACK. Senders do not wait for ACKs (they
+  /// only show the receiver is alive), so one per few MiB is plenty and each
+  /// chunk no longer waits for an encrypted reply to go out.
+  int _unacked = 0;
+  static const _ackEvery = 8 * 1024 * 1024;
+
+  /// state.json is written at most once a second while files land, not after
+  /// every file: with hundreds of photos that rewrite was most of the time.
+  Timer? _stateTimer;
+
+  /// Folders already created for this transfer.
+  final Set<String> _madeDirs = {};
+
   Directory get _partialRoot =>
       Directory('${config.saveRoot}${Platform.pathSeparator}.partial');
   Directory get _partialDir => Directory(
@@ -146,6 +159,7 @@ class ReceiveSession {
     } catch (e) {
       if (job.status.isFinished || !identical(_ch, ch)) return;
       await _closeRaf();
+      await _flushState();
       await ch.close();
       _onLost();
     }
@@ -200,11 +214,36 @@ class ReceiveSession {
     );
   }
 
+  /// Writes state.json within a second (see [_stateTimer]).
+  void _scheduleState() {
+    _stateTimer ??= Timer(const Duration(seconds: 1), () {
+      _stateTimer = null;
+      _writeState().catchError((_) {});
+    });
+  }
+
+  /// Writes a pending state.json now (the connection dropped).
+  Future<void> _flushState() async {
+    final t = _stateTimer;
+    if (t == null) return;
+    t.cancel();
+    _stateTimer = null;
+    try {
+      await _writeState();
+    } catch (_) {}
+  }
+
   Future<void> _loop(SecureChannel ch, Future<Message?>? pending) async {
     var m = await (pending ?? ch.receive());
     while (true) {
       if (m == null) {
         throw const SocketException('The other phone closed the connection');
+      }
+      // While this chunk is written to disk, the next frame is already being
+      // read and decrypted. Only after a chunk: more data is coming then.
+      Future<Message?>? ahead;
+      if (m.type == MsgType.chunk) {
+        ahead = ch.receive()..ignore(); // awaited below; errors surface there
       }
       switch (m.type) {
         case MsgType.chunk:
@@ -246,22 +285,28 @@ class ReceiveSession {
         default:
           break;
       }
-      m = await ch.receive();
+      m = await (ahead ?? ch.receive());
     }
   }
 
   Future<void> _openFor(int index, int offset) async {
     final part = _partFile(index);
-    final raf = await part.open(mode: FileMode.append);
-    final len = await raf.length();
-    if (offset > len) {
-      await raf.close();
-      throw ProtocolException('Chunk starts after the data we have');
-    }
-    if (offset < len) await raf.truncate(offset);
-    await raf.setPosition(offset);
     final hasher = Sha256Stream();
-    await hasher.addFilePrefix(part, offset);
+    final RandomAccessFile raf;
+    if (offset == 0) {
+      // A fresh file (the usual case): one call instead of four.
+      raf = await part.open(mode: FileMode.write);
+    } else {
+      raf = await part.open(mode: FileMode.append);
+      final len = await raf.length();
+      if (offset > len) {
+        await raf.close();
+        throw ProtocolException('Chunk starts after the data we have');
+      }
+      if (offset < len) await raf.truncate(offset);
+      await raf.setPosition(offset);
+      await hasher.addFilePrefix(part, offset);
+    }
     _raf = raf;
     _rafIndex = index;
     _hasher = hasher;
@@ -272,6 +317,8 @@ class ReceiveSession {
     final raf = _raf;
     _raf = null;
     _rafIndex = null;
+    // Frees the worker's state for a file left half-way (no-op if closed).
+    _hasher?.close().ignore();
     _hasher = null;
     if (raf != null) {
       try {
@@ -302,15 +349,21 @@ class ReceiveSession {
       throw ProtocolException('More data than the sender announced');
     }
     await _raf!.writeFrom(data);
-    _hasher!.add(data);
+    await _hasher!.add(data);
     _written += data.length;
     fp.transferred = _written;
     fp.state = FileState.transferring;
-    final ack = Uint8List(12);
-    final bd = ByteData.sublistView(ack);
-    bd.setUint32(0, index);
-    bd.setUint64(4, _written);
-    await ch.send(MsgType.ack, ack);
+    _unacked += data.length;
+    if (_unacked >= _ackEvery) {
+      _unacked = 0;
+      final ack = Uint8List(12);
+      final bd = ByteData.sublistView(ack);
+      bd.setUint32(0, index);
+      bd.setUint64(4, _written);
+      // Not awaited: the writer keeps frames in order, and a failed write
+      // shows up as a closed connection on the next read.
+      ch.send(MsgType.ack, ack).ignore();
+    }
   }
 
   Future<void> _onFileEnd(SecureChannel ch, Uint8List p) async {
@@ -328,7 +381,7 @@ class ReceiveSession {
       await _openFor(index, len);
     }
     var ok = _written == fp.file.size;
-    final digest = _hasher!.close();
+    final digest = await _hasher!.close();
     ok = ok && bytesEqual(digest, expected);
     await _closeRaf();
     final part = _partFile(index);
@@ -340,7 +393,7 @@ class ReceiveSession {
         fp.state = FileState.done;
         fp.transferred = fp.file.size;
         _saved[index] = dest;
-        await _writeState();
+        _scheduleState();
         config.onFileSaved?.call(dest, fp.file);
       } catch (e) {
         ok = false;
@@ -373,7 +426,7 @@ class ReceiveSession {
           ? config.saveRoot
           : '${config.saveRoot}$sep$sub';
     }
-    await Directory(dir).create(recursive: true);
+    if (_madeDirs.add(dir)) await Directory(dir).create(recursive: true);
     final dest = uniquePath(dir, name);
     try {
       await part.rename(dest);
@@ -392,6 +445,8 @@ class ReceiveSession {
   }
 
   Future<void> _cleanup() async {
+    _stateTimer?.cancel();
+    _stateTimer = null;
     try {
       if (await _partialDir.exists()) await _partialDir.delete(recursive: true);
     } catch (_) {}

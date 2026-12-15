@@ -12,3 +12,4 @@ export 'src/transfer/models.dart';
 export 'src/transfer/receive_session.dart';
 export 'src/transfer/send_session.dart';
 export 'src/web/web_share_server.dart';
+export 'src/web/web_strings.dart' show kWebLanguages, pickWebLanguage;

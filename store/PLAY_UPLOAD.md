@@ -79,7 +79,7 @@ Java's local socket. Run first: `$env:JAVA_TOOL_OPTIONS='-Djdk.net.unixdomain.tm
 >   in its own tab.
 > - Send to many. Share with a group of nearby phones at once.
 > - Send to a computer. Open a page in any browser on the same Wi‑Fi to send or receive files.
-> - Phone Clone. Move photos, videos, contacts and your app list to a new phone.
+> - Move to a new phone. Copy photos, videos, contacts and your app list to your new phone.
 > - No account, no sign-up, no ads.
 >
 > Quickie only asks for a permission when you use the feature that needs it.

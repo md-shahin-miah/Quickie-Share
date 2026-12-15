@@ -2913,6 +2913,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'If Android asks to connect to it, tap Connect.'**
   String get joiningHotspotBody;
+
+  /// No description provided for @hotspotWifiOn.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone can\'t run a hotspot while it\'s on Wi-Fi. Turn Wi-Fi off to receive.'**
+  String get hotspotWifiOn;
+
+  /// No description provided for @turnOffWifi.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off Wi-Fi'**
+  String get turnOffWifi;
 }
 
 class _AppLocalizationsDelegate

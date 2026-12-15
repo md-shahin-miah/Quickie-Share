@@ -18,6 +18,7 @@ import '../../../../core/widgets/q_avatar.dart';
 import '../../../../core/widgets/qr_view.dart';
 import '../../../../core/widgets/radar.dart';
 import '../../../connectivity/domain/entities/connection_status.dart';
+import '../../../connectivity/presentation/providers/connectivity_provider.dart';
 import '../../../connectivity/presentation/widgets/turn_on_sheet.dart';
 import '../../../profile/presentation/providers/profile_provider.dart';
 import '../../domain/entities/pairing.dart';
@@ -55,11 +56,11 @@ class _ReceiveScreenState extends ConsumerState<ReceiveScreen> with WidgetsBindi
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    // Back from quick settings with Location (or the permission) turned on:
-    // open the hotspot without another tap.
+    // Back from quick settings with Location (or the permission) turned on,
+    // or Wi-Fi off: open the hotspot without another tap.
     if (state != AppLifecycleState.resumed) return;
     final problem = ref.read(receiveModeProvider).value?.hotspotProblem;
-    if (problem != null && problem.fixable) {
+    if (problem != null && problem.retryOnReturn) {
       unawaited(ref.read(receiveModeProvider.notifier).retryHotspot());
     }
   }
@@ -298,7 +299,12 @@ class _CodePanelState extends ConsumerState<_CodePanel> {
   bool _busy = false;
 
   /// Location or a permission: the turn-on sheet first. Then open again.
+  /// Wi-Fi in the way: the system Wi-Fi panel; coming back opens it.
   Future<void> _fix(HotspotProblem problem) async {
+    if (problem == HotspotProblem.wifiOn) {
+      await ref.read(connectionCheckProvider.notifier).openWifiSettings();
+      return;
+    }
     setState(() => _busy = true);
     if (problem.fixable) await ensureReadyToConnect(context, ref, ConnectPurpose.receive);
     await ref.read(receiveModeProvider.notifier).retryHotspot();
@@ -420,7 +426,7 @@ class _HotspotOn extends StatelessWidget {
 }
 
 /// The hotspot did not open: why, and the fix (turn Location on, allow the
-/// permission) or Try again.
+/// permission, turn Wi-Fi off) or Try again.
 class _HotspotOff extends StatelessWidget {
   const _HotspotOff({required this.problem, required this.busy, required this.onFix});
   final HotspotProblem problem;
@@ -454,7 +460,11 @@ class _HotspotOff extends StatelessWidget {
           if (canRetry) ...[
             const SizedBox(width: 8),
             PillButton(
-              label: problem.fixable ? tr.fix : tr.tryAgain,
+              label: switch (problem) {
+                HotspotProblem.wifiOn => tr.turnOffWifi,
+                _ when problem.fixable => tr.fix,
+                _ => tr.tryAgain,
+              },
               expand: false,
               height: 34,
               loading: busy,

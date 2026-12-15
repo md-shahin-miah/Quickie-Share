@@ -48,6 +48,9 @@ get_it; widgets never touch repositories or plugins directly.
    (Android 7 to 9: a temporary saved network, removed afterwards). Bluetooth never carries
    file data. Receive opens its hotspot straight away and shows it; on Android 8 to 12 that
    needs the Location switch on, which the turn-on sheet before Send and Receive asks for.
+   Phones whose Wi-Fi chip cannot run a hotspot beside Wi-Fi (the Moto g45, for one) open a
+   Wi-Fi Direct group on the Wi-Fi's own channel instead, which senders join the same way, and
+   stay on their Wi-Fi. If neither opens, Receive asks to turn Wi-Fi off.
 3. **Handshake**: X25519 ephemeral + identity keys, HKDF-SHA256, optional typed code mixed into
    the salt. Both screens show the same 4-digit code.
 4. **Consent**: the receiver sees who, what and how big, and accepts or declines.

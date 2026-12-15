@@ -1937,4 +1937,11 @@ class AppLocalizationsUr extends AppLocalizations {
   @override
   String get joiningHotspotBody =>
       'اگر Android جڑنے کا پوچھے تو کنیکٹ کا بٹن دبائیں۔';
+
+  @override
+  String get hotspotWifiOn =>
+      'Wi-Fi آن ہونے پر اس فون میں ہاٹ اسپاٹ نہیں چل سکتا۔ فائلیں وصول کرنے کے لیے Wi-Fi بند کریں۔';
+
+  @override
+  String get turnOffWifi => 'Wi-Fi بند کریں';
 }

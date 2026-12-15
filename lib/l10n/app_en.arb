@@ -1183,5 +1183,7 @@
       }
     }
   },
-  "joiningHotspotBody": "If Android asks to connect to it, tap Connect."
+  "joiningHotspotBody": "If Android asks to connect to it, tap Connect.",
+  "hotspotWifiOn": "This phone can't run a hotspot while it's on Wi-Fi. Turn Wi-Fi off to receive.",
+  "turnOffWifi": "Turn off Wi-Fi"
 }

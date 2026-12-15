@@ -12,6 +12,7 @@ HotspotProblem hotspotProblemOf(Object error) {
     'location_off' => HotspotProblem.locationOff,
     'permission' => HotspotProblem.permission,
     'incompatible_mode' => HotspotProblem.otherHotspotOn,
+    'wifi_on' => HotspotProblem.wifiOn,
     'tethering_disallowed' => HotspotProblem.blocked,
     'no_channel' => HotspotProblem.noChannel,
     'unsupported' => HotspotProblem.unsupported,

@@ -10,6 +10,10 @@ enum HotspotProblem {
   /// The phone's own hotspot, or another app's, is already on.
   otherHotspotOn,
 
+  /// The Wi-Fi chip cannot run a hotspot beside Wi-Fi, and Wi-Fi Direct did
+  /// not open either: with Wi-Fi off the hotspot opens.
+  wifiOn,
+
   /// Hotspots are blocked on this phone (carrier or work profile).
   blocked,
 
@@ -27,4 +31,8 @@ enum HotspotProblem {
 
   /// Problems the turn-on sheet (Location, permissions) can fix.
   bool get fixable => this == locationOff || this == permission;
+
+  /// Problems the user fixes in system settings, after which coming back to
+  /// the app should open the hotspot without another tap.
+  bool get retryOnReturn => fixable || this == wifiOn;
 }

@@ -1937,4 +1937,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get joiningHotspotBody =>
       'If Android asks to connect to it, tap Connect.';
+
+  @override
+  String get hotspotWifiOn =>
+      'This phone can\'t run a hotspot while it\'s on Wi-Fi. Turn Wi-Fi off to receive.';
+
+  @override
+  String get turnOffWifi => 'Turn off Wi-Fi';
 }

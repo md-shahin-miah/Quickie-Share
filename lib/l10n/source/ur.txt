@@ -445,3 +445,5 @@ hotspotStopped = "ہاٹ اسپاٹ بند ہو گیا۔ دوبارہ کوشش �
 receivedAppsHint = "ملی ہوئی ایپ انسٹال کرنے کے لیے اسے Files ایپ سے کھولیں۔ Quickie خود ایپس انسٹال نہیں کرتا۔"
 joiningHotspotTitle = "{name} کے ہاٹ اسپاٹ سے جڑ رہے ہیں"
 joiningHotspotBody = "اگر Android جڑنے کا پوچھے تو کنیکٹ کا بٹن دبائیں۔"
+hotspotWifiOn = "Wi-Fi آن ہونے پر اس فون میں ہاٹ اسپاٹ نہیں چل سکتا۔ فائلیں وصول کرنے کے لیے Wi-Fi بند کریں۔"
+turnOffWifi = "Wi-Fi بند کریں"

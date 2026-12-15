@@ -1935,4 +1935,11 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get joiningHotspotBody =>
       'Android সংযোগের অনুমতি চাইলে সংযোগ বোতামটি চাপুন।';
+
+  @override
+  String get hotspotWifiOn =>
+      'Wi-Fi চালু থাকলে এই ফোনে হটস্পট চালু হয় না। ফাইল পেতে Wi-Fi বন্ধ করুন।';
+
+  @override
+  String get turnOffWifi => 'Wi-Fi বন্ধ করুন';
 }

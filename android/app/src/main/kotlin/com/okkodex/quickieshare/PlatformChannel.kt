@@ -55,7 +55,7 @@ class PlatformChannel(private val activity: Activity, messenger: BinaryMessenger
     )
     private val pendingShared = ArrayList<Map<String, Any?>>()
     private var pendingSharedText: String? = null
-    private val fastLink = FastLink(activity.applicationContext)
+    private val fastLink = FastLink(activity.applicationContext) { notifyHotspotStopped() }
     private var pickResult: MethodChannel.Result? = null
     private var bluetoothResult: MethodChannel.Result? = null
 
@@ -103,14 +103,8 @@ class PlatformChannel(private val activity: Activity, messenger: BinaryMessenger
                         result.error("unsupported", "A hotspot needs Android 8 or newer", null)
                     } else if (LocationGate.neededForHotspot && !LocationGate.isOn(ctx)) {
                         result.error("location_off", "Turn on Location to open the hotspot", null)
-                    } else if (call.argument<Boolean>("fast") == true && fastLink.supported()) {
-                        // High-speed mode: Wi-Fi Direct on 5 GHz first, the
-                        // ordinary local-only hotspot if that is not possible.
-                        fastLink.start { info ->
-                            if (info != null) result.success(info) else startHotspot(result)
-                        }
                     } else {
-                        startHotspot(result)
+                        openLink(call.argument<Boolean>("fast") == true, result)
                     }
                 }
                 "fastLinkSupported" -> result.success(fastLink.supported())
@@ -484,11 +478,63 @@ class PlatformChannel(private val activity: Activity, messenger: BinaryMessenger
     }
 
     // -------------------------------------------------------------------------
-    // Local-only hotspot
+    // The direct link: local-only hotspot or Wi-Fi Direct group
 
-    private fun startHotspot(result: MethodChannel.Result) {
+    /**
+     * Opens the network other phones join, the way other sharing apps do.
+     *
+     * Many phones (the Moto g45, for one) run Wi-Fi and Wi-Fi Direct together
+     * but not Wi-Fi and a hotspot. There Android refuses the local-only
+     * hotspot while Wi-Fi is on, with only a generic error. A Wi-Fi Direct
+     * group on the Wi-Fi's own band opens beside it, and phones join it like
+     * any hotspot, so it comes first on those phones and is the fallback
+     * everywhere else. Only when neither opens does Receive ask to turn Wi-Fi
+     * off ("wifi_on"); with Wi-Fi off the hotspot opens.
+     *
+     * High-speed mode tries a 5 GHz group before all of this.
+     */
+    private fun openLink(fast: Boolean, result: MethodChannel.Result) {
+        // Already open (Receive, then Share to PC): the same network for both.
+        hotspot?.let { return result.success(describe(it)) }
+        fastLink.running()?.let { return result.success(it) }
+        val wifiInTheWay = Build.VERSION.SDK_INT >= 30 && wifi.isWifiEnabled && !wifi.isStaApConcurrencySupported
+
+        fun direct(orElse: () -> Unit) {
+            if (!fastLink.supported(fiveGhz = false)) return orElse()
+            fastLink.start(fiveGhz = false) { info -> if (info != null) result.success(info) else orElse() }
+        }
+
+        fun plain() {
+            if (wifiInTheWay) {
+                direct {
+                    startHotspot(result) { code, message, detail ->
+                        if (code == "hotspot_failed" || code == "incompatible_mode") {
+                            result.error("wifi_on", "Turn off Wi-Fi to open the hotspot", detail)
+                        } else {
+                            result.error(code, message, detail)
+                        }
+                    }
+                }
+            } else {
+                startHotspot(result) { code, message, detail ->
+                    direct { result.error(code, message, detail) }
+                }
+            }
+        }
+
+        if (fast && fastLink.supported(fiveGhz = true)) {
+            fastLink.start(fiveGhz = true) { info -> if (info != null) result.success(info) else plain() }
+        } else {
+            plain()
+        }
+    }
+
+    private fun startHotspot(
+        result: MethodChannel.Result,
+        failed: (code: String, message: String, detail: Any?) -> Unit = { c, m, d -> result.error(c, m, d) },
+    ) {
         if (Build.VERSION.SDK_INT < 26) {
-            result.error("unsupported", "A hotspot needs Android 8 or newer", null)
+            failed("unsupported", "A hotspot needs Android 8 or newer", null)
             return
         }
         hotspot?.let {
@@ -496,7 +542,7 @@ class PlatformChannel(private val activity: Activity, messenger: BinaryMessenger
             return
         }
         var replied = false
-        wifi.startLocalOnlyHotspot(object : WifiManager.LocalOnlyHotspotCallback() {
+        val callback = object : WifiManager.LocalOnlyHotspotCallback() {
             override fun onStarted(reservation: WifiManager.LocalOnlyHotspotReservation) {
                 hotspot = reservation
                 if (!replied) {
@@ -516,7 +562,7 @@ class PlatformChannel(private val activity: Activity, messenger: BinaryMessenger
                         ERROR_NO_CHANNEL -> "no_channel" to "No free Wi-Fi channel right now"
                         else -> "hotspot_failed" to "The phone could not open a hotspot"
                     }
-                    result.error(code, message, reason)
+                    failed(code, message, reason)
                 } else {
                     // Android closed it after it had started (Wi-Fi came back
                     // on a phone that cannot run both, say).
@@ -529,7 +575,17 @@ class PlatformChannel(private val activity: Activity, messenger: BinaryMessenger
                 hotspot = null
                 notifyHotspotStopped()
             }
-        }, main)
+        }
+        // May run from a Wi-Fi Direct callback, outside the method call's own
+        // error handling: a declined permission must reach Dart, not crash.
+        try {
+            wifi.startLocalOnlyHotspot(callback, main)
+        } catch (e: SecurityException) {
+            failed("permission", e.message ?: "Permission needed", null)
+        } catch (e: IllegalStateException) {
+            // An earlier request from this app is still pending.
+            failed("hotspot_failed", e.message ?: "The phone could not open a hotspot", null)
+        }
     }
 
     /** Tells Dart the hotspot it was showing is gone, so no screen claims it is on. */

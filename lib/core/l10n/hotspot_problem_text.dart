@@ -7,6 +7,7 @@ String hotspotProblemText(HotspotProblem problem) => switch (problem) {
   HotspotProblem.locationOff => tr.hotspotNeedsLocation,
   HotspotProblem.permission => tr.hotspotNeedsPermission,
   HotspotProblem.otherHotspotOn => tr.hotspotOtherOn,
+  HotspotProblem.wifiOn => tr.hotspotWifiOn,
   HotspotProblem.blocked => tr.hotspotBlocked,
   HotspotProblem.noChannel => tr.hotspotNoChannel,
   HotspotProblem.unsupported => tr.hotspotUnsupported,

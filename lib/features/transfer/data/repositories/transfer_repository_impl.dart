@@ -388,9 +388,10 @@ class TransferRepositoryImpl implements TransferRepository {
     // Open the hotspot straight away, like other sharing apps do, so the QR
     // code always carries it: a sender on another Wi-Fi (or none) joins it
     // with one tap, without waiting for a Bluetooth request that may never
-    // come. Phones on the same Wi-Fi still connect over it first. On phones
-    // that cannot run a hotspot and Wi-Fi at once, Wi-Fi drops while Receive
-    // is open. With the phone's own hotspot on, Android allows no second one;
+    // come. Phones on the same Wi-Fi still connect over it first. Phones
+    // that cannot run a hotspot beside Wi-Fi open a Wi-Fi Direct group
+    // instead, which joins the same way and keeps their Wi-Fi connected.
+    // With the phone's own hotspot on, Android allows no second one;
     // other phones join that hotspot instead. If it cannot open, Receive
     // shows why (Location off, permission...) with a fix.
     final phoneHotspot = await NetworkDataSource.phoneHotspotAddress();

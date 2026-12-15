@@ -1939,4 +1939,11 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get joiningHotspotBody =>
       'अगर Android कनेक्ट करने के लिए पूछे, तो कनेक्ट बटन पर टैप करें।';
+
+  @override
+  String get hotspotWifiOn =>
+      'Wi-Fi चालू रहने पर इस फ़ोन में हॉटस्पॉट नहीं चल सकता। फ़ाइलें पाने के लिए Wi-Fi बंद करें।';
+
+  @override
+  String get turnOffWifi => 'Wi-Fi बंद करें';
 }

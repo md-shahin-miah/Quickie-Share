@@ -445,3 +445,5 @@ hotspotStopped = "हॉटस्पॉट बंद हो गया। फि�
 receivedAppsHint = "मिला हुआ ऐप इंस्टॉल करने के लिए उसे Files ऐप से खोलें। Quickie खुद ऐप इंस्टॉल नहीं करता।"
 joiningHotspotTitle = "{name} के हॉटस्पॉट से जुड़ रहे हैं"
 joiningHotspotBody = "अगर Android कनेक्ट करने के लिए पूछे, तो कनेक्ट बटन पर टैप करें।"
+hotspotWifiOn = "Wi-Fi चालू रहने पर इस फ़ोन में हॉटस्पॉट नहीं चल सकता। फ़ाइलें पाने के लिए Wi-Fi बंद करें।"
+turnOffWifi = "Wi-Fi बंद करें"

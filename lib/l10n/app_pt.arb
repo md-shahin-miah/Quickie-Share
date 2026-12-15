@@ -467,5 +467,7 @@
   "hotspotStopped": "O hotspot foi fechado. Tente de novo.",
   "receivedAppsHint": "Para instalar um app recebido, abra-o pelo app Arquivos. O Quickie não instala apps sozinho.",
   "joiningHotspotTitle": "Entrando no hotspot de {name}",
-  "joiningHotspotBody": "Se o Android pedir para conectar, toque em Conectar."
+  "joiningHotspotBody": "Se o Android pedir para conectar, toque em Conectar.",
+  "hotspotWifiOn": "Este celular não consegue abrir um hotspot com o Wi-Fi ligado. Desligue o Wi-Fi para receber.",
+  "turnOffWifi": "Desligar Wi-Fi"
 }

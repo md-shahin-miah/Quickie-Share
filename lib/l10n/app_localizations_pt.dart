@@ -1945,4 +1945,11 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get joiningHotspotBody =>
       'Se o Android pedir para conectar, toque em Conectar.';
+
+  @override
+  String get hotspotWifiOn =>
+      'Este celular não consegue abrir um hotspot com o Wi-Fi ligado. Desligue o Wi-Fi para receber.';
+
+  @override
+  String get turnOffWifi => 'Desligar Wi-Fi';
 }

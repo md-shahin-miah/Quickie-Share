@@ -1925,4 +1925,11 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get joiningHotspotBody =>
       'Jika Android meminta untuk menyambung, ketuk Sambungkan.';
+
+  @override
+  String get hotspotWifiOn =>
+      'Ponsel ini tidak bisa menjalankan hotspot saat Wi-Fi aktif. Matikan Wi-Fi untuk menerima.';
+
+  @override
+  String get turnOffWifi => 'Matikan Wi-Fi';
 }

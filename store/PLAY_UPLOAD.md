@@ -13,6 +13,7 @@ graphic or upload.
 | Release signing | Done: `android/app/build.gradle.kts` signs release builds with it via `android/key.properties`. |
 | App icon | Done: the owner's 3D Q design (ring, two spheres, capsule tail, swooshes), drawn in `lib/core/widgets/quickie_logo.dart` and rendered by `tool/app_icon/make_icons_test.dart`. Play icon: `store/graphics/icon_512.png`. |
 | Location promise | Done: About and the permissions screen now say Quickie never *tracks* location (Android 12 and older ask for it only to open a direct link) and never collects data. |
+| Location permissions declaration (precise location, due 28 Jan 2027) | Sent to Google 19 Dec 2026, in review. Feature **Nearby devices**. Reason: Quickie sends files directly between two nearby phones over Wi-Fi and Bluetooth. It never reads, stores or sends the user's location. ACCESS_FINE_LOCATION is limited to Android 12 and older (maxSdkVersion 32). There, Android requires it to open a local-only Wi-Fi hotspot and to scan for nearby phones over Bluetooth LE. Approximate location is not accepted for these calls. It is asked only to open a direct link. The location button is not available on these Android versions. |
 | Privacy policy | `store/privacy_policy.html` (developer okkodex, okkodex.ai@gmail.com, +8801307044600), published on Google Sites from okkodex.ai at the URL in `lib/core/config/links.dart`. The app links it from Settings → Privacy policy. |
 | Feature graphic, screenshots | Done: `store/graphics/feature_graphic.png` (1024 x 500) and phone screenshots `01`–`05` (1080 x 1920, 9:16 as Play requires, phone frame with status bar), drawn by `tool/store_assets_test.dart`. No landscape screenshot: it made the listing look like a tablet app. |
 | Title check | **Open.** Search Play for the title; no other app may have it. |
@@ -142,12 +143,23 @@ the Send screen's Contacts tab and Phone Clone each explain it before the system
 policy must cover it (it does).
 
 **Apps tab:** lists installed apps (launcher `<queries>` only, no `QUERY_ALL_PACKAGES`) and sends an app's
-APK files to the phone the user picked; split apps go as one folder. Quickie can't install them
-(`REQUEST_INSTALL_PACKAGES` is removed on purpose); the other phone installs single APKs from its Files app.
-The app list never leaves the phone, so Data safety stays "no data collected".
+APK files to the phone the user picked; split apps go as one folder. The app list never leaves the phone, so
+Data safety stays "no data collected".
 
-**All files access:** never. The Files tab opens the system picker filtered to Documents, eBooks,
-Archives or APKs instead of listing the phone's storage itself.
+**Install unknown apps** (`REQUEST_INSTALL_PACKAGES`): App content → Sensitive app permissions → Request
+install packages. Core purpose: **File sharing / transfer**. Description: "Quickie sends and receives files
+between nearby phones, including apps the user chooses to share. After an app arrives, the user can tap
+Install; Quickie hands the received APK files (one APK or a split app's files) to Android's installer, which
+asks the user to confirm. Quickie never downloads apps from the internet and never installs anything the
+user did not receive and tap." Video: receive an app, tap Install, Android's confirm screen.
+
+**All files access** (`MANAGE_EXTERNAL_STORAGE`): App content → Sensitive app permissions → All files access.
+Core purpose: **Device-to-device data migration / file transfer** (pick the closest option offered, e.g.
+"File management"). Description: "Quickie's Files tab has a Phone storage browser so users can send any
+file or whole folder on the phone or SD card to another phone, the same way a file manager does. The system
+file picker can't show folders like WhatsApp media or Android's shared storage in full. Access is asked for
+only when the user opens Phone storage, and only the files the user ticks are read and sent." Video: open
+Files → Phone storage → allow → tick a folder → send it.
 
 ## 5. Release
 

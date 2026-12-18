@@ -465,9 +465,21 @@
   "skip": "এড়িয়ে যান",
   "permissionsExplainMany": "আশপাশের ফোন খুঁজে আপনার ফাইল পাঠাতে Quickie-এর এই অনুমতিগুলো লাগবে।",
   "hotspotStopped": "হটস্পট বন্ধ হয়ে গেছে। আবার চেষ্টা করুন।",
-  "receivedAppsHint": "পাওয়া অ্যাপ ইনস্টল করতে Files অ্যাপ থেকে খুলুন। Quickie নিজে অ্যাপ ইনস্টল করে না।",
+  "receivedAppsHint": "ইনস্টল চাপুন। কিছু ইনস্টল হওয়ার আগে Android আপনার অনুমতি চাইবে।",
   "joiningHotspotTitle": "{name}-এর হটস্পটে যুক্ত হচ্ছে",
   "joiningHotspotBody": "Android সংযোগের অনুমতি চাইলে সংযোগ বোতামটি চাপুন।",
   "hotspotWifiOn": "Wi-Fi চালু থাকলে এই ফোনে হটস্পট চালু হয় না। ফাইল পেতে Wi-Fi বন্ধ করুন।",
-  "turnOffWifi": "Wi-Fi বন্ধ করুন"
+  "turnOffWifi": "Wi-Fi বন্ধ করুন",
+  "install": "ইনস্টল",
+  "appInstalled": "{name} ইনস্টল হয়েছে",
+  "allowInstallApps": "Quickie-এর জন্য \"এই উৎস থেকে অনুমতি দিন\" চালু করুন, তারপর আবার ইনস্টল চাপুন।",
+  "couldNotInstallApp": "{name} ইনস্টল করা যায়নি: {reason}",
+  "moreAppsInHistory": "{count, plural, =1{আরও ১টি অ্যাপ হিস্ট্রিতে} other{আরও {count}টি অ্যাপ হিস্ট্রিতে}}",
+  "phoneStorage": "ফোন স্টোরেজ",
+  "phoneStorageHint": "সব ফোল্ডার দেখুন",
+  "internalStorage": "ইন্টারনাল স্টোরেজ",
+  "folderEmpty": "এই ফোল্ডারটি খালি",
+  "addSelected": "{count, plural, =1{১টি যোগ করুন} other{{count}টি যোগ করুন}}",
+  "allowAllFilesTitle": "সব ফাইলে অ্যাক্সেস দিন",
+  "allowAllFilesExplain": "ফোনের ফোল্ডার দেখতে ও যেকোনো ফাইল পাঠাতে পরের স্ক্রিনে Quickie-এর জন্য \"সব ফাইল পরিচালনার অনুমতি দিন\" চালু করুন। Quickie শুধু আপনার বেছে নেওয়া ফাইলগুলোই পড়ে।"
 }

@@ -56,6 +56,7 @@ class PlatformChannel(private val activity: Activity, messenger: BinaryMessenger
     private val pendingShared = ArrayList<Map<String, Any?>>()
     private var pendingSharedText: String? = null
     private val fastLink = FastLink(activity.applicationContext) { notifyHotspotStopped() }
+    private val installer = AppInstaller(activity)
     private var pickResult: MethodChannel.Result? = null
     private var bluetoothResult: MethodChannel.Result? = null
 
@@ -82,6 +83,7 @@ class PlatformChannel(private val activity: Activity, messenger: BinaryMessenger
     fun dispose() {
         channel.setMethodCallHandler(null)
         ble.dispose()
+        installer.dispose()
         setMulticast(false)
         stopHotspot()
         leaveWifi()
@@ -328,6 +330,32 @@ class PlatformChannel(private val activity: Activity, messenger: BinaryMessenger
                 "bleRequestLink" -> ble.requestLink(call.argument<String>("address") ?: "") { bytes ->
                     result.success(bytes)
                 }
+                // Received apps: Android's own installer, one session per app.
+                "canInstallApps" -> result.success(installer.canInstall())
+                "installApks" -> installer.install(call.argument<List<String>>("paths") ?: emptyList()) {
+                    result.success(it)
+                }
+                // Phone storage browser: All files access (Android 11+), or
+                // the old storage permission below that.
+                "allFilesAccess" -> result.success(
+                    if (Build.VERSION.SDK_INT >= 30) Environment.isExternalStorageManager() else null,
+                )
+                "requestAllFilesAccess" -> {
+                    if (Build.VERSION.SDK_INT >= 30) {
+                        try {
+                            activity.startActivity(
+                                Intent(
+                                    Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
+                                    Uri.parse("package:${ctx.packageName}"),
+                                ),
+                            )
+                        } catch (_: ActivityNotFoundException) {
+                            activity.startActivity(Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION))
+                        }
+                    }
+                    result.success(null)
+                }
+                "storageRoots" -> result.success(storageRoots())
                 "openBluetoothSettings" -> {
                     activity.startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS))
                     result.success(null)
@@ -442,6 +470,21 @@ class PlatformChannel(private val activity: Activity, messenger: BinaryMessenger
     }
 
     /** The user-facing device name ("Galaxy A15") when the system has one. */
+    /** Internal storage first, then any SD card or USB drive, as (path, label). */
+    private fun storageRoots(): List<Map<String, Any>> {
+        val out = ArrayList<Map<String, Any>>()
+        @Suppress("DEPRECATION")
+        val internal = Environment.getExternalStorageDirectory().absolutePath
+        out.add(mapOf("path" to internal, "removable" to false))
+        for (dir in ctx.getExternalFilesDirs(null).drop(1)) {
+            if (dir == null) continue
+            // /storage/XXXX-XXXX/Android/data/<pkg>/files -> /storage/XXXX-XXXX
+            val root = dir.absolutePath.substringBefore("/Android/")
+            if (root != internal && java.io.File(root).canRead()) out.add(mapOf("path" to root, "removable" to true))
+        }
+        return out
+    }
+
     private fun deviceModel(): String {
         val named = try {
             Settings.Global.getString(ctx.contentResolver, "device_name")

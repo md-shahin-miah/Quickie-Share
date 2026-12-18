@@ -1929,7 +1929,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get receivedAppsHint =>
-      'मिला हुआ ऐप इंस्टॉल करने के लिए उसे Files ऐप से खोलें। Quickie खुद ऐप इंस्टॉल नहीं करता।';
+      'इंस्टॉल पर टैप करें। कुछ भी इंस्टॉल होने से पहले Android आपसे पुष्टि करेगा।';
 
   @override
   String joiningHotspotTitle(String name) {
@@ -1946,4 +1946,62 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get turnOffWifi => 'Wi-Fi बंद करें';
+
+  @override
+  String get install => 'इंस्टॉल करें';
+
+  @override
+  String appInstalled(String name) {
+    return '$name इंस्टॉल हो गया';
+  }
+
+  @override
+  String get allowInstallApps =>
+      'Quickie के लिए \"इस स्रोत से अनुमति दें\" चालू करें, फिर दोबारा इंस्टॉल पर टैप करें।';
+
+  @override
+  String couldNotInstallApp(String name, String reason) {
+    return '$name इंस्टॉल नहीं हो सका: $reason';
+  }
+
+  @override
+  String moreAppsInHistory(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'हिस्ट्री में $count और ऐप',
+      one: 'हिस्ट्री में 1 और ऐप',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get phoneStorage => 'फ़ोन स्टोरेज';
+
+  @override
+  String get phoneStorageHint => 'हर फ़ोल्डर देखें';
+
+  @override
+  String get internalStorage => 'इंटरनल स्टोरेज';
+
+  @override
+  String get folderEmpty => 'यह फ़ोल्डर खाली है';
+
+  @override
+  String addSelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count आइटम जोड़ें',
+      one: '1 आइटम जोड़ें',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get allowAllFilesTitle => 'सभी फ़ाइलों का एक्सेस दें';
+
+  @override
+  String get allowAllFilesExplain =>
+      'फ़ोन के फ़ोल्डर देखने और कोई भी फ़ाइल भेजने के लिए, अगली स्क्रीन पर Quickie के लिए \"सभी फ़ाइलें मैनेज करने का एक्सेस दें\" चालू करें। Quickie सिर्फ़ वही फ़ाइलें पढ़ता है जो आप भेजने के लिए चुनते हैं।';
 }

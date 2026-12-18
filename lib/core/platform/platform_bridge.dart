@@ -172,7 +172,7 @@ class PlatformBridge {
 
   /// High-speed mode (Settings): the direct link uses Wi-Fi Direct on 5 GHz
   /// where the phone can, falling back to the ordinary hotspot.
-  bool highSpeed = false;
+  bool highSpeed = true;
 
   /// Settings → Sound when done: the notification sound when a transfer ends.
   bool doneSound = true;
@@ -237,6 +237,33 @@ class PlatformBridge {
 
   /// Public Download/Quickie folder, or null where it does not apply.
   Future<String?> publicSaveDir() => _call<String>('publicSaveDir');
+
+  /// Android 11+: whether "All files access" is on. Null on Android 10 and
+  /// older, where the ordinary storage permission covers browsing.
+  Future<bool?> allFilesAccess() => _call<bool>('allFilesAccess');
+
+  /// Opens Settings → All files access for Quickie.
+  Future<void> requestAllFilesAccess() => _call<void>('requestAllFilesAccess');
+
+  /// Internal storage first, then any SD card or USB drive.
+  Future<List<({String path, bool removable})>> storageRoots() async {
+    final list = await _call<List<Object?>>('storageRoots') ?? const [];
+    return [
+      for (final e in list.cast<Map<Object?, Object?>>())
+        (path: e['path'] as String, removable: e['removable'] as bool? ?? false),
+    ];
+  }
+
+  // Installing received apps --------------------------------------------------
+
+  /// Whether Quickie may install apps (Settings → Install unknown apps).
+  Future<bool> canInstallApps() async => await _call<bool>('canInstallApps') ?? false;
+
+  /// Installs one app from its APK files (a split app's files go together).
+  /// Returns 'installed', 'cancelled', 'needs_permission' or `failed:` plus
+  /// the reason.
+  Future<String> installApks(List<String> paths) async =>
+      await _call<String>('installApks', {'paths': paths}) ?? 'failed:';
 
   /// Folders received files may go to: 'download', 'documents' and, with an
   /// SD card in, 'sdcard' (Quickie's own folder there).

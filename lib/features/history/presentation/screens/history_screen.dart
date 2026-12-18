@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:open_filex/open_filex.dart';
 
 import '../../../../core/entities/picked_file.dart';
 import '../../../../core/router/app_router.dart';
@@ -19,6 +18,7 @@ import '../../../transfer/domain/entities/pairing.dart';
 import '../../../transfer/presentation/providers/transfer_providers.dart';
 import '../../domain/entities/transfer_record.dart';
 import '../providers/history_provider.dart';
+import '../../../transfer/presentation/widgets/received_apps.dart';
 import '../widgets/history_row.dart';
 import '../../../../core/l10n/l10n.dart';
 
@@ -218,7 +218,7 @@ class HistoryScreen extends ConsumerWidget {
                           overflow: TextOverflow.ellipsis,
                           style: AppText.title.copyWith(fontSize: 14),
                         ),
-                        onTap: () => OpenFilex.open(p),
+                        onTap: () => openReceivedFile(c, p, existing),
                       ),
                     if (existing.isEmpty)
                       Text(

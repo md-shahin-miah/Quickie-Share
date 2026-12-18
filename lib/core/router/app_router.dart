@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../features/connectivity/presentation/screens/connection_help_screen.dart';
+import '../../features/files/presentation/screens/storage_browser_screen.dart';
 import '../../features/files/presentation/screens/select_files_screen.dart';
 import '../../features/group_share/presentation/screens/group_join_screen.dart';
 import '../../features/group_share/presentation/screens/group_share_screen.dart';
@@ -49,6 +50,7 @@ abstract final class Routes {
   static const group = '/group';
   static const groupJoin = '/group-join';
   static const appsRestore = '/apps-restore';
+  static const storage = '/storage';
 
   static String transfer(String id) => '/transfer/$id';
   static String transferDone(String id) => '/transfer/$id/done';
@@ -145,6 +147,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       _route(Routes.friends, (_) => const FriendsScreen()),
       _route(Routes.about, (_) => const AboutScreen()),
       _route(Routes.select, (_) => const SelectFilesScreen()),
+      _route(Routes.storage, (_) => const StorageBrowserScreen()),
       _route(Routes.sendTo, (_) => const SendToScreen()),
       _route(Routes.receive, (_) => const ReceiveScreen()),
       _route(Routes.scan, (s) => ScanScreen(pickOnly: s.uri.queryParameters['pick'] == '1')),

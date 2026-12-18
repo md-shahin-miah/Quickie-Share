@@ -1927,7 +1927,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get receivedAppsHint =>
-      'To install a received app, open it from your Files app. Quickie doesn\'t install apps itself.';
+      'Tap Install. Android asks you to confirm before anything is installed.';
 
   @override
   String joiningHotspotTitle(String name) {
@@ -1944,4 +1944,62 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get turnOffWifi => 'Turn off Wi-Fi';
+
+  @override
+  String get install => 'Install';
+
+  @override
+  String appInstalled(String name) {
+    return '$name installed';
+  }
+
+  @override
+  String get allowInstallApps =>
+      'Turn on \"Allow from this source\" for Quickie, then tap Install again.';
+
+  @override
+  String couldNotInstallApp(String name, String reason) {
+    return 'Could not install $name: $reason';
+  }
+
+  @override
+  String moreAppsInHistory(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count more apps in History',
+      one: '1 more app in History',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get phoneStorage => 'Phone storage';
+
+  @override
+  String get phoneStorageHint => 'Browse every folder';
+
+  @override
+  String get internalStorage => 'Internal storage';
+
+  @override
+  String get folderEmpty => 'This folder is empty';
+
+  @override
+  String addSelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Add $count items',
+      one: 'Add 1 item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get allowAllFilesTitle => 'Allow access to all files';
+
+  @override
+  String get allowAllFilesExplain =>
+      'To browse your phone\'s folders and send any file, turn on \"Allow access to manage all files\" for Quickie on the next screen. Quickie only reads the files you choose to send.';
 }

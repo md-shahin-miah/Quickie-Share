@@ -1,5 +1,5 @@
 /// A device the user chose to remember. Transfers from a friend can skip the
-/// consent prompt when [alwaysAccept] is on, and a friend can find this phone
+/// consent prompt when [alwaysAccept] is on (the default), and a friend can find this phone
 /// even when the Receive screen is closed.
 class Friend {
   const Friend({
@@ -7,7 +7,7 @@ class Friend {
     required this.name,
     required this.model,
     required this.colorIndex,
-    this.alwaysAccept = false,
+    this.alwaysAccept = true,
     this.lastHost,
     this.lastPort,
     required this.addedAt,

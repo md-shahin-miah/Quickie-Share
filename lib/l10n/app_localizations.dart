@@ -2899,7 +2899,7 @@ abstract class AppLocalizations {
   /// No description provided for @receivedAppsHint.
   ///
   /// In en, this message translates to:
-  /// **'To install a received app, open it from your Files app. Quickie doesn\'t install apps itself.'**
+  /// **'Tap Install. Android asks you to confirm before anything is installed.'**
   String get receivedAppsHint;
 
   /// No description provided for @joiningHotspotTitle.
@@ -2925,6 +2925,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Turn off Wi-Fi'**
   String get turnOffWifi;
+
+  /// No description provided for @install.
+  ///
+  /// In en, this message translates to:
+  /// **'Install'**
+  String get install;
+
+  /// No description provided for @appInstalled.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} installed'**
+  String appInstalled(String name);
+
+  /// No description provided for @allowInstallApps.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on \"Allow from this source\" for Quickie, then tap Install again.'**
+  String get allowInstallApps;
+
+  /// No description provided for @couldNotInstallApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not install {name}: {reason}'**
+  String couldNotInstallApp(String name, String reason);
+
+  /// No description provided for @moreAppsInHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 more app in History} other{{count} more apps in History}}'**
+  String moreAppsInHistory(int count);
+
+  /// No description provided for @phoneStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone storage'**
+  String get phoneStorage;
+
+  /// No description provided for @phoneStorageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse every folder'**
+  String get phoneStorageHint;
+
+  /// No description provided for @internalStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'Internal storage'**
+  String get internalStorage;
+
+  /// No description provided for @folderEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'This folder is empty'**
+  String get folderEmpty;
+
+  /// No description provided for @addSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Add 1 item} other{Add {count} items}}'**
+  String addSelected(int count);
+
+  /// No description provided for @allowAllFilesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow access to all files'**
+  String get allowAllFilesTitle;
+
+  /// No description provided for @allowAllFilesExplain.
+  ///
+  /// In en, this message translates to:
+  /// **'To browse your phone\'s folders and send any file, turn on \"Allow access to manage all files\" for Quickie on the next screen. Quickie only reads the files you choose to send.'**
+  String get allowAllFilesExplain;
 }
 
 class _AppLocalizationsDelegate

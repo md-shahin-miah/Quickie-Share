@@ -1935,7 +1935,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get receivedAppsHint =>
-      'Para instalar um app recebido, abra-o pelo app Arquivos. O Quickie não instala apps sozinho.';
+      'Toque em Instalar. O Android pede confirmação antes de instalar qualquer coisa.';
 
   @override
   String joiningHotspotTitle(String name) {
@@ -1952,4 +1952,62 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get turnOffWifi => 'Desligar Wi-Fi';
+
+  @override
+  String get install => 'Instalar';
+
+  @override
+  String appInstalled(String name) {
+    return '$name instalado';
+  }
+
+  @override
+  String get allowInstallApps =>
+      'Ative \"Permitir desta fonte\" para o Quickie e toque em Instalar de novo.';
+
+  @override
+  String couldNotInstallApp(String name, String reason) {
+    return 'Não foi possível instalar $name: $reason';
+  }
+
+  @override
+  String moreAppsInHistory(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Mais $count apps no Histórico',
+      one: 'Mais 1 app no Histórico',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get phoneStorage => 'Armazenamento do celular';
+
+  @override
+  String get phoneStorageHint => 'Navegue por todas as pastas';
+
+  @override
+  String get internalStorage => 'Armazenamento interno';
+
+  @override
+  String get folderEmpty => 'Esta pasta está vazia';
+
+  @override
+  String addSelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Adicionar $count itens',
+      one: 'Adicionar 1 item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get allowAllFilesTitle => 'Permitir acesso a todos os arquivos';
+
+  @override
+  String get allowAllFilesExplain =>
+      'Para navegar pelas pastas do celular e enviar qualquer arquivo, ative \"Permitir acesso para gerenciar todos os arquivos\" para o Quickie na próxima tela. O Quickie só lê os arquivos que você escolher enviar.';
 }

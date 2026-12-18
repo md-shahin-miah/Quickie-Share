@@ -465,9 +465,21 @@
   "skip": "Lewati",
   "permissionsExplainMany": "Quickie memerlukan izin ini untuk menemukan ponsel di sekitar dan mengirim file Anda.",
   "hotspotStopped": "Hotspot tertutup. Coba lagi.",
-  "receivedAppsHint": "Untuk memasang aplikasi yang diterima, buka dari aplikasi Files. Quickie tidak memasang aplikasi sendiri.",
+  "receivedAppsHint": "Ketuk Instal. Android meminta konfirmasi sebelum apa pun diinstal.",
   "joiningHotspotTitle": "Bergabung ke hotspot {name}",
   "joiningHotspotBody": "Jika Android meminta untuk menyambung, ketuk Sambungkan.",
   "hotspotWifiOn": "Ponsel ini tidak bisa menjalankan hotspot saat Wi-Fi aktif. Matikan Wi-Fi untuk menerima.",
-  "turnOffWifi": "Matikan Wi-Fi"
+  "turnOffWifi": "Matikan Wi-Fi",
+  "install": "Instal",
+  "appInstalled": "{name} terinstal",
+  "allowInstallApps": "Aktifkan \"Izinkan dari sumber ini\" untuk Quickie, lalu ketuk Instal lagi.",
+  "couldNotInstallApp": "Tidak dapat menginstal {name}: {reason}",
+  "moreAppsInHistory": "{count, plural, =1{1 aplikasi lagi di Riwayat} other{{count} aplikasi lagi di Riwayat}}",
+  "phoneStorage": "Penyimpanan ponsel",
+  "phoneStorageHint": "Jelajahi semua folder",
+  "internalStorage": "Penyimpanan internal",
+  "folderEmpty": "Folder ini kosong",
+  "addSelected": "{count, plural, =1{Tambahkan 1 item} other{Tambahkan {count} item}}",
+  "allowAllFilesTitle": "Izinkan akses ke semua file",
+  "allowAllFilesExplain": "Untuk menjelajahi folder ponsel dan mengirim file apa pun, aktifkan \"Izinkan akses untuk mengelola semua file\" untuk Quickie di layar berikutnya. Quickie hanya membaca file yang Anda pilih untuk dikirim."
 }

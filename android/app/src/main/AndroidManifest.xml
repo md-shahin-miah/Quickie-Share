@@ -23,7 +23,7 @@
         android:name="android.permission.ACCESS_COARSE_LOCATION"
         android:maxSdkVersion="32" />
 
-    <!-- Media the user picks to send. No all-files access, ever. -->
+    <!-- Media the user picks to send. -->
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
     <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
     <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
@@ -34,15 +34,16 @@
     <uses-permission
         android:name="android.permission.WRITE_EXTERNAL_STORAGE"
         android:maxSdkVersion="29" />
+    <!-- Phone storage browser (Files tab): send any file or folder, like a
+         file manager. Asked for only when the user opens it. -->
+    <uses-permission
+        android:name="android.permission.MANAGE_EXTERNAL_STORAGE"
+        tools:ignore="ScopedStorage" />
+    <!-- Install a received app with one tap; Android still asks to confirm. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <!-- Never declared by Quickie; removed if any library adds it. -->
     <uses-permission
         android:name="android.permission.ACCESS_MEDIA_LOCATION"
-        tools:node="remove" />
-    <uses-permission
-        android:name="android.permission.REQUEST_INSTALL_PACKAGES"
-        tools:node="remove" />
-    <uses-permission
-        android:name="android.permission.MANAGE_EXTERNAL_STORAGE"
         tools:node="remove" />
     <uses-permission
         android:name="android.permission.ACCESS_BACKGROUND_LOCATION"

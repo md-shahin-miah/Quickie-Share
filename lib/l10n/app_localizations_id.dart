@@ -1915,7 +1915,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get receivedAppsHint =>
-      'Untuk memasang aplikasi yang diterima, buka dari aplikasi Files. Quickie tidak memasang aplikasi sendiri.';
+      'Ketuk Instal. Android meminta konfirmasi sebelum apa pun diinstal.';
 
   @override
   String joiningHotspotTitle(String name) {
@@ -1932,4 +1932,62 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get turnOffWifi => 'Matikan Wi-Fi';
+
+  @override
+  String get install => 'Instal';
+
+  @override
+  String appInstalled(String name) {
+    return '$name terinstal';
+  }
+
+  @override
+  String get allowInstallApps =>
+      'Aktifkan \"Izinkan dari sumber ini\" untuk Quickie, lalu ketuk Instal lagi.';
+
+  @override
+  String couldNotInstallApp(String name, String reason) {
+    return 'Tidak dapat menginstal $name: $reason';
+  }
+
+  @override
+  String moreAppsInHistory(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count aplikasi lagi di Riwayat',
+      one: '1 aplikasi lagi di Riwayat',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get phoneStorage => 'Penyimpanan ponsel';
+
+  @override
+  String get phoneStorageHint => 'Jelajahi semua folder';
+
+  @override
+  String get internalStorage => 'Penyimpanan internal';
+
+  @override
+  String get folderEmpty => 'Folder ini kosong';
+
+  @override
+  String addSelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Tambahkan $count item',
+      one: 'Tambahkan 1 item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get allowAllFilesTitle => 'Izinkan akses ke semua file';
+
+  @override
+  String get allowAllFilesExplain =>
+      'Untuk menjelajahi folder ponsel dan mengirim file apa pun, aktifkan \"Izinkan akses untuk mengelola semua file\" untuk Quickie di layar berikutnya. Quickie hanya membaca file yang Anda pilih untuk dikirim.';
 }

@@ -1174,7 +1174,7 @@
   "skip": "Skip",
   "permissionsExplainMany": "Quickie needs these permissions to find phones nearby and send your files.",
   "hotspotStopped": "The hotspot was closed. Try again.",
-  "receivedAppsHint": "To install a received app, open it from your Files app. Quickie doesn't install apps itself.",
+  "receivedAppsHint": "Tap Install. Android asks you to confirm before anything is installed.",
   "joiningHotspotTitle": "Joining {name}'s hotspot",
   "@joiningHotspotTitle": {
     "placeholders": {
@@ -1185,5 +1185,48 @@
   },
   "joiningHotspotBody": "If Android asks to connect to it, tap Connect.",
   "hotspotWifiOn": "This phone can't run a hotspot while it's on Wi-Fi. Turn Wi-Fi off to receive.",
-  "turnOffWifi": "Turn off Wi-Fi"
+  "turnOffWifi": "Turn off Wi-Fi",
+  "install": "Install",
+  "appInstalled": "{name} installed",
+  "@appInstalled": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "allowInstallApps": "Turn on \"Allow from this source\" for Quickie, then tap Install again.",
+  "couldNotInstallApp": "Could not install {name}: {reason}",
+  "@couldNotInstallApp": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "moreAppsInHistory": "{count, plural, =1{1 more app in History} other{{count} more apps in History}}",
+  "@moreAppsInHistory": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "phoneStorage": "Phone storage",
+  "phoneStorageHint": "Browse every folder",
+  "internalStorage": "Internal storage",
+  "folderEmpty": "This folder is empty",
+  "addSelected": "{count, plural, =1{Add 1 item} other{Add {count} items}}",
+  "@addSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "allowAllFilesTitle": "Allow access to all files",
+  "allowAllFilesExplain": "To browse your phone's folders and send any file, turn on \"Allow access to manage all files\" for Quickie on the next screen. Quickie only reads the files you choose to send."
 }

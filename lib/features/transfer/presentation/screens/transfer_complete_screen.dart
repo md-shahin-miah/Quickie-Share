@@ -18,6 +18,7 @@ import '../../../phone_clone/domain/entities/clone.dart';
 import '../../domain/entities/pairing.dart';
 import '../../domain/entities/transfer_view.dart';
 import '../providers/transfer_providers.dart';
+import '../widgets/received_apps.dart';
 import '../widgets/message_card.dart';
 import '../../../../core/l10n/l10n.dart';
 
@@ -141,7 +142,11 @@ class _TransferCompleteScreenState
                         Expanded(
                           child: GestureDetector(
                             onTap: !t.isSend && files[i].localPath != null
-                                ? () => OpenFilex.open(files[i].localPath!)
+                                ? () => openReceivedFile(
+                                    context,
+                                    files[i].localPath!,
+                                    [for (final f in files) ?f.localPath],
+                                  )
                                 : null,
                             child: LayoutBuilder(
                               builder: (c, b) => FileThumb(
@@ -166,28 +171,15 @@ class _TransferCompleteScreenState
                     style: AppText.small.copyWith(color: q.muted),
                   ),
                 ),
-              // Quickie never asks to install apps (no "install unknown apps"
-              // permission), so say where received ones can be installed.
-              if (!t.isSend && files.any((f) => f.name.toLowerCase().endsWith('.apk')))
-                Container(
-                  margin: const EdgeInsets.only(top: 10),
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                  decoration: BoxDecoration(
-                    color: AppColors.blueTint,
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: Row(
-                    children: [
-                      const Icon(Icons.android_rounded, color: AppColors.primary, size: 20),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          tr.receivedAppsHint,
-                          style: AppText.small.copyWith(color: AppColors.deep),
-                        ),
-                      ),
-                    ],
-                  ),
+              if (!t.isSend)
+                Builder(
+                  builder: (context) {
+                    final apps = groupReceivedApps([
+                      for (final f in files)
+                        if (f.localPath != null) f.localPath!,
+                    ]);
+                    return apps.isEmpty ? const SizedBox.shrink() : ReceivedAppsCard(apps: apps);
+                  },
                 ),
               if (!t.isSend) _CloneActions(files: files),
               if (t.hasText && !textOnly) ...[

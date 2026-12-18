@@ -465,9 +465,21 @@
   "skip": "Pular",
   "permissionsExplainMany": "O Quickie precisa destas permissões para encontrar celulares por perto e enviar seus arquivos.",
   "hotspotStopped": "O hotspot foi fechado. Tente de novo.",
-  "receivedAppsHint": "Para instalar um app recebido, abra-o pelo app Arquivos. O Quickie não instala apps sozinho.",
+  "receivedAppsHint": "Toque em Instalar. O Android pede confirmação antes de instalar qualquer coisa.",
   "joiningHotspotTitle": "Entrando no hotspot de {name}",
   "joiningHotspotBody": "Se o Android pedir para conectar, toque em Conectar.",
   "hotspotWifiOn": "Este celular não consegue abrir um hotspot com o Wi-Fi ligado. Desligue o Wi-Fi para receber.",
-  "turnOffWifi": "Desligar Wi-Fi"
+  "turnOffWifi": "Desligar Wi-Fi",
+  "install": "Instalar",
+  "appInstalled": "{name} instalado",
+  "allowInstallApps": "Ative \"Permitir desta fonte\" para o Quickie e toque em Instalar de novo.",
+  "couldNotInstallApp": "Não foi possível instalar {name}: {reason}",
+  "moreAppsInHistory": "{count, plural, =1{Mais 1 app no Histórico} other{Mais {count} apps no Histórico}}",
+  "phoneStorage": "Armazenamento do celular",
+  "phoneStorageHint": "Navegue por todas as pastas",
+  "internalStorage": "Armazenamento interno",
+  "folderEmpty": "Esta pasta está vazia",
+  "addSelected": "{count, plural, =1{Adicionar 1 item} other{Adicionar {count} itens}}",
+  "allowAllFilesTitle": "Permitir acesso a todos os arquivos",
+  "allowAllFilesExplain": "Para navegar pelas pastas do celular e enviar qualquer arquivo, ative \"Permitir acesso para gerenciar todos os arquivos\" para o Quickie na próxima tela. O Quickie só lê os arquivos que você escolher enviar."
 }

@@ -550,6 +550,13 @@ class _FilesTab extends ConsumerWidget {
           crossAxisSpacing: 10,
           childAspectRatio: 1.45,
           children: [
+            card(
+              icon: Icons.sd_storage_rounded,
+              color: AppColors.deep,
+              title: tr.phoneStorage,
+              hint: tr.phoneStorageHint,
+              onTap: () => context.push(Routes.storage),
+            ),
             for (final k in FileKind.values)
               card(
                 icon: _look(k).$1,
